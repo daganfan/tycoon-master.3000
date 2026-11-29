@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { keepAlpha, type Graphics } from './render';
 import { mat, ROOM, WINDOW, type RoomRefs } from './room';
 import { rand, softDot } from './textures';
@@ -8,6 +7,50 @@ import { dayParams, lerpHour } from './timeOfDay';
 const SUN_POS = new THREE.Vector3(7.6, 4.6, -1.4);
 const SUN_TARGET = new THREE.Vector3(0, 0.2, -0.85);
 const MAX_DUST = 320;
+
+/**
+ * A tiny HDR stand-in for this room, rendered once into a PMREM: cream walls, wood floor,
+ * the window as the bright panel on +x (day sky or night city), the ceiling lamp, and at night
+ * the pink neon / warm string-light strip on the back wall. It gives reflections and, through
+ * three's IBL irradiance, the soft directional bounce (GI) a plain grey studio env can't.
+ */
+function roomEnvScene(night: boolean): THREE.Scene {
+  const s = new THREE.Scene();
+  const { x0, x1, z0, z1, h } = ROOM;
+  const panel = (w: number, hh: number, rgb: [number, number, number], pos: [number, number, number], rotY = 0, rotX = 0) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+    (m.material as THREE.MeshBasicMaterial).color.setRGB(...rgb);
+    m.position.set(...pos);
+    m.rotation.set(rotX, rotY, 0, 'YXZ');
+    s.add(m);
+    return m;
+  };
+  const W = x1 - x0;
+  const D = z1 - z0;
+  const cx = (x0 + x1) / 2;
+  const cz = (z0 + z1) / 2;
+  const wall: [number, number, number] = night ? [0.035, 0.028, 0.024] : [0.62, 0.55, 0.46];
+  const floor: [number, number, number] = night ? [0.02, 0.012, 0.008] : [0.3, 0.19, 0.11];
+  const ceil: [number, number, number] = night ? [0.03, 0.025, 0.022] : [0.55, 0.5, 0.44];
+  panel(W, h, wall, [cx, h / 2, z0]);
+  panel(W, h, wall, [cx, h / 2, z1], Math.PI);
+  panel(D, h, wall, [x0, h / 2, cz], Math.PI / 2);
+  panel(D, h, wall, [x1, h / 2, cz], -Math.PI / 2);
+  panel(W, D, floor, [cx, 0, cz], 0, -Math.PI / 2);
+  panel(W, D, ceil, [cx, h, cz], 0, Math.PI / 2);
+  // Window (+x): bright warm-white sky by day, a dim blue city at night.
+  panel(WINDOW.w, WINDOW.h, night ? [0.03, 0.05, 0.1] : [7, 6.4, 5.4], [x1 - 0.01, WINDOW.y, WINDOW.z], -Math.PI / 2);
+  // Sun patch on the floor in front of the window (the main bounce source by day).
+  if (!night) panel(1.6, 1.4, [2.2, 1.5, 0.85], [x1 - 1.4, 0.01, WINDOW.z + 0.3], 0, -Math.PI / 2);
+  // Ceiling lamp.
+  panel(0.36, 0.36, night ? [2.5, 1.8, 1.1] : [1.5, 1.2, 0.85], [ROOM.cx, h - 0.01, ROOM.cz], 0, Math.PI / 2);
+  if (night) {
+    panel(1.4, 0.5, [3.2, 0.5, 1.8], [-1.0, 2.0, z0 + 0.01]); // neon wash
+    panel(W - 0.4, 0.12, [1.6, 1.0, 0.45], [cx, h - 0.2, z0 + 0.01]); // string lights
+    panel(0.9, 0.4, [0.35, 0.6, 0.9], [-0.2, 1.1, z0 + 0.3]); // monitor
+  }
+  return s;
+}
 
 const BEAM_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -59,7 +102,7 @@ const DUST_FRAG = /* glsl */ `
  */
 export class Lighting {
   readonly sun = new THREE.DirectionalLight('#ffe6c4', 4);
-  readonly hemi = new THREE.HemisphereLight('#dfe9ff', '#6b5440', 0.3);
+  readonly hemi = new THREE.HemisphereLight('#fff0dc', '#7a5636', 0.3);
   readonly lamp = new THREE.PointLight('#ffcf94', 4, 0, 2);
   readonly bounce = new THREE.PointLight('#ffc89a', 1, 4.5, 2);
   readonly glow = new THREE.PointLight('#9fd4ff', 0.6, 2.6, 2);
@@ -74,7 +117,7 @@ export class Lighting {
   private readonly bulbMat = new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffcf8a', emissiveIntensity: 0 });
   /** Procedural neon sign material; null when the GLB room supplies the sign and string lights (room.mood). */
   private readonly neonMat: THREE.MeshBasicMaterial | null;
-  readonly neon = new THREE.PointLight('#ff5fb8', 0, 3.2, 2);
+  readonly neon = new THREE.PointLight('#ff4fb0', 0, 3.6, 2);
   private time = 0;
   private cycleT = 99;
   private glowT = 0;
@@ -84,6 +127,8 @@ export class Lighting {
   private glowLevel = 0.5;
   private glowLevelTarget = 0.5;
   private sunAmount = 1;
+  private readonly envDay: THREE.Texture;
+  private readonly envNight: THREE.Texture;
 
   constructor(
     private readonly scene: THREE.Scene,
@@ -96,10 +141,22 @@ export class Lighting {
     for (const l of [this.lamp, this.bounce, this.glow]) l.userData.realLight = true;
     const r = gfx.renderer;
     const pmrem = new THREE.PMREMGenerator(r);
-    const envScene = new RoomEnvironment();
-    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-    envScene.dispose();
+    const bake = (night: boolean) => {
+      const envScene = roomEnvScene(night);
+      const tex = pmrem.fromScene(envScene, 0.02, 0.05, 20, { size: 128, position: new THREE.Vector3(ROOM.cx, 1.3, ROOM.cz) }).texture;
+      envScene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) {
+          m.geometry.dispose();
+          (m.material as THREE.Material).dispose();
+        }
+      });
+      return tex;
+    };
+    this.envDay = bake(false);
+    this.envNight = bake(true);
     pmrem.dispose();
+    scene.environment = this.envDay;
     scene.environmentIntensity = 0.45;
     scene.background = new THREE.Color('#1a1d24');
     const q = new URLSearchParams(location.search).get('hour');
@@ -133,7 +190,8 @@ export class Lighting {
     fixture.position.set(ROOM.cx, h, ROOM.cz);
     fixture.name = 'ceiling-lamp';
     scene.add(fixture);
-    this.lamp.position.set(ROOM.cx, h - 0.17, ROOM.cz);
+    // Hung a little below the dome: right under it the ceiling hot spot (1/d²) blew out.
+    this.lamp.position.set(ROOM.cx, h - 0.3, ROOM.cz);
     this.lamp.shadow.bias = -0.002;
     this.lamp.shadow.normalBias = 0.02;
     this.lamp.shadow.camera.near = 0.12;
@@ -384,6 +442,8 @@ export class Lighting {
     this.sun.color.copy(sunCol);
     this.sun.intensity = p.sunIntensity;
     this.scene.environmentIntensity = p.envIntensity;
+    // Two baked room envs; swap while the sky is dim so the step is not visible.
+    this.scene.environment = day > 0.3 ? this.envDay : this.envNight;
     this.hemi.intensity = p.hemiIntensity;
     this.lamp.intensity = p.lampIntensity;
     this.bulbMat.emissiveIntensity = 5 * p.mood;
@@ -392,13 +452,13 @@ export class Lighting {
     if (gm) {
       // glTF emissive strength is the "on" level; string lights and the desk lamp are dim by day, the neon is off.
       for (const m of gm.bulbs) m.emissiveIntensity = ((m.userData.baseEmissive as number) ?? 1) * (0.08 + 0.92 * p.mood);
-      for (const m of gm.neon) m.emissiveIntensity = ((m.userData.baseEmissive as number) ?? 1) * (0.03 + 0.97 * p.mood);
+      for (const m of gm.neon) m.emissiveIntensity = ((m.userData.baseEmissive as number) ?? 1) * (0.03 + 1.2 * p.mood);
     }
-    this.neon.intensity = 2.2 * p.mood;
+    this.neon.intensity = 3 * p.mood;
     this.moodLights.visible = p.mood > 0.01;
     this.gfx.mood.exposure = p.exposure;
     this.gfx.mood.night = p.night;
-    this.bulb.emissiveIntensity = 1.8 + 1.4 * (1 - day);
+    this.bulb.emissiveIntensity = 0.8 + 0.9 * (1 - day);
     this.bounce.intensity = 2.2 * day;
     this.bounce.color.copy(sunCol).lerp(new THREE.Color('#c08050'), 0.4);
     const sky = this.room.sky.uniforms;
@@ -407,7 +467,7 @@ export class Lighting {
     sky.intensity!.value = 0.45 + 1.05 * day;
     this.room.glass.envMapIntensity = 1.2 + 2 * (1 - day);
     const bu = this.beamMat.uniforms;
-    bu.strength!.value = 0.012 + 0.06 * day;
+    bu.strength!.value = 0.015 + 0.15 * day;
     (bu.color!.value as THREE.Color).copy(sunCol);
     this.dustMat.uniforms.strength!.value = 0.08 + 0.35 * day;
   }

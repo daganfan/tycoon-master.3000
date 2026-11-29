@@ -342,6 +342,8 @@ export interface SceneTweaks {
   minCasterRadius: number;
   /** Real refraction (an extra full scene pass). Otherwise glass is faked with alpha. */
   transmission: boolean;
+  /** Baked AO (glTF occlusion, UV1) strength. Lower where screen-space AO already darkens contacts. */
+  aoMapIntensity: number;
 }
 
 const tmpSphere = new THREE.Sphere();
@@ -370,8 +372,27 @@ export function adoptObject(root: THREE.Object3D, t: SceneTweaks): void {
       m.castShadow = r >= t.minCasterRadius;
     }
     const mats = Array.isArray(m.material) ? m.material : [m.material];
-    for (const mat of mats) tweakMaterial(mat as THREE.MeshPhysicalMaterial, t);
+    for (const mat of mats) {
+      tweakMaterial(mat as THREE.MeshPhysicalMaterial, t);
+      tweakAO(mat as THREE.MeshStandardMaterial, m.geometry, t);
+    }
   });
+}
+
+/** Baked AO: scale per preset, and fall back to UV0 when a (merged) mesh lost its UV1 set. */
+function tweakAO(mat: THREE.MeshStandardMaterial, g: THREE.BufferGeometry, t: SceneTweaks): void {
+  const ao = mat?.aoMap;
+  if (!ao) return;
+  if (ao.channel === 1 && !g.attributes.uv1 && g.attributes.uv && !mat.userData.aoUv0) {
+    // Shared texture: clone so other meshes keep sampling UV1.
+    mat.aoMap = ao.clone();
+    mat.aoMap.channel = 0;
+    mat.userData.aoUv0 = true;
+    mat.needsUpdate = true;
+  }
+  const ud = mat.userData;
+  if (ud.perfAO === undefined) ud.perfAO = mat.aoMapIntensity;
+  mat.aoMapIntensity = (ud.perfAO as number) * t.aoMapIntensity;
 }
 
 function tweakMaterial(mat: THREE.MeshPhysicalMaterial, t: SceneTweaks): void {

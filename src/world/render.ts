@@ -55,10 +55,10 @@ export interface Preset {
  * Ultra adds cached lamp shadows and real glass refraction.
  */
 export const PRESETS: Record<Level, Preset> = {
-  low: { post: false, dpr: 1, minScale: 0.7, shadowMap: 1024, shadowRadius: 1, shadowInterval: 3, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0, aoSamples: 0, bloom: false, bloomScale: 0.5, dust: 0, beam: false, grain: 0, tweaks: { minCasterRadius: 0.06, transmission: false } },
-  medium: { post: true, dpr: 1.25, minScale: 0.6, shadowMap: 1024, shadowRadius: 2.5, shadowInterval: 2, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0.5, aoSamples: 8, bloom: true, bloomScale: 0.5, dust: 120, beam: true, grain: 0.025, tweaks: { minCasterRadius: 0.04, transmission: false } },
-  high: { post: true, dpr: 1.5, minScale: 0.6, shadowMap: 2048, shadowRadius: 3, shadowInterval: 1, pointShadows: false, pointShadowMap: 512, aa: 'smaa', ao: 0.75, aoSamples: 12, bloom: true, bloomScale: 0.75, dust: 220, beam: true, grain: 0.04, tweaks: { minCasterRadius: 0.02, transmission: false } },
-  ultra: { post: true, dpr: 2, minScale: 0.7, shadowMap: 4096, shadowRadius: 3.5, shadowInterval: 1, pointShadows: true, pointShadowMap: 512, aa: 'smaa', ao: 1, aoSamples: 16, bloom: true, bloomScale: 1, dust: 320, beam: true, grain: 0.04, tweaks: { minCasterRadius: 0, transmission: true } },
+  low: { post: false, dpr: 1, minScale: 0.7, shadowMap: 1024, shadowRadius: 1, shadowInterval: 3, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0, aoSamples: 0, bloom: false, bloomScale: 0.5, dust: 0, beam: false, grain: 0, tweaks: { minCasterRadius: 0.06, transmission: false, aoMapIntensity: 1 } },
+  medium: { post: true, dpr: 1.25, minScale: 0.6, shadowMap: 1024, shadowRadius: 2.5, shadowInterval: 2, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0.5, aoSamples: 8, bloom: true, bloomScale: 0.5, dust: 120, beam: true, grain: 0.025, tweaks: { minCasterRadius: 0.04, transmission: false, aoMapIntensity: 0.8 } },
+  high: { post: true, dpr: 1.5, minScale: 0.6, shadowMap: 2048, shadowRadius: 3, shadowInterval: 1, pointShadows: false, pointShadowMap: 512, aa: 'smaa', ao: 0.75, aoSamples: 12, bloom: true, bloomScale: 0.75, dust: 220, beam: true, grain: 0.04, tweaks: { minCasterRadius: 0.02, transmission: false, aoMapIntensity: 0.75 } },
+  ultra: { post: true, dpr: 2, minScale: 0.7, shadowMap: 4096, shadowRadius: 3.5, shadowInterval: 1, pointShadows: true, pointShadowMap: 512, aa: 'smaa', ao: 1, aoSamples: 16, bloom: true, bloomScale: 1, dust: 320, beam: true, grain: 0.04, tweaks: { minCasterRadius: 0, transmission: true, aoMapIntensity: 0.7 } },
 };
 
 /**
@@ -101,6 +101,8 @@ const GradeShader = {
     seed: { value: 0 },
     grain: { value: 0 },
     nightTint: { value: 0 },
+    lookPower: { value: 1.2 },
+    lookSat: { value: 1.12 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -111,21 +113,30 @@ const GradeShader = {
     uniform sampler2D tDepth;
     uniform vec2 aoTexel;
     uniform float cNear, cFar;
-    uniform float aoAmount, exposure, saturation, contrast, warmth, vignette, seed, grain, nightTint;
+    uniform float aoAmount, exposure, saturation, contrast, warmth, vignette, seed, grain, nightTint, lookPower, lookSat;
     varying vec2 vUv;
-    vec3 tmRrtOdt(vec3 v) {
-      vec3 a = v * (v + 0.0245786) - 0.000090537;
-      vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081;
-      return a / b;
+    // AgX (Blender's default view transform, as in the target renders) with a mild
+    // "Medium High Contrast" look applied in log space before the sigmoid's linearisation.
+    vec3 agxCurve(vec3 x) {
+      vec3 x2 = x * x;
+      vec3 x4 = x2 * x2;
+      return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232;
     }
-    vec3 tmAces(vec3 color) {
-      const mat3 ACESInputMat = mat3(vec3(0.59719, 0.07600, 0.02840), vec3(0.35458, 0.90834, 0.13383), vec3(0.04823, 0.01566, 0.83777));
-      const mat3 ACESOutputMat = mat3(vec3(1.60475, -0.10208, -0.00327), vec3(-0.53108, 1.10813, -0.07276), vec3(-0.07367, -0.00605, 1.07602));
-      color *= exposure / 0.6;
-      color = ACESInputMat * color;
-      color = tmRrtOdt(color);
-      color = ACESOutputMat * color;
-      return clamp(color, 0.0, 1.0);
+    vec3 tmAgx(vec3 color) {
+      const mat3 toRec2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+      const mat3 fromRec2020 = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+      const mat3 inset = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+      const mat3 outset = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+      color = inset * (toRec2020 * (color * exposure));
+      color = clamp((log2(max(color, 1e-10)) + 12.47393) / 16.5, 0.0, 1.0);
+      color = agxCurve(color);
+      // Look: a touch more contrast and saturation (Blender "Medium High Contrast" is close to this).
+      color = pow(max(color, 0.0), vec3(lookPower));
+      float ll = dot(color, vec3(0.2126, 0.7152, 0.0722));
+      color = ll + lookSat * (color - ll);
+      color = outset * color;
+      color = pow(max(vec3(0.0), color), vec3(2.2));
+      return clamp(fromRec2020 * color, 0.0, 1.0);
     }
     vec3 toSRGB(vec3 c) {
       return mix(c * 12.92, pow(c, vec3(0.41666)) * 1.055 - 0.055, step(0.0031308, c));
@@ -160,13 +171,14 @@ const GradeShader = {
         float ao = upAO(vUv);
         col *= mix(1.0, ao, aoAmount * scene);
       #endif
-      vec3 g = tmAces(col);
+      vec3 g = tmAgx(col);
       g.r *= 1.0 + warmth; g.b *= 1.0 - warmth;
       float l = dot(g, vec3(0.2126, 0.7152, 0.0722));
       // Night grade: cool blue-teal shadows, warm highlights survive.
-      g = mix(g, g * vec3(0.86, 0.97, 1.16), nightTint * (1.0 - smoothstep(0.1, 0.6, l)));
+      g = mix(g, g * vec3(0.88, 0.95, 1.14), nightTint * (1.0 - smoothstep(0.05, 0.4, l)));
       g = mix(vec3(l), g, saturation);
-      g = clamp((g - 0.5) * contrast + 0.5, 0.0, 1.0);
+      // Contrast pivots on middle grey (linear 0.18) so it deepens shadows without crushing highlights.
+      g = clamp(0.18 * pow(max(g, 0.0) / 0.18, vec3(contrast)), 0.0, 1.0);
       vec2 d = vUv - 0.5;
       g *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(d, d) * 2.2);
       vec3 outc = mix(clamp(col, 0.0, 1.0), g, scene);
@@ -233,7 +245,7 @@ export class Graphics {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: startLevel === 'low', powerPreference: 'high-performance', preserveDrawingBuffer: false, stencil: false });
     const r = this.renderer;
     r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMapping = THREE.AgXToneMapping;
     r.toneMappingExposure = 1;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
@@ -483,12 +495,17 @@ export class Graphics {
       }
       if (this.bloomPass) {
         this.bloomPass.enabled = f < 0.9;
-        this.bloomPass.strength = 0.32 * (1 - f);
+        // Night: practicals (neon, string lights, screen) halo like the target renders; day stays subtle.
+        const n = this.mood.night;
+        this.bloomPass.strength = (0.2 + 0.25 * n) * (1 - f);
+        this.bloomPass.threshold = 1.5 - 0.4 * n;
+        this.bloomPass.radius = 0.45 + 0.1 * n;
       }
       if (this.aaPass) this.aaPass.enabled = f < 0.98;
       u.vignette!.value = 0.28 * (1 - f);
       u.exposure!.value = this.mood.exposure;
       u.nightTint!.value = this.mood.night * (1 - f);
+      u.contrast!.value = 1.04 + 0.1 * this.mood.night;
       u.grain!.value = this.preset.grain * (1 - f);
       u.seed!.value = (u.seed!.value + 0.618) % 10;
       this.composer.render(dt);
