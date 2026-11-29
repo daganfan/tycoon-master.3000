@@ -14,6 +14,7 @@ import { VIEWS } from './views';
 import { junkMart } from './junkmart';
 import { netplay } from './netplay'; // multiplayer (src/net)
 import { trophies } from './trophies';
+import { cafeApp, builderApp } from './cafeApps';
 import { perfOverlayEnabled, setPerfOverlay } from '@/world/perfOverlay';
 
 const scrolls = new Map<string, number>();
@@ -377,7 +378,8 @@ const wardrobe: OsApp = {
       wardrobeSort = wardrobeSort === 'rarity' ? 'owned' : wardrobeSort === 'owned' ? 'name' : 'rarity';
     ui.text(`Mod slots ${eq?.mods.length ?? 0}/${Math.floor(g.stat('cosmetic.slots'))}`, r.x + r.w, fy + 15, { size: 13, color: ui.theme.muted, align: 'right', maxWidth: r.w - 2 * bw - 16 });
     const owned = (id: string) => g.state.cosmetics.owned.includes(id);
-    const items = COSMETICS.filter((c) => c.targets.includes(wardrobeTarget) && (wardrobeRarity === 'all' || c.rarity === wardrobeRarity)).sort((a, b) =>
+    // Limited seasonal skins are hidden outside their season unless you own them.
+    const items = COSMETICS.filter((c) => c.targets.includes(wardrobeTarget) && (wardrobeRarity === 'all' || c.rarity === wardrobeRarity) && (!c.season || owned(c.id) || g.seasonOn(c.season))).sort((a, b) =>
       wardrobeSort === 'name'
         ? a.name.localeCompare(b.name)
         : wardrobeSort === 'owned'
@@ -395,7 +397,7 @@ const wardrobe: OsApp = {
       ui.rect({ x: rr.x, y: rr.y, w: 6, h: rr.h }, RARITY_COL[c.rarity]!, 3);
       const badge = on ? '  ✅ Equipped' : has ? '  · Owned' : '';
       ui.text(`${c.name}${badge}`, rr.x + 16, rr.y + 16, { size: narrow ? 14 : 15, bold: true, maxWidth: rr.w - bwid - 28 });
-      ui.paragraph(`${c.kind === 'skin' ? 'Skin' : 'Modifier'} · ${c.rarity} · ${c.desc}`, { x: rr.x + 16, y: rr.y + 28, w: rr.w - bwid - 28, h: 36 }, 12, ui.theme.muted, 2);
+      ui.paragraph(`${c.season ? '⏳ Limited · ' : ''}${c.kind === 'skin' ? 'Skin' : 'Modifier'} · ${c.rarity} · ${c.desc}`, { x: rr.x + 16, y: rr.y + 28, w: rr.w - bwid - 28, h: 36 }, 12, ui.theme.muted, 2);
       const b = { x: rr.x + rr.w - bwid - 6, y: rr.y + 12, w: bwid, h: rr.h - 24 };
       if (!has) {
         const cost = g.cosmeticCost(c.id);
@@ -471,4 +473,4 @@ const settings: OsApp = {
   },
 };
 
-export const builtinApps: OsApp[] = [ebuy, junkMart, appStore, skills, wardrobe, wallet, mail, taskmgr, trophies, settings, netplay];
+export const builtinApps: OsApp[] = [ebuy, junkMart, appStore, skills, wardrobe, wallet, mail, taskmgr, trophies, settings, netplay, cafeApp, builderApp];

@@ -31,6 +31,10 @@ export type GuestMsg =
   | { t: 'chat'; text: string }
   | { t: 'scr'; i: number; k: ScreenInputKind; x: number; y: number }
   | { t: 'pong'; n: number }
+  /** Leave a like on the host's room. */
+  | { t: 'like' }
+  /** Offer one of your cosmetics (`give`) for one of the host's (`want`). */
+  | { t: 'offer'; give: string; want: string }
   | { t: 'bye' };
 
 /* ---------------- host → guest ---------------- */
@@ -56,6 +60,8 @@ export type HostMsg =
   | { t: 'toast'; text: string }
   | { t: 'frame'; i: number; img: string }
   | { t: 'ping'; n: number }
+  /** Answer to your trade offer. */
+  | { t: 'deal'; ok: boolean; give: string; want: string }
   | { t: 'kick' }
   | { t: 'bye' };
 
@@ -172,6 +178,10 @@ export function parseFromGuest(raw: unknown): GuestMsg | null {
     }
     case 'pong':
       return num(m.n) ? { t: 'pong', n: m.n } : null;
+    case 'like':
+      return { t: 'like' };
+    case 'offer':
+      return str(m.give, 64) && str(m.want, 64) && m.give && m.want ? { t: 'offer', give: m.give, want: m.want } : null;
     case 'bye':
       return { t: 'bye' };
   }
@@ -247,6 +257,8 @@ export function parseFromHost(raw: unknown): HostMsg | null {
       return { t: 'frame', i: Math.floor(m.i), img: m.img };
     case 'ping':
       return num(m.n) ? { t: 'ping', n: m.n } : null;
+    case 'deal':
+      return str(m.give, 64) && str(m.want, 64) ? { t: 'deal', ok: !!m.ok, give: m.give, want: m.want } : null;
     case 'kick':
       return { t: 'kick' };
     case 'bye':
@@ -322,5 +334,7 @@ export const GUEST_LIMITS: Record<GuestMsg['t'], [number, number]> = {
   chat: [1, 4],
   scr: [40, 60],
   pong: [2, 4],
+  like: [0.2, 2],
+  offer: [0.2, 3],
   bye: [1, 2],
 };

@@ -1,4 +1,5 @@
 import type { Game } from '@/sim/game';
+import type { Phase } from '@/sim/types';
 import { formatCash } from '@/core/num';
 import { cosmeticById } from '@/content/cosmetics';
 import { screenName } from '@/sim/desk';
@@ -11,6 +12,8 @@ export interface OsApp {
   title: string;
   icon: string;
   draw(ui: Ui, r: Rect, os: TycoonOS): void;
+  /** Only listed once this phase is open (see Game.phaseOpen). */
+  needsPhase?: Phase;
 }
 
 /** Things the OS asks the outside world to do. */
@@ -133,7 +136,7 @@ export class TycoonOS {
 
   apps(): OsApp[] {
     const tycoons = Object.keys(this.game.state.tycoons).map((id) => tycoonApp(id));
-    return [...tycoons, ...builtinApps];
+    return [...tycoons, ...builtinApps.filter((a) => !a.needsPhase || this.game.phaseOpen(a.needsPhase))];
   }
 
   boot(skip = false): void {

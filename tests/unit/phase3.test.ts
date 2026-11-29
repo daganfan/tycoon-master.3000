@@ -216,3 +216,16 @@ describe('seasons', () => {
     expect(new Set(COSMETICS.map((c) => c.id)).size).toBe(COSMETICS.length);
   });
 });
+
+describe('friend messages on the wire', () => {
+  it('validates like / offer / deal', async () => {
+    const { parseFromGuest, parseFromHost } = await import('@/net/protocol');
+    expect(parseFromGuest('{"t":"like"}')).toEqual({ t: 'like' });
+    expect(parseFromGuest('{"t":"offer","give":"skin_walnut","want":"skin_gold_rush"}')).toEqual({ t: 'offer', give: 'skin_walnut', want: 'skin_gold_rush' });
+    expect(parseFromGuest('{"t":"offer","give":"","want":"x"}')).toBeNull();
+    expect(parseFromGuest('{"t":"offer","give":5,"want":"x"}')).toBeNull();
+    expect(parseFromGuest(JSON.stringify({ t: 'offer', give: 'a'.repeat(65), want: 'x' }))).toBeNull();
+    expect(parseFromHost('{"t":"deal","ok":true,"give":"a","want":"b"}')).toEqual({ t: 'deal', ok: true, give: 'a', want: 'b' });
+    expect(parseFromHost('{"t":"deal","ok":true}')).toBeNull();
+  });
+});

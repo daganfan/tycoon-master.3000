@@ -6,7 +6,7 @@ import { TYCOONS, tycoonById } from '@/sim/tycoons';
 import { combCapacity } from '@/sim/tycoons/beeAndBreakfast';
 import { moodPrice } from '@/sim/tycoons/gardenGnomeEmpire';
 import { TREASURE, type YardState } from '@/sim/tycoons/yardSaleKingpin';
-import { THROTTLE, type CloudState } from '@/sim/tycoons/cloudFarm';
+import { type CloudState } from '@/sim/tycoons/cloudFarm';
 import { guestValue, stayChance } from '@/sim/tycoons/hauntedHotel';
 import { EARLY_PENALTY, FULL_BONUS, truckCapacity, type PastaState } from '@/sim/tycoons/spaghettiLogistics';
 import { TREND_SECONDS, type PenguinState } from '@/sim/tycoons/penguinIceCream';
