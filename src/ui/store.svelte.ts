@@ -15,6 +15,8 @@ function wantMenu(): boolean {
 /** Shared reactive UI state between the HUD and the game/world. */
 export const ui = $state<{
   loading: string;
+  /** 0..1 download progress of the 3D room assets while `loading` is set (-1 = unknown). Read-only for the loading screen. */
+  loadProgress: number;
   /** Main menu open (before the first Play click). */
   menu: boolean;
   hint: string;
@@ -35,4 +37,4 @@ export const ui = $state<{
   /** Capture / free the mouse. */
   capture?: () => void;
   releasePointer?: () => void;
-}>({ loading: 'Booting up…', menu: wantMenu(), hint: '', focused: false, tree: false, modal: null, aimHint: '', locked: false, lockable: false });
+}>({ loading: 'Booting up…', loadProgress: -1, menu: wantMenu(), hint: '', focused: false, tree: false, modal: null, aimHint: '', locked: false, lockable: false });

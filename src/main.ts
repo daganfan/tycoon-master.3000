@@ -95,7 +95,8 @@ async function boot(): Promise<void> {
   ui.loading = 'Loading physics…';
   const { World } = await import('@/world/world');
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
-  const world = await World.create(canvas, game, host);
+  ui.loading = 'Loading room…';
+  const world = await World.create(canvas, game, host, (p) => (ui.loadProgress = p));
   world.onFocusChange = (f) => (ui.focused = f);
   ui.focusMain = () => world.focusMain();
   ui.unfocus = () => world.setFocus(null);

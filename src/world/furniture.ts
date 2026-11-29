@@ -3,6 +3,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import type { Physics, PhysObj, Top } from './physics';
 import { mat, merge, placed, rbox, rgeo, shadowed } from './geo';
 import { fabricSet, labelTex, rand, woodGrain } from './textures';
+import { findMaterial, findMesh, mergeStatic, type RoomAssets } from './roomAssets';
 
 /**
  * Procedural bedroom furniture with compound colliders that follow the
@@ -24,6 +25,8 @@ export interface Drawer {
 export interface Furniture {
   obj: PhysObj;
   drawers: Drawer[];
+  /** GLB desk only: lamp bulb material(s), scaled by the night mood. */
+  bulbs?: THREE.MeshStandardMaterial[];
 }
 
 type Col = { shape: 'box'; half: [number, number, number]; at: [number, number, number]; density: number; friction?: number } | { shape: 'cyl'; hh: number; r: number; at: [number, number, number]; density: number; friction?: number };
@@ -63,26 +66,81 @@ const brass = () => mat('#b9a27a', 0.3, 0.9);
 
 export const DESK = { w: 2.0, d: 0.8, top: 0.76, riserH: 0.14, riserW: 0.56, riserD: 0.28, riserX: 0.68 } as const;
 
-export function buildDesk(scene: THREE.Scene, phys: Physics, x: number, z: number): Furniture {
+export function buildDesk(scene: THREE.Scene, phys: Physics, x: number, z: number, assets: RoomAssets | null = null): Furniture {
   const { w, d, top: ty } = DESK;
   const oak = woodGrain([33, 45, 50], 13, [1, 1]);
   const deskMat = mat('#ffffff', 0.45, 0, { map: oak.map, normalMap: oak.normal, normalScale: new THREE.Vector2(0.3, 0.3) });
   const g = new THREE.Group();
-  const top = rbox(w, 0.045, d, 0.01, deskMat);
-  top.position.y = ty;
-  top.name = 'desk-top';
-  g.add(top);
-  const legM = mat('#26272a', 0.38, 0.7);
   const lx = w / 2 - 0.05;
   const lz = d / 2 - 0.05;
-  const legs: THREE.BufferGeometry[] = [];
-  for (const [px, pz] of [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]] as const) legs.push(placed(rgeo(0.05, ty, 0.05), px, ty / 2, pz));
-  legs.push(placed(new THREE.BoxGeometry(w - 0.14, 0.05, 0.02), 0, ty - 0.06, -lz));
-  legs.push(placed(new THREE.BoxGeometry(0.02, 0.05, d - 0.14), -lx, ty - 0.06, 0));
-  legs.push(placed(new THREE.BoxGeometry(0.02, 0.05, d - 0.14), lx, ty - 0.06, 0));
-  // Low stretcher bar: looks sturdy, keeps feet from sliding.
-  legs.push(placed(new THREE.BoxGeometry(w - 0.14, 0.03, 0.03), 0, 0.12, -lz));
-  g.add(new THREE.Mesh(merge(legs), legM));
+  let riserMat = deskMat;
+  let drawer: THREE.Object3D;
+  const dressing: Col[] = [];
+  const bulbs: THREE.MeshStandardMaterial[] = [];
+  if (assets) {
+    // desk.glb: top, frame and legs merged per material; the drawer (front + handle) stays a separate mover.
+    const glb = assets.clone('desk');
+    const dr = new THREE.Group();
+    for (const n of ['Desk_Drawer', 'Desk_Drawer_Handle']) {
+      const m = findMesh(glb, n)!;
+      m.position.set(0, 0, 0); // the node translation moves onto the group
+      dr.add(m);
+    }
+    dr.position.set(0.55, 0.6875, 0.04);
+    riserMat = findMaterial(glb, 'M_walnut_ao')!.clone();
+    riserMat.aoMap = null; // the risers have no UV1 (baked AO)
+    mergeStatic(glb);
+    g.add(glb, dr);
+    drawer = dr;
+    // Desk set (manifest placements, desk-local): deskmat, keyboard, mouse, mugs, duck, lamp on the left riser.
+    const decor = new THREE.Group();
+    const riserTopY = ty + 0.0225 + DESK.riserH;
+    const set: { n: Parameters<RoomAssets['clone']>[0]; x: number; y: number; z: number; col?: Col }[] = [
+      { n: 'deskmat', x: 0.1, y: 0.7825, z: 0.21 },
+      { n: 'keyboard', x: 0, y: 0.7865, z: 0.24, col: { shape: 'box', half: [0.22, 0.0085, 0.0675], at: [0, 0.0115, 0], density: 150 } },
+      { n: 'mouse', x: 0.55, y: 0.7865, z: 0.24, col: { shape: 'box', half: [0.0285, 0.011, 0.055], at: [0, 0.011, 0], density: 150 } },
+      { n: 'mug_cream', x: 0.9, y: 0.7825, z: -0.01, col: { shape: 'cyl', hh: 0.045, r: 0.045, at: [0, 0.045, 0], density: 200 } },
+      { n: 'mug_red', x: 1.05, y: 0.7825, z: 0.14, col: { shape: 'cyl', hh: 0.045, r: 0.045, at: [0, 0.045, 0], density: 200 } },
+      { n: 'duck', x: -0.35, y: 0.7825, z: -0.01, col: { shape: 'box', half: [0.04, 0.0515, 0.0661], at: [0, 0.0515, -0.0051], density: 100 } },
+      { n: 'desk_lamp', x: -0.88, y: riserTopY, z: -d / 2 + DESK.riserD / 2 + 0.02, col: { shape: 'cyl', hh: 0.015, r: 0.072, at: [0, 0.015, 0], density: 400 } },
+    ];
+    for (const it of set) {
+      const o = assets.clone(it.n);
+      o.position.set(it.x, it.y, it.z);
+      decor.add(o);
+      if (it.n === 'desk_lamp') {
+        const m = findMaterial(o, 'M_glow_warm');
+        if (m) bulbs.push(m);
+      }
+      if (it.col) dressing.push({ ...it.col, at: [it.x + it.col.at[0], it.y + it.col.at[1], it.z + it.col.at[2]] } as Col);
+    }
+    mergeStatic(decor);
+    g.add(decor);
+  } else {
+    const top = rbox(w, 0.045, d, 0.01, deskMat);
+    top.position.y = ty;
+    top.name = 'desk-top';
+    g.add(top);
+    const legM = mat('#26272a', 0.38, 0.7);
+    const legs: THREE.BufferGeometry[] = [];
+    for (const [px, pz] of [[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]] as const) legs.push(placed(rgeo(0.05, ty, 0.05), px, ty / 2, pz));
+    legs.push(placed(new THREE.BoxGeometry(w - 0.14, 0.05, 0.02), 0, ty - 0.06, -lz));
+    legs.push(placed(new THREE.BoxGeometry(0.02, 0.05, d - 0.14), -lx, ty - 0.06, 0));
+    legs.push(placed(new THREE.BoxGeometry(0.02, 0.05, d - 0.14), lx, ty - 0.06, 0));
+    // Low stretcher bar: looks sturdy, keeps feet from sliding.
+    legs.push(placed(new THREE.BoxGeometry(w - 0.14, 0.03, 0.03), 0, 0.12, -lz));
+    g.add(new THREE.Mesh(merge(legs), legM));
+    // Pencil drawer (opens).
+    const drawerM = mat('#ffffff', 0.5, 0, { map: oak.map, normalMap: oak.normal });
+    drawer = new THREE.Group();
+    const box = rbox(0.5, 0.08, 0.6, 0.006, drawerM);
+    drawer.add(box);
+    const handle = rbox(0.14, 0.012, 0.016, 0.005, mat('#b9b9b9', 0.25, 1));
+    handle.position.set(0, 0, 0.305);
+    drawer.add(handle);
+    drawer.position.set(0.55, ty - 0.0225 - 0.042, 0.04);
+    g.add(drawer);
+  }
   // Monitor risers on the back corners.
   const { riserH: rh, riserW: rw, riserD: rd, riserX: rx } = DESK;
   const riserTop = ty + 0.0225 + rh;
@@ -92,20 +150,10 @@ export function buildDesk(scene: THREE.Scene, phys: Physics, x: number, z: numbe
       placed(rgeo(0.025, rh - 0.025, rd - 0.02, 0.004), -rw / 2 + 0.03, (rh - 0.025) / 2, 0),
       placed(rgeo(0.025, rh - 0.025, rd - 0.02, 0.004), rw / 2 - 0.03, (rh - 0.025) / 2, 0),
     ]);
-    const m = new THREE.Mesh(riser, deskMat);
+    const m = new THREE.Mesh(riser, riserMat);
     m.position.set(sx * rx, ty + 0.0225, -d / 2 + rd / 2 + 0.02);
     g.add(m);
   }
-  // Pencil drawer (opens).
-  const drawerM = mat('#ffffff', 0.5, 0, { map: oak.map, normalMap: oak.normal });
-  const drawer = new THREE.Group();
-  const box = rbox(0.5, 0.08, 0.6, 0.006, drawerM);
-  drawer.add(box);
-  const handle = rbox(0.14, 0.012, 0.016, 0.005, mat('#b9b9b9', 0.25, 1));
-  handle.position.set(0, 0, 0.305);
-  drawer.add(handle);
-  drawer.position.set(0.55, ty - 0.0225 - 0.042, 0.04);
-  g.add(drawer);
   const tops: Top[] = [
     { kind: 'desk', x: 0, y: ty + 0.0225, z: 0, hw: w / 2 - 0.02, hd: d / 2 - 0.02, clear: 0.9 },
     ...[-1, 1].map((sx) => ({ kind: 'riser' as const, x: sx * rx, y: riserTop, z: -d / 2 + rd / 2 + 0.02, hw: rw / 2 - 0.01, hd: rd / 2 - 0.01, clear: 1.0 })),
@@ -114,10 +162,11 @@ export function buildDesk(scene: THREE.Scene, phys: Physics, x: number, z: numbe
     { shape: 'box', half: [w / 2, 0.0225, d / 2], at: [0, ty, 0], density: 260 },
     ...[[-lx, -lz], [lx, -lz], [-lx, lz], [lx, lz]].map(([px, pz]) => ({ shape: 'box' as const, half: [0.025, ty / 2 - 0.02, 0.025] as [number, number, number], at: [px!, ty / 2 - 0.02, pz!] as [number, number, number], density: 2200, friction: 1 })),
     ...[-1, 1].map((sx) => ({ shape: 'box' as const, half: [rw / 2, rh / 2, rd / 2] as [number, number, number], at: [sx * rx, ty + 0.0225 + rh / 2, -d / 2 + rd / 2 + 0.02] as [number, number, number], density: 120 })),
+    ...dressing,
   ];
   const obj = furnish(scene, phys, g, { kind: 'desk', pos: [x, 0, z], rotY: 0, cols, tops, heavy: true });
   obj.target = 'desk';
-  return { obj, drawers: [{ mesh: drawer, z0: drawer.position.z, travel: 0.32, open: false, t: 0, label: 'desk drawer' }] };
+  return { obj, drawers: [{ mesh: drawer, z0: drawer.position.z, travel: 0.32, open: false, t: 0, label: 'desk drawer' }], bulbs };
 }
 
 /* ------------------------------------------------------------------ bed (heavy, shove-only) */
@@ -478,9 +527,30 @@ export interface WallShelf {
 }
 
 /** A floating plank with two brackets. `yaw` turns the shelf's front (+z) into the room. */
-export function buildWallShelf(scene: THREE.Scene, phys: Physics, s: WallShelf, books: boolean, seed: number): void {
-  const wood = woodGrain([30, 30, 70], 17 + seed);
+export function buildWallShelf(scene: THREE.Scene, phys: Physics, s: WallShelf, books: boolean, seed: number, assets: RoomAssets | null = null): void {
   const g = new THREE.Group();
+  if (assets) {
+    // wall_shelf.glb (0.9 m, origin = plank centre, wall side -z); the row of books only where the game has one.
+    const glb = assets.clone('wall_shelf');
+    glb.scale.x = s.w / 0.9;
+    glb.updateMatrixWorld(true);
+    const rowBox = books ? new THREE.Box3().setFromObject(findMesh(glb, 'Shelf_Books')!) : null;
+    if (!books) findMesh(glb, 'Shelf_Books')?.removeFromParent();
+    g.add(mergeStatic(glb));
+    if (rowBox) {
+      // The books are glued down: one static collider over the row so props don't spawn into them.
+      const c = rowBox.getCenter(new THREE.Vector3());
+      const hs = rowBox.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+      const off = c.applyAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw);
+      phys.staticBox({ x: hs.x, y: hs.y, z: hs.z }, { x: s.x + off.x, y: s.y + off.y, z: s.z + off.z }, 0.8, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw));
+    }
+    g.position.set(s.x, s.y, s.z);
+    g.rotation.y = s.yaw;
+    scene.add(shadowed(g));
+    phys.staticBox({ x: s.w / 2, y: 0.015, z: s.d / 2 }, { x: s.x, y: s.y, z: s.z }, 0.9, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw));
+    return;
+  }
+  const wood = woodGrain([30, 30, 70], 17 + seed);
   const board = rbox(s.w, 0.03, s.d, 0.005, mat('#ffffff', 0.5, 0, { map: wood.map, normalMap: wood.normal }));
   g.add(board);
   const metal = mat('#3a3631', 0.35, 0.8);
