@@ -4,9 +4,19 @@ type Modal =
   | { kind: 'import'; error?: string; onImport: (code: string) => void }
   | { kind: 'reset' };
 
+/** The main menu shows on a normal launch; automated browsers (e2e) skip it unless `?menu` is in the URL. */
+function wantMenu(): boolean {
+  if (typeof location === 'undefined') return false;
+  const q = new URLSearchParams(location.search);
+  if (q.has('join')) return false;
+  return q.has('menu') || !navigator.webdriver;
+}
+
 /** Shared reactive UI state between the HUD and the game/world. */
 export const ui = $state<{
   loading: string;
+  /** Main menu open (before the first Play click). */
+  menu: boolean;
   hint: string;
   focused: boolean;
   tree: boolean;
@@ -25,4 +35,4 @@ export const ui = $state<{
   /** Capture / free the mouse. */
   capture?: () => void;
   releasePointer?: () => void;
-}>({ loading: 'Booting up…', hint: '', focused: false, tree: false, modal: null, aimHint: '', locked: false, lockable: false });
+}>({ loading: 'Booting up…', menu: wantMenu(), hint: '', focused: false, tree: false, modal: null, aimHint: '', locked: false, lockable: false });
