@@ -1,6 +1,6 @@
 # Installed skills: sources
 
-Reviewed before install (no network calls, no secret access, no obfuscated code in what is installed). Pinned to the commit shown.
+Reviewed before install (no network calls, no secret access, no obfuscated code in what is installed). Pinned to the commit shown. ui-ux-pro-max: its tests/ folder was removed (dead weight); scripts search.py, core.py, preview.py make no network or subprocess calls.
 
 | Skill | Source | License | Commit | Used for |
 |---|---|---|---|---|
