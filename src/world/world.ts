@@ -11,7 +11,7 @@ import { WindowGlass } from './windowGlass';
 import { Graphics, type Quality } from './render';
 import { Lighting } from './lighting';
 import { Cash } from './cash';
-import { flyCash, showBanner } from './fx2d';
+import { showBanner } from './fx2d';
 import { Avatar } from './avatar';
 import { createProp, spawnToy } from './props';
 import { Sfx } from './audio';
@@ -348,7 +348,6 @@ export class World {
       const origin = new THREE.Vector3(0, 0.3, 0.26).applyMatrix4(tower.matrixWorld);
       const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(tower.quaternion).normalize();
       if (e.physical) this.cash.payout(e.amount, origin, dir);
-      else flyCash(this.worldToScreen(origin), e.amount.toNumber(), this.game.state.settings.reducedMotion);
       this.sfx.payout();
     });
     g.bus.on('collected', () => this.sfx.clink());
