@@ -41,6 +41,9 @@ You can also find all of this in the in-game PC: the **🌐 NetPlay** app.
 | Chat | Press **Enter**, type, **Enter** to send (Esc cancels). The last 6 messages fade out. |
 | Emotes | **1** wave, **2** dance, **3** flop. |
 | Kick | The host can remove someone from the player list. |
+| Like | A visitor can ❤️ like the host's room once per visit (👥 panel, Friends). The host's like counter is saved. |
+| Trade skins | A visitor offers one of their cosmetics for one of the host's (👥 panel). The host accepts or declines; on accept both saves swap the skins (the visitor's own save is read and written only for this). Worn skins can't be traded. Visitors trust the host: a visitor's claim to own a skin is not verifiable by the host. |
+| Shared factory | Every friend in the host's room adds +10% to the host's garage factory income (up to 5 friends). |
 
 ## Limitations (honest list)
 
