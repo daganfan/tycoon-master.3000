@@ -102,6 +102,7 @@ def wall_plane(a, name, mapf, inward, U, V, holes, depth, spec='plaster'):
     def quad(pts, want):
         vs = [vtx(*p) for p in pts]
         f = bm.faces.new(vs)
+        f.normal_update()  # a new bmesh face has a zero normal until updated (left Wall_South/Wall_East inside-out)
         if f.normal.dot(Vector(want)) < 0:
             f.normal_flip()
 
@@ -119,6 +120,7 @@ def wall_plane(a, name, mapf, inward, U, V, holes, depth, spec='plaster'):
             if abs(p[1] - v0) < 1e-6 and abs(q[1] - v0) < 1e-6:
                 continue  # door sill sits on the floor
             f = bm.faces.new([vtx(p[0], p[1], 0), vtx(q[0], q[1], 0), vtx(q[0], q[1], depth), vtx(p[0], p[1], depth)])
+            f.normal_update()
             ctr = Vector(mapf(cu, cv, 0)) - f.calc_center_median()
             if f.normal.dot(ctr) < 0:
                 f.normal_flip()

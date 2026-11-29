@@ -414,10 +414,7 @@ export function buildRoom(scene: THREE.Scene, phys: Physics, assets: RoomAssets 
     shell.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      const mt = m.material as THREE.MeshStandardMaterial;
-      m.castShadow = !/floor/i.test(mt.name);
-      // The windowed walls (south, east) come out of the Blender export wound inwards-out: draw both sides.
-      if (/plaster/i.test(mt.name)) mt.side = THREE.DoubleSide;
+      m.castShadow = !/floor/i.test((m.material as THREE.Material).name);
     });
     scene.add(shell);
   } else {

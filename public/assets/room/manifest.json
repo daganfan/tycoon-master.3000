@@ -28,11 +28,11 @@
   "how": "Replace material.emissiveMap (and keep emissive white, emissiveIntensity 1) with the canvas texture; UV0 covers the full 21:9 panel, flipY handled by the loader. Texture aspect 2.34:1."
  },
  "ao_note": "Baked AO sits in occlusionTexture on TEXCOORD_1 (aoMap.channel = 1, set automatically by GLTFLoader). Parts without UV1 have no AO.",
- "total_bytes": 1275632,
+ "total_bytes": 1279916,
  "assets": {
   "room_shell": {
    "file": "room_shell.glb",
-   "bytes": 354464,
+   "bytes": 358748,
    "triangles": 1858,
    "triangles_by_node": {
     "Floor": 2,
