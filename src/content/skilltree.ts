@@ -94,6 +94,13 @@ export const SKILL_NODES: SkillNodeDef[] = [
   { id: 'hw8', name: 'Dual Boot', desc: 'OS speed +25%', branch: 'hardware', pos: at(HW, 5.6), cost: { mogul: 9, grind: 8 }, requires: ['hw6', 'hw7'], effects: [{ stat: 'os.speed', op: 'mult', value: 1.25 }] },
   { id: 'hw9', name: 'Server Rack', desc: '+1 background slot: a minimized game keeps running', branch: 'hardware', pos: at(HW, 6.6), cost: { mogul: 14, grind: 12 }, requires: ['hw8'], effects: [{ stat: 'slots', op: 'add', value: 1 }] },
 
+  // Luck (Mogul + Chaos): casino RTP +0.4 percentage points per level, capped at 99%
+  { id: 'lk1', name: 'Lucky Penny', desc: 'Casino Luck +1: +0.4 pp return on every casino game', branch: 'style', pos: at(90, 2.6), cost: { mogul: 2, chaos: 2 }, requires: ['s4'], effects: [{ stat: 'luck', op: 'add', value: 1 }] },
+  { id: 'lk2', name: 'Rabbit Foot', desc: 'Casino Luck +1', branch: 'style', pos: at(90, 3.6), cost: { mogul: 3, chaos: 3 }, requires: ['lk1'], effects: [{ stat: 'luck', op: 'add', value: 1 }] },
+  { id: 'lk3', name: 'Four-Leaf Clover', desc: 'Casino Luck +1', branch: 'style', pos: at(90, 4.6), cost: { mogul: 4, chaos: 4 }, requires: ['lk2'], effects: [{ stat: 'luck', op: 'add', value: 1 }] },
+  { id: 'lk4', name: 'Horseshoe', desc: 'Casino Luck +1', branch: 'style', pos: at(90, 5.6), cost: { mogul: 6, chaos: 6 }, requires: ['lk3'], effects: [{ stat: 'luck', op: 'add', value: 1 }] },
+  { id: 'lk5', name: 'High Roller', desc: 'Casino Luck +1 (max). Returns never exceed 99%: the house still wins.', branch: 'style', pos: at(90, 6.6), cost: { mogul: 8, chaos: 8 }, requires: ['lk4'], effects: [{ stat: 'luck', op: 'add', value: 1 }] },
+
   // Legacy (Golden): placeholders for later phases — hidden and unpurchasable until then.
   { id: 'l1', name: 'Old Money', desc: 'x1.25 exchange rate', branch: 'legacy', pos: at(L, 2), cost: { golden: 1 }, requires: ['root'], effects: [{ stat: 'exchange.rate', op: 'mult', value: 1.25 }], hidden: true, phaseLocked: 'garage' },
   { id: 'l2', name: 'Heirloom PC', desc: '+1 background slot: a minimized game keeps running', branch: 'legacy', pos: at(L, 3), cost: { golden: 2 }, requires: ['l1'], effects: [{ stat: 'slots', op: 'add', value: 1 }], hidden: true, phaseLocked: 'garage' },

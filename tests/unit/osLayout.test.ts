@@ -4,6 +4,8 @@ import { Game } from '@/sim/game';
 import { createInitialState } from '@/sim/state';
 import { num } from '@/core/num';
 import { TYCOONS } from '@/sim/tycoons';
+import { GAME_IDS } from '@/sim/casino/engine';
+import { setCasinoTab } from '@/os/apps/casino';
 import type { OsHost, TycoonOS as TycoonOSType } from '@/os/os';
 import type { Rect, UiRecord } from '@/os/ui';
 
@@ -59,6 +61,7 @@ function richGame(tier: number): Game {
   g.setFlag('booted');
   g.state.cash = num(1e15);
   g.buyItem('garage_key');
+  g.buyItem('casino_app');
   for (const t of TYCOONS) if (!g.state.tycoons[t.id]) g.unlockTycoon(t.id);
   for (const rt of Object.values(g.state.tycoons)) {
     rt.money = 123456789;
@@ -152,7 +155,8 @@ describe('TycoonOS layout on small screens', () => {
               g.state.desk.screens.main = partner && partner !== id ? [partner, id] : [id];
               g.syncDesk(false);
               v();
-              for (const tab of g.isTycoon(id) ? ['play', 'up'] : ['-']) {
+              for (const tab of g.isTycoon(id) ? ['play', 'up'] : id === 'casino' ? ['lobby', ...GAME_IDS] : ['-']) {
+                if (id === 'casino') setCasinoTab(tab);
                 render(os);
                 if (tab === 'up') {
                   // Narrow tycoon windows have a Play / Upgrades tab row: click "Upgrades".

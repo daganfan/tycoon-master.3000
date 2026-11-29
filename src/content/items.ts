@@ -4,6 +4,8 @@ import { GARAGE_ITEMS } from './garage';
 
 /** Bedroom shop ("eBuy"). Stat modifiers are per unit owned. */
 export const ITEMS: ItemDef[] = [
+  { id: 'casino_app', name: 'Casino App', desc: 'TycoonOS app: slots, roulette, blackjack, plinko, crash, dice, coin flip, scratch cards. Play money only. The house always wins a little.', icon: '🎰', category: 'utility',
+    baseCost: 10000, growth: 1, max: 1, mods: [], phase: 'bedroom' },
   { id: 'used_monitor', name: 'Second-hand Monitor', desc: '+1 screen: run another game at once (open it on this monitor). Slightly cracked.', icon: '🖥️', category: 'hardware',
     baseCost: 25, growth: 2.4, max: 3, mods: [], prop: 'monitor', phase: 'bedroom' },
   { id: 'mech_keyboard', name: 'Clacky Keyboard', desc: '+1 click power. Wakes the neighbours.', icon: '⌨️', category: 'hardware',

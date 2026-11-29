@@ -5,6 +5,8 @@ import { screenName } from '@/sim/desk';
 import { Ui, inset, type Rect } from './ui';
 import { themeFor } from './theme';
 import { builtinApps, tycoonApp } from './apps/apps';
+import { casino } from './apps/casino';
+import { hasCasino } from '@/sim/casino/casino';
 
 export interface OsApp {
   id: string;
@@ -133,7 +135,7 @@ export class TycoonOS {
 
   apps(): OsApp[] {
     const tycoons = Object.keys(this.game.state.tycoons).map((id) => tycoonApp(id));
-    return [...tycoons, ...builtinApps];
+    return [...tycoons, ...builtinApps, ...(hasCasino(this.game) ? [casino] : [])];
   }
 
   boot(skip = false): void {

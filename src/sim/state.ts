@@ -2,6 +2,7 @@ import { ZERO } from '@/core/num';
 import type { GameState } from './types';
 import { createGarageState } from './garage/factory';
 import { createDesk } from './desk';
+import { createCasino } from './casino/casino';
 
 export const SAVE_VERSION = 5;
 
@@ -41,6 +42,8 @@ export const BASE_STATS: Record<string, number> = {
   'cosmetic.discount': 1,
   'os.tier': 0,
   /** Factory: item value multiplier, dropper speed multiplier, Robo-Helper interval multiplier. */
+  /** Casino Luck level (0..5): +0.4 pp RTP each, capped at 99%. */
+  luck: 0,
   'garage.mult': 1,
   'garage.speed': 1,
   'garage.robot': 1,
@@ -68,5 +71,6 @@ export function createInitialState(seed = Date.now() >>> 0, now = Date.now()): G
     garage: createGarageState(),
     desk: createDesk(),
     achievements: [],
+    casino: createCasino(),
   };
 }

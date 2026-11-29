@@ -1,3 +1,4 @@
+import type { CasinoState } from './casino/casino';
 import type { Num } from '@/core/num';
 import type { Rng } from '@/core/rng';
 import type { StatModifier } from '@/core/stats';
@@ -217,4 +218,6 @@ export interface GameState {
   desk: DeskState;
   /** Unlocked achievement ids. */
   achievements: string[];
+  /** Casino app progress (Cash only). */
+  casino: CasinoState;
 }
