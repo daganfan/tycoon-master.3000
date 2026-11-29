@@ -1,0 +1,99 @@
+/* Design tokens + shared UI primitives. Fonts are bundled locally (no CDN). */
+:root {
+  --bg: #0d0c11;
+  --surface: #16141d;
+  --surface-2: #1f1c29;
+  --line: #2d2938;
+  --text: #f0eadf;
+  --muted: #b4aec1;
+  --gold: #f5b84a;
+  --gold-ink: #2a1c00;
+  --teal: #3dd6c4;
+  --pink: #ff5aa5;
+  --red: #ff7a6b;
+  --green: #5be08a;
+  --font-display: 'Rubik', 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Heebo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+body { font-family: var(--font-body); }
+#app { font-family: var(--font-body); color: var(--text); }
+
+.glass {
+  background: linear-gradient(180deg, rgb(26 23 36 / 0.78), rgb(16 14 24 / 0.7));
+  backdrop-filter: blur(10px) saturate(1.2);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* Buttons (HUD, panels, modals) */
+#app button {
+  position: relative;
+  overflow: hidden;
+  font: 600 14px/1 var(--font-display);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, rgb(40 36 54 / 0.9), rgb(28 25 40 / 0.9));
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s var(--ease-out), border-color 0.15s, background 0.15s;
+}
+#app button:hover:not(:disabled) { border-color: var(--gold); }
+#app button:active:not(:disabled) { transform: scale(0.96); }
+#app button:disabled { opacity: 0.5; cursor: default; }
+#app button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+#app button.danger { background: #8a1c1c; border-color: var(--red); color: #fff; }
+#app :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+kbd.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #3a3548, #29253a);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-bottom-width: 2px;
+  font: 600 11px/1 var(--font-display);
+  color: #fff;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.35);
+  transform: scale(0);
+  animation: ripple 0.55s var(--ease-out) forwards;
+  pointer-events: none;
+}
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+@keyframes spring-in {
+  0% { transform: translateY(14px) scale(0.92); opacity: 0; }
+  60% { transform: translateY(-2px) scale(1.02); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* Cinematic idle behind the main menu: slow drift on the 3D canvas (cheap, GPU transform only). */
+body.menu-open #scene { animation: drift 28s ease-in-out infinite alternate; }
+@keyframes drift {
+  from { transform: scale(1.02) translate3d(-0.8%, 0.4%, 0); }
+  to { transform: scale(1.09) translate3d(1%, -0.8%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app *, #app *::before, #app *::after,
+  body.menu-open #scene {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

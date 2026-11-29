@@ -230,8 +230,8 @@
 
 <style>
   .panel {
-    background: rgba(12, 14, 20, 0.88);
-    backdrop-filter: blur(6px);
+    background: linear-gradient(180deg, rgb(26 23 36 / 0.92), rgb(16 14 24 / 0.9));
+    backdrop-filter: blur(10px);
     color: #fff;
     border-radius: 12px;
     padding: 12px 16px;
@@ -246,6 +246,7 @@
     overflow: auto;
     z-index: 30;
     pointer-events: auto;
+    animation: spring-in 0.45s var(--ease-spring) both;
   }
   .head {
     display: flex;
