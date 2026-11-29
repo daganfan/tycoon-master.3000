@@ -4,6 +4,9 @@ import { SAVE_VERSION, createInitialState } from './state';
 import { createGarageState } from './garage/factory';
 import { createDesk, deskFromRunning, type DeskState } from './desk';
 import { mergeExtras } from './extras';
+import { createCafeState } from './cafe';
+import { createBuildState } from './build';
+import { createSocialState } from './social';
 
 type RawSave = Record<string, unknown> & { version: number };
 
@@ -47,6 +50,8 @@ const MIGRATIONS: ((s: RawSave) => RawSave)[] = [
     }
     return { ...s, layout: kept, achievements: [], version: 5 };
   },
+  // v5 → v6: LAN Café till, build mode and friend likes/trades.
+  (s) => ({ ...s, cafe: createCafeState(), build: createBuildState(), social: createSocialState(), version: 6 }),
 ];
 
 export function serialize(state: GameState, now = Date.now()): string {
@@ -79,6 +84,9 @@ export function deserialize(text: string): GameState {
   s.casino = { ...base.casino, ...s.casino };
   s.achievements = Array.isArray(s.achievements) ? s.achievements.filter((a) => typeof a === 'string') : [];
   s.garage = { ...createGarageState(), ...s.garage, pads: [...(s.garage?.pads ?? [])] };
+  s.cafe = { ...createCafeState(), ...s.cafe };
+  s.build = { ...createBuildState(), ...s.build, templates: { ...s.build?.templates } };
+  s.social = { ...createSocialState(), ...s.social };
   const desk = (s.desk as DeskState | undefined) ?? createDesk();
   s.desk = { screens: { ...desk.screens }, min: [...(desk.min ?? [])] };
   s.extras = mergeExtras(s.extras);

@@ -2,6 +2,9 @@ import { formatCash, num, type Num } from '@/core/num';
 import type { Game } from '@/sim/game';
 import { deserialize, serialize } from '@/sim/save';
 import { SAVE_VERSION } from '@/sim/state';
+import { addLike, applyTrade, canTrade, tradable } from '@/sim/social';
+import { cosmeticById } from '@/content/cosmetics';
+import { applyGuestTrade } from './tradeStore';
 import type { World } from '@/world/world';
 import { EmoteBubble, RemoteAvatar, avatarPose, type NetHooks } from '@/world/remote';
 import {
@@ -41,7 +44,7 @@ import {
 } from './protocol';
 import { GuestScreens, VisitorScreen } from './screens';
 import { createTransport, type Transport } from './transport';
-import { addChat, homeUrl, netActions, netInfo, touch } from './state';
+import { addChat, homeUrl, netActions, netInfo, touch, type TradeOffer } from './state';
 
 export { netInfo };
 
@@ -135,6 +138,7 @@ interface GuestRec {
   focus: number;
   screens: Map<number, VisitorScreen>;
   frameAcc: number;
+  liked: boolean;
 }
 
 class HostSession extends Session {
@@ -206,6 +210,10 @@ class HostSession extends Session {
       case 'pong':
         g.ping = smoothPing(g.ping, Math.max(0, t - m.n));
         return;
+      case 'like':
+        return this.like(g);
+      case 'offer':
+        return this.offer(g, m.give, m.want);
       case 'bye':
         return this.removeGuest(from, 'left');
     }
@@ -239,6 +247,7 @@ class HostSession extends Session {
         focus: -1,
         screens: new Map(),
         frameAcc: 0,
+        liked: false,
       };
       this.guests.set(from, g);
       this.avatars.set(from, g.avatar);
@@ -253,6 +262,48 @@ class HostSession extends Session {
     this.bodies.keyframeSoon();
     this.acc.roster = 1;
     this.refreshRoster();
+  }
+
+  /** A visitor liked the room (once per visit). */
+  private like(g: GuestRec): void {
+    if (g.liked) return;
+    g.liked = true;
+    netInfo.likes = addLike(this.game.state);
+    this.broadcastSys(`${g.name} liked this room ❤️`);
+    this.game.bus.emit('notify', { text: `❤️ ${g.name} liked your room!`, tone: 'good' });
+    this.stateSoon = true;
+    touch();
+  }
+
+  /** A visitor wants to swap cosmetics: it waits in netInfo.offers until the host answers. */
+  private offer(g: GuestRec, give: string, want: string): void {
+    // The host must own `want` (tradable), and must not already own `give`.
+    if (!cosmeticById(give) || !canTrade(this.game.state, want, give)) {
+      this.send({ t: 'deal', ok: false, give, want }, g.id);
+      return;
+    }
+    netInfo.offers = [...netInfo.offers.filter((o) => o.id !== g.id), { id: g.id, name: g.name, give, want }];
+    this.game.bus.emit('notify', { text: `🔄 ${g.name} offered a trade (see 👥)`, tone: 'info' });
+    touch();
+  }
+
+  answerOffer(id: string, ok: boolean): void {
+    const o = netInfo.offers.find((x: TradeOffer) => x.id === id);
+    if (!o) return;
+    netInfo.offers = netInfo.offers.filter((x: TradeOffer) => x.id !== id);
+    const done = ok && applyTrade(this.game.state, o.want, o.give);
+    netInfo.deal = done ? `Traded ${cosmeticById(o.want)?.name} for ${cosmeticById(o.give)?.name}` : ok ? 'That trade is no longer possible' : 'Offer declined';
+    this.send({ t: 'deal', ok: done, give: o.give, want: o.want }, id);
+    if (done) {
+      this.stateSoon = true;
+      this.game.bus.emit('cosmeticsChanged', {});
+    }
+    touch();
+  }
+
+  private broadcastSys(text: string): void {
+    addChat('', '', text, true);
+    this.send({ t: 'chat', name: '', color: '#ffffff', text, sys: true });
   }
 
   private pose(g: GuestRec, m: Pose): void {
@@ -380,6 +431,8 @@ class HostSession extends Session {
   private post(dt: number): void {
     this.tickBubble();
     this.pickups();
+    // Shared factory: every friend in the room works the line.
+    this.game.garage.crew = this.guests.size;
     const a = this.acc;
     for (const k of Object.keys(a) as (keyof typeof a)[]) a[k] += dt;
     const anyone = this.guests.size > 0;
@@ -447,6 +500,8 @@ class HostSession extends Session {
     this.send({ t: 'bye' });
     this.offs.forEach((o) => o());
     this.guests.clear();
+    this.game.garage.crew = 0;
+    netInfo.offers = [];
     this.disposeAll();
     setTimeout(() => this.transport.leave(), 200);
   }
@@ -593,6 +648,8 @@ class GuestSession extends Session {
       case 'ping':
         this.send({ t: 'pong', n: m.n });
         return;
+      case 'deal':
+        return void this.dealDone(m);
       case 'kick':
         return this.ended('The host removed you from the room.');
       case 'bye':
@@ -610,6 +667,27 @@ class GuestSession extends Session {
   }
 
   /** Replace the mirrored game state; spawn whatever the host bought meanwhile. */
+  /** The host answered our offer: on success swap the cosmetics in our own save (the visit never touches it otherwise). */
+  private async dealDone(m: Extract<HostMsg, { t: 'deal' }>): Promise<void> {
+    const ok = m.ok && (await applyGuestTrade(m.give, m.want));
+    netInfo.deal = ok ? `Traded! You got ${cosmeticById(m.want)?.name ?? m.want}` : 'The host declined or the trade failed';
+    this.game.bus.emit('notify', { text: netInfo.deal, tone: ok ? 'good' : 'warn' });
+    touch();
+  }
+
+  like(): void {
+    if (netInfo.liked) return;
+    netInfo.liked = true;
+    this.send({ t: 'like' });
+    touch();
+  }
+
+  offer(give: string, want: string): void {
+    netInfo.deal = 'Offer sent, waiting for the host…';
+    this.send({ t: 'offer', give, want });
+    touch();
+  }
+
   private applyState(text: string, control: boolean): void {
     let s;
     try {
@@ -622,6 +700,8 @@ class GuestSession extends Session {
     const eqBefore = JSON.stringify(g.state.cosmetics.equipped);
     // The local copy never ticks, so it is safe to swap the whole state object.
     g.state = s;
+    netInfo.likes = s.social.likes;
+    netInfo.goods = tradable(s);
     g.rebuildStats();
     for (const [id, count] of Object.entries(s.items)) {
       for (let k = before[id] ?? 0; k < Math.min(count, 200); k++)
@@ -756,6 +836,18 @@ export function emote(e: Emote): void {
   active?.setEmote(e);
 }
 
+export function like(): void {
+  if (active instanceof GuestSession) active.like();
+}
+
+export function offer(give: string, want: string): void {
+  if (active instanceof GuestSession) active.offer(give, want);
+}
+
+export function answerOffer(id: string, ok: boolean): void {
+  if (active instanceof HostSession) active.answerOffer(id, ok);
+}
+
 /** Guest: go back to your own room (reloads without ?join). */
 export function leaveRoom(): void {
   if (active instanceof GuestSession) active.close();
@@ -854,6 +946,9 @@ Object.assign(netActions, {
   setControl,
   sendChat,
   emote,
+  like,
+  offer,
+  answerOffer,
   leaveRoom,
   profileChanged: (p: Profile) => {
     if (active) active.profile = p;

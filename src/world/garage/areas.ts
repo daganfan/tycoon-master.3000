@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { GARAGE } from '@/content/garage';
+import { CAFE } from '@/content/cafe';
 import { DOOR, ROOM } from '../room';
 import type { Physics } from '../physics';
 
 /** Walkable spaces of the world (axis-aligned boxes). */
 export interface Area {
-  id: 'bedroom' | 'garage';
+  id: 'bedroom' | 'garage' | 'cafe';
   x0: number;
   x1: number;
   z0: number;
@@ -16,12 +17,15 @@ export interface Area {
 export const AREAS: Area[] = [
   { id: 'bedroom', x0: ROOM.x0, x1: ROOM.x1, z0: ROOM.z0, z1: ROOM.z1, h: ROOM.h },
   { id: 'garage', x0: GARAGE.x0, x1: GARAGE.x1, z0: GARAGE.z0, z1: GARAGE.z1, h: GARAGE.h },
+  // The LAN Café (phase 3) is walled off from the garage; the avatar reaches it through a service hatch.
+  { id: 'cafe', x0: CAFE.x0, x1: CAFE.x1, z0: CAFE.z0, z1: CAFE.z1, h: CAFE.h },
 ];
 
 /** The doorway between the bedroom and the garage. */
 export const DOORWAY = { x0: DOOR.x - DOOR.w / 2, x1: DOOR.x + DOOR.w / 2, z0: ROOM.z1 - 0.2, z1: GARAGE.z0 + 0.2, h: DOOR.h };
 
 export function areaAt(p: THREE.Vector3Like): Area {
+  if (p.z > (GARAGE.z1 + CAFE.z0) / 2) return AREAS[2]!;
   return p.z > (ROOM.z1 + GARAGE.z0) / 2 ? AREAS[1]! : AREAS[0]!;
 }
 

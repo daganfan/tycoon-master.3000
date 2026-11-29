@@ -1,6 +1,7 @@
 import type { ItemDef } from '@/sim/types';
 import { DECOR_ITEMS } from './decor';
 import { GARAGE_ITEMS } from './garage';
+import { CAFE_ITEMS } from './cafe';
 
 /** Bedroom shop ("eBuy"). Stat modifiers are per unit owned. */
 export const ITEMS: ItemDef[] = [
@@ -74,6 +75,7 @@ export const ITEMS: ItemDef[] = [
   { id: 'garage_key', name: 'Garage Key', desc: 'Unlocks the Garage: a physical scrap factory, new games, more room and x2.2 exchange rate (a real business address).', icon: '🔑', category: 'key',
     baseCost: 650000, growth: 1, max: 1, mods: [{ stat: 'exchange.rate', op: 'mult', value: 2.2 }], phase: 'bedroom' },
   ...GARAGE_ITEMS,
+  ...CAFE_ITEMS,
 ];
 
 /** Every purchasable item: eBuy stock plus Junk Mart decor. */

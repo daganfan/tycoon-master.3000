@@ -228,7 +228,8 @@ export class Garage {
 
   private updateSun(): void {
     if (!this.sun) return;
-    const area = areaAt(this.w.avatar.position).id;
+    const id = areaAt(this.w.avatar.position).id;
+    const area = id === 'cafe' ? 'garage' : id; // the café has no sun of its own
     if (area === this.sunArea) return;
     this.sunArea = area;
     const { light, cam, target, offset } = this.sun;

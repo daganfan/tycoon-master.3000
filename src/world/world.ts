@@ -21,6 +21,7 @@ import { ChaosDetector } from './chaos';
 import { CosmeticFx } from './cosmeticFx';
 import type { NetHooks } from './remote';
 import { Garage } from './garage/garage';
+import { CafeWorld } from './cafe/cafe';
 import { CameraRig, facingForYaw, lookDir, nextMode, type CamMode } from './camera';
 import { Controls, GRAB_REACH, aimAt, type AimHit } from './controls';
 import { areaAt, insideAny } from './garage/areas';
@@ -76,6 +77,8 @@ export class World {
   private fx?: CosmeticFx;
   /** Phase 2: the garage behind the bedroom door. */
   garage?: Garage;
+  /** Phase 3: the LAN Café behind the garage. */
+  cafe?: CafeWorld;
   /** Light switch, door, drawers, curtains, PC power button. */
   fixtures?: Fixtures;
   /** The breakable bedroom window. */
@@ -234,6 +237,7 @@ export class World {
     while (scene.children.length) w.scene.add(scene.children[0]!);
     w.setupLights();
     w.garage = new Garage(w);
+    w.cafe = new CafeWorld(w);
     w.setupFixtures();
     w.setupScreens();
     w.restoreItems();
@@ -635,6 +639,7 @@ export class World {
     this.avatar.update(dt, move, ctl.sprint, ctl.jump, !this.focus, face);
     this.interact.update(dt);
     this.garage?.update(dt);
+    this.cafe?.update(dt);
 
     this.netHooks?.prePhysics(dt);
     this.phys.setComfort(comfort);

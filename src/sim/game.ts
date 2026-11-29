@@ -10,6 +10,8 @@ import { TYCOONS, tycoonById } from './tycoons';
 import { createRuntime, upgradeCost, xpForLevel } from './tycoons/framework';
 import { BASE_STATS, createInitialState } from './state';
 import { GarageSim, type PayoutSource } from './garage/factory';
+import { CafeSim } from './cafe';
+import { seasonById } from '@/content/seasons';
 import { SCREEN_ITEMS, screenIdsFor, type DeskState } from './desk';
 import { Achievements, type WorldEvent } from './achievements';
 import { mergeExtras } from './extras';
@@ -63,6 +65,10 @@ export class Game {
   readonly rng: Rng;
   /** Phase 2: the physical factory in the garage. */
   readonly garage = new GarageSim(this);
+  /** Phase 3: the LAN Café. */
+  readonly cafe = new CafeSim(this);
+  /** Clock for seasonal events (tests replace it). */
+  now: () => Date = () => new Date();
   /** Trophies (src/content/achievements.ts). */
   readonly achievements: Achievements;
   /** Fun systems (src/sim/extras): random events + rent, courier packages, cat, album, streaming. */
@@ -203,6 +209,7 @@ export class Game {
       }
     }
     this.garage.tick(dt);
+    this.cafe.tick(dt);
     this.achievements.tick(dt);
     this.events.tick(dt);
     this.courier.tick(dt);
@@ -440,6 +447,10 @@ export class Game {
       this.openApp(sid, idle?.id ?? 'taskmgr');
     }
     this.syncDesk();
+    if (id === 'lancafe_key') {
+      this.setFlag('phase:lancafe');
+      this.bus.emit('notify', { text: '🏪 The LAN Café is open! Use the service hatch in the garage.', tone: 'good' });
+    }
     if (id === 'garage_key') {
       this.setFlag('phase:garage');
       this.bus.emit('notify', { text: '🔑 The Garage is open! Walk through the bedroom door.', tone: 'good' });
@@ -644,6 +655,7 @@ export class Game {
   canUnlockTycoon(id: string): boolean {
     const def = TYCOONS.find((t) => t.id === id);
     if (!def || this.state.tycoons[id] || !this.phaseOpen(def.phase)) return false;
+    if (def.unlockAfter && (this.state.tycoons[def.unlockAfter.id]?.level ?? -1) < def.unlockAfter.level) return false;
     return this.state.cash.gte(def.unlockCost);
   }
 
@@ -780,12 +792,18 @@ export class Game {
   buyCosmetic(id: string): boolean {
     const def = cosmeticById(id);
     if (!def || this.state.cosmetics.owned.includes(id)) return false;
+    if (def.season && !this.seasonOn(def.season)) return false;
     const cost = this.cosmeticCost(id);
     if (!this.canAfford(cost)) return false;
     for (const [t, v] of Object.entries(cost)) this.state.tokens[t as TokenId] -= v;
     this.state.cosmetics.owned.push(id);
     this.bus.emit('notify', { text: `✨ Unlocked ${def.name}`, tone: 'good' });
     return true;
+  }
+
+  /** Is this seasonal event on right now? */
+  seasonOn(id: string): boolean {
+    return !!seasonById(id)?.active(this.now());
   }
 
   /** Toggle a skin or modifier on a target. */
@@ -817,6 +835,7 @@ export class Game {
     for (let t = 0; t < simulated; t += step) {
       for (const rt of this.running()) tycoonById(rt.id).tick(rt.state, rt, Math.min(step, simulated - t), this.ctx(rt));
     }
+    this.cafe.tick(simulated);
     let cash = this.garage.offline(simulated);
     for (const rt of this.running()) if (this.autoCashoutOn(rt.id)) cash = cash.add(this.cashOut(rt.id));
     this.checkLevels();

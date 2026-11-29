@@ -15,6 +15,7 @@ import { junkMart } from './junkmart';
 import { netplay } from './netplay'; // multiplayer (src/net)
 import { trophies } from './trophies';
 import { extraApps } from './extras';
+import { cafeApp, builderApp } from './cafeApps';
 import { perfOverlayEnabled, setPerfOverlay } from '@/world/perfOverlay';
 
 const scrolls = new Map<string, number>();
@@ -235,7 +236,9 @@ const appStore: OsApp = {
       ui.text(def.tagline, rr.x + 58, rr.y + 36, { size: 12, color: ui.theme.muted, maxWidth: tw });
       const b = { x: rr.x + rr.w - bw - 6, y: rr.y + 12, w: bw, h: rr.h - 24 };
       if (!rt) {
-        ui.text(`Price ${formatCash(def.unlockCost)}`, rr.x + 58, rr.y + 56, { size: 12, bold: true, maxWidth: tw });
+        const gate = def.unlockAfter;
+        const need = gate && (game.state.tycoons[gate.id]?.level ?? -1) < gate.level ? ` · needs ${tycoonById(gate.id).name} level ${gate.level}` : '';
+        ui.text(`Price ${formatCash(def.unlockCost)}${need}`, rr.x + 58, rr.y + 56, { size: 12, bold: true, maxWidth: tw });
         if (ui.button(b, `Install ${formatCash(def.unlockCost)}`, { primary: true, disabled: !game.canUnlockTycoon(row.id), size: 13 })) {
           if (game.unlockTycoon(row.id)) os.launch(row.id);
         }
@@ -376,7 +379,8 @@ const wardrobe: OsApp = {
       wardrobeSort = wardrobeSort === 'rarity' ? 'owned' : wardrobeSort === 'owned' ? 'name' : 'rarity';
     ui.text(`Mod slots ${eq?.mods.length ?? 0}/${Math.floor(g.stat('cosmetic.slots'))}`, r.x + r.w, fy + 15, { size: 13, color: ui.theme.muted, align: 'right', maxWidth: r.w - 2 * bw - 16 });
     const owned = (id: string) => g.state.cosmetics.owned.includes(id);
-    const items = COSMETICS.filter((c) => c.targets.includes(wardrobeTarget) && (wardrobeRarity === 'all' || c.rarity === wardrobeRarity)).sort((a, b) =>
+    // Limited seasonal skins are hidden outside their season unless you own them.
+    const items = COSMETICS.filter((c) => c.targets.includes(wardrobeTarget) && (wardrobeRarity === 'all' || c.rarity === wardrobeRarity) && (!c.season || owned(c.id) || g.seasonOn(c.season))).sort((a, b) =>
       wardrobeSort === 'name'
         ? a.name.localeCompare(b.name)
         : wardrobeSort === 'owned'
@@ -394,7 +398,7 @@ const wardrobe: OsApp = {
       ui.rect({ x: rr.x, y: rr.y, w: 6, h: rr.h }, RARITY_COL[c.rarity]!, 3);
       const badge = on ? '  ✅ Equipped' : has ? '  · Owned' : '';
       ui.text(`${c.name}${badge}`, rr.x + 16, rr.y + 16, { size: narrow ? 14 : 15, bold: true, maxWidth: rr.w - bwid - 28 });
-      ui.paragraph(`${c.kind === 'skin' ? 'Skin' : 'Modifier'} · ${c.rarity} · ${c.desc}`, { x: rr.x + 16, y: rr.y + 28, w: rr.w - bwid - 28, h: 36 }, 12, ui.theme.muted, 2);
+      ui.paragraph(`${c.season ? '⏳ Limited · ' : ''}${c.kind === 'skin' ? 'Skin' : 'Modifier'} · ${c.rarity} · ${c.desc}`, { x: rr.x + 16, y: rr.y + 28, w: rr.w - bwid - 28, h: 36 }, 12, ui.theme.muted, 2);
       const b = { x: rr.x + rr.w - bwid - 6, y: rr.y + 12, w: bwid, h: rr.h - 24 };
       if (!has) {
         const cost = g.cosmeticCost(c.id);
@@ -471,4 +475,4 @@ const settings: OsApp = {
   },
 };
 
-export const builtinApps: OsApp[] = [ebuy, junkMart, appStore, skills, wardrobe, wallet, mail, taskmgr, trophies, ...extraApps, settings, netplay];
+export const builtinApps: OsApp[] = [ebuy, junkMart, appStore, skills, wardrobe, wallet, mail, taskmgr, trophies, ...extraApps, settings, netplay, cafeApp, builderApp];

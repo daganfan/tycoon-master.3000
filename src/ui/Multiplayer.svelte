@@ -4,6 +4,7 @@
   import { normalizeRoomCode } from '@/net/protocol';
   import { loadProfile } from '@/net/profile';
   import { netActions as act, netInfo, setProfile } from '@/net/state';
+  import Friends from './Friends.svelte';
 
   /** HUD for multiplayer: the 👥 panel, the visitor banner, chat and emote hints. */
   let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -20,7 +21,7 @@
 
   function snapshot() {
     const n = netInfo;
-    return { ...n, players: [...n.players], chat: [...n.chat] };
+    return { ...n, players: [...n.players], chat: [...n.chat], offers: [...n.offers], goods: [...n.goods] };
   }
 
   const connected = $derived(info.mode === 'hosting' || info.mode === 'guest' || info.mode === 'lost');
@@ -198,6 +199,7 @@
         {/each}
       </ul>
       <p class="small">Enter: chat · 1 wave · 2 dance · 3 flop</p>
+      <Friends {info} />
       {#if info.mode === 'hosting'}
         <button class="danger wide" onclick={() => act.stopHosting()} data-testid="mp-stop">
           Close room

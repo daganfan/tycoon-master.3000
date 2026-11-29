@@ -8,6 +8,16 @@ import { transportKind } from './transport';
  * implementations when it loads, so importing this costs almost nothing.
  */
 
+export interface TradeOffer {
+  /** Guest id. */
+  id: string;
+  name: string;
+  /** What the guest gives (the host would receive). */
+  give: string;
+  /** What the guest wants from the host. */
+  want: string;
+}
+
 export type NetMode = 'off' | 'hosting' | 'joining' | 'guest' | 'lost' | 'ended';
 
 export interface ChatLine {
@@ -30,6 +40,16 @@ export const netInfo = {
   you: '',
   control: true,
   players: [] as RosterEntry[],
+  /** Likes on the room being hosted / visited. */
+  likes: 0,
+  /** Guest: you already liked this room. */
+  liked: false,
+  /** Host: trade offers waiting for an answer. */
+  offers: [] as TradeOffer[],
+  /** Guest: cosmetics the host could trade away. */
+  goods: [] as string[],
+  /** Last trade result (shown in the panel). */
+  deal: '',
   chat: [] as ChatLine[],
   /** Increments on every change so pollers can skip work. */
   rev: 0,
@@ -61,6 +81,12 @@ export const netActions = {
   setControl: (_on: boolean): void => {},
   sendChat: (_text: string): void => {},
   emote: (_e: Emote): void => {},
+  /** Guest: like the host's room. */
+  like: (): void => {},
+  /** Guest: offer your `give` cosmetic for the host's `want`. */
+  offer: (_give: string, _want: string): void => {},
+  /** Host: accept or decline a guest's offer. */
+  answerOffer: (_id: string, _ok: boolean): void => {},
   /** Profile changes also need to reach a live session. */
   profileChanged: (_p: Profile): void => {},
   leaveRoom: (): void => {

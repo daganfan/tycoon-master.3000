@@ -9,7 +9,7 @@ type TM = {
   world: { focusMain(): void; setFocus(s: null): void; screens: { os: { screen: string; width: number; click(x: number, y: number): void } }[]; cash: { bits: unknown[] } };
 };
 
-test('boots, plays Lemon Mogul, cashes out and collects coins', async ({ page }) => {
+test('boots, plays Lemon Mogul, cashes out to the wallet', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fresh&gfx=low');
@@ -39,10 +39,9 @@ test('boots, plays Lemon Mogul, cashes out and collects coins', async ({ page })
     game.cashOut('lemon_mogul');
     world.setFocus(null);
   });
+  // Default: cash goes straight to the wallet (no coins on the floor).
   await page.waitForTimeout(500);
-  expect(await page.evaluate(() => (window as unknown as { __tm: TM }).__tm.world.cash.bits.length)).toBeGreaterThan(0);
-  // Coins land near the avatar and get collected (or stay on the floor); the total must be conserved.
-  await page.waitForTimeout(3000);
+  expect(await page.evaluate(() => (window as unknown as { __tm: TM }).__tm.world.cash.bits.length)).toBe(0);
   const total = await page.evaluate(() => {
     const s = (window as unknown as { __tm: TM }).__tm.game.state;
     return s.cash.toNumber() + s.floorCash.toNumber();

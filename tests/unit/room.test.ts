@@ -207,7 +207,7 @@ describe('save v3 -> v4', () => {
     delete v3.achievements;
     const s = deserialize(JSON.stringify(v3));
     expect(s.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION).toBe(5);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(5);
     expect(Object.keys(s.layout)).toEqual(['g_workbench#0']);
     expect(s.achievements).toEqual([]);
   });

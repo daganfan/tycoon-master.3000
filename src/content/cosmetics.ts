@@ -1,4 +1,5 @@
 import type { CosmeticDef } from '@/sim/types';
+import { SEASON_SKINS } from './seasons';
 
 /**
  * Runtime visual effects implemented in world/cosmeticFx.ts (on top of the
@@ -100,6 +101,7 @@ export const COSMETICS: CosmeticDefX[] = [
     cost: { chaos: 2 }, visual: {}, physics: { restitution: 0.5 }, fx: { squeak: 1 } },
   { id: 'mod_glitched', name: 'Glitched', desc: 'Reality.exe has stopped responding.', kind: 'modifier', targets: ['props', 'pc', 'avatar'], rarity: 'glitched',
     cost: { chaos: 8, mogul: 3 }, visual: { emissive: '#00ffaa' }, fx: { rainbow: 1.3, haunted: true, pixel: true } },
+  ...SEASON_SKINS,
 ];
 
 export const cosmeticById = (id: string): CosmeticDefX | undefined => COSMETICS.find((c) => c.id === id);
