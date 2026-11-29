@@ -98,7 +98,7 @@ export class Factory3D {
       this.buildPiece(e.id, true);
       this.refreshPads();
     });
-    g.bus.on('garagePayout', (e) => this.payout(e.amount, e.source));
+    g.bus.on('garagePayout', (e) => this.payout(e.amount, e.source, e.physical));
     g.bus.on('garageRebirth', () => this.onRebirth());
   }
 
@@ -528,10 +528,10 @@ export class Factory3D {
 
   /* ------------------------------------------------------------ payouts */
 
-  private payout(amount: Num, source: string): void {
+  private payout(amount: Num, source: string, physical: boolean): void {
     const origin = new THREE.Vector3(TANK.x - 0.05, 1.25, TANK.z - TANK.r - 0.1);
     const dir = new THREE.Vector3(-0.25, 0, -1).normalize();
-    this.h.cash.payout(amount, origin, dir);
+    if (physical) this.h.cash.payout(amount, origin, dir);
     this.h.sound.collect();
     this.h.particles.burst(origin, '#ffd43b', 40, 2.5, 1);
     if (source === 'robot') this.robot?.celebrate();

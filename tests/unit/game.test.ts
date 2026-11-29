@@ -29,8 +29,31 @@ describe('Game basics', () => {
     expect(product).toBeCloseTo(g.exchangeRate());
   });
 
-  it('earns internal money, cashes out to the floor, and collects', () => {
+  it('cash-out goes straight to the wallet by default (no floor cash)', () => {
     const g = fresh();
+    for (let i = 0; i < 10; i++) g.action('lemon_mogul', 'squeeze');
+    for (let i = 0; i < 300; i++) g.tick(0.1);
+    const payouts: boolean[] = [];
+    g.bus.on('payout', (e) => payouts.push(e.physical));
+    const before = g.state.cash;
+    const paid = g.cashOut('lemon_mogul');
+    expect(paid.gt(0)).toBe(true);
+    expect(payouts).toEqual([false]);
+    expect(g.state.floorCash.eq(0)).toBe(true);
+    expect(g.state.cash.gte(before.add(paid))).toBe(true);
+  });
+
+  it('new setting defaults off and old saves without it load', () => {
+    const g = fresh();
+    expect(g.state.settings.physicalCash).toBe(false);
+    const raw = JSON.parse(serialize(g.state));
+    delete raw.settings.physicalCash;
+    expect(deserialize(JSON.stringify(raw)).settings.physicalCash).toBe(false);
+  });
+
+  it('earns internal money, cashes out to the floor (physical cash on), and collects', () => {
+    const g = fresh();
+    g.state.settings.physicalCash = true;
     for (let i = 0; i < 10; i++) g.action('lemon_mogul', 'squeeze');
     for (let i = 0; i < 300; i++) g.tick(0.1);
     const rt = g.state.tycoons.lemon_mogul!;
@@ -131,7 +154,7 @@ describe('Tycoons', () => {
     expect(g.isRunning('rubber_duck_works')).toBe(true);
   });
 
-  it('duck belt jams and spawns physical ducks', () => {
+  it('duck belt jams and signals a 2D jam (no physical ducks)', () => {
     const g = fresh();
     g.state.cash = num(1e6);
     g.buyItem('refurb_pc');
@@ -141,7 +164,8 @@ describe('Tycoons', () => {
     const spawned: string[] = [];
     g.bus.on('spawn', (e) => spawned.push(e.kind));
     for (let i = 0; i < 600; i++) g.tick(0.1);
-    expect(spawned).toContain('duck');
+    expect(spawned).toContain('jam');
+    expect(spawned).not.toContain('duck');
     expect((g.state.tycoons.rubber_duck_works!.state as { jammed: boolean }).jammed).toBe(true);
     g.action('rubber_duck_works', 'unjam');
     expect((g.state.tycoons.rubber_duck_works!.state as { jammed: boolean }).jammed).toBe(false);

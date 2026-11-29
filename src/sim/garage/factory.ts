@@ -166,8 +166,8 @@ export class GarageSim {
     if (amount.lte(0)) return num(0);
     this.s.tank = 0;
     this.s.collects++;
-    this.g.state.floorCash = this.g.state.floorCash.add(amount);
-    this.g.bus.emit('garagePayout', { amount, source });
+    const physical = this.g.deposit(amount);
+    this.g.bus.emit('garagePayout', { amount, source, physical });
     return amount;
   }
 

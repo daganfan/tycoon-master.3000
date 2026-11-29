@@ -18,7 +18,7 @@ import type {
 
 export interface GameEvents extends Record<string, unknown> {
   notify: { text: string; tone: 'info' | 'good' | 'warn' | 'token' };
-  payout: { tycoonId: string; amount: Num };
+  payout: { tycoonId: string; amount: Num; /** true when coins spill on the floor */ physical: boolean };
   collected: { amount: Num; coins: number };
   token: { token: TokenId; amount: number; reason: string };
   spawn: { kind: string; tycoonId: string };
@@ -31,7 +31,7 @@ export interface GameEvents extends Record<string, unknown> {
   respec: Record<string, never>;
   chaos: { kind: ChaosKind; points: number; meter: number; need: number };
   garagePad: { id: string };
-  garagePayout: { amount: Num; source: PayoutSource };
+  garagePayout: { amount: Num; source: PayoutSource; physical: boolean };
   garageRebirth: { stars: number };
   /** Something happened in the 3D world (tidy, window broken, light switch...). */
   world: WorldEvent;
@@ -338,10 +338,21 @@ export class Game {
       this.bus.emit('notify', { text: '🎰 Lucky tenth cash-out: doubled!', tone: 'good' });
     }
     rt.money = 0;
-    this.state.floorCash = this.state.floorCash.add(amount);
+    const physical = this.deposit(amount);
     this.state.counters.cashouts = (this.state.counters.cashouts ?? 0) + 1;
-    this.bus.emit('payout', { tycoonId, amount });
+    this.bus.emit('payout', { tycoonId, amount, physical });
     return amount;
+  }
+
+  /** Cash earned out of a game: straight to the wallet, or onto the floor when 'physical cash' is on. Returns true if physical. */
+  deposit(amount: Num): boolean {
+    if (this.state.settings.physicalCash) {
+      this.state.floorCash = this.state.floorCash.add(amount);
+      return true;
+    }
+    this.state.floorCash = this.state.floorCash.add(amount);
+    this.collect(amount, 1);
+    return false;
   }
 
   /** Physical cash picked up in the world. */
