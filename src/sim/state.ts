@@ -2,6 +2,7 @@ import { ZERO } from '@/core/num';
 import type { GameState } from './types';
 import { createGarageState } from './garage/factory';
 import { createDesk } from './desk';
+import { createExtras } from './extras';
 
 export const SAVE_VERSION = 5;
 
@@ -68,5 +69,6 @@ export function createInitialState(seed = Date.now() >>> 0, now = Date.now()): G
     garage: createGarageState(),
     desk: createDesk(),
     achievements: [],
+    extras: createExtras(),
   };
 }

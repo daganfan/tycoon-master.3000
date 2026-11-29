@@ -3,6 +3,7 @@ import type { Rng } from '@/core/rng';
 import type { StatModifier } from '@/core/stats';
 import type { GarageState } from './garage/factory';
 import type { DeskState } from './desk';
+import type { ExtrasState } from './extras';
 
 export const TOKENS = ['grind', 'mogul', 'chaos', 'pixel', 'golden'] as const;
 export type TokenId = (typeof TOKENS)[number];
@@ -217,4 +218,6 @@ export interface GameState {
   desk: DeskState;
   /** Unlocked achievement ids. */
   achievements: string[];
+  /** Random events, packages, cat, album and streaming (merged with defaults on load). */
+  extras: ExtrasState;
 }

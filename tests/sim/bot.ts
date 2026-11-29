@@ -53,6 +53,7 @@ export function botSecond(g: Game, r: BotReport, t: number, clicksPerSecond: num
       if (rt.id === 'lemon_mogul') tuneLemon(g);
     }
     for (let k = 0; k < 10; k++) g.tick(0.1);
+    g.events.payRent(); // an active player pays the landlord (no-op when nothing is due)
     // Spend inside games, keeping some money to cash out.
     for (const rt of g.running()) {
       const def = tycoonById(rt.id);
