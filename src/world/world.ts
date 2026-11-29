@@ -29,6 +29,7 @@ import { MotionProbe } from './perf';
 import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
+import { preloadDecorAssets } from './assets/decor';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -226,6 +227,7 @@ export class World {
    * with `?procedural`, and replaced by the procedural one if the files fail to load.
    */
   static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
+    void preloadDecorAssets();
     const R = await initRapier();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     onProgress(1);

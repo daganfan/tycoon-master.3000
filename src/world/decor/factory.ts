@@ -6,6 +6,7 @@ import { decorById, DECOR_PREFIX } from '@/content/decor';
 import { DECOR_RECIPES } from './recipes';
 import { GEAR_RECIPES } from './gear';
 import { lightAvailable, registerDecor } from './runtime';
+import { applyDecorAsset } from '../assets/decor';
 import type { DecorSpotKind, Recipe } from './types';
 
 /**
@@ -119,5 +120,6 @@ export function createRecipeProp(prop: string, index: number, scene: THREE.Scene
   scene.add(group);
   const obj = phys.track(group, body, prop, 'props', base);
   registerDecor(obj, fx ?? [], { light, stuck: !!spot.wall });
+  if (prop.startsWith(DECOR_PREFIX)) applyDecorAsset(prop.slice(DECOR_PREFIX.length), group, fx ?? [], index);
   return { obj, light };
 }
