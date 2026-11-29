@@ -76,8 +76,8 @@ export const rubberDuckWorks = defineTycoon<DuckState>({
     if (s.jamMeter >= 1) {
       s.jammed = true;
       s.jamTimer = 0;
-      for (let i = 0; i < 3; i++) ctx.spawn('duck');
-      ctx.notify('🦆 DUCK JAM! Ducks are escaping the screen!');
+      ctx.spawn('jam'); // 2D banner only: ducks never leave the game
+      ctx.notify('BELT JAMMED! Clear it in the game.');
     }
   },
 });

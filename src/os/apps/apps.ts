@@ -447,6 +447,7 @@ const settings: OsApp = {
       row('Mouse sensitivity', `x${(st.mouseSens ?? 1).toFixed(1)}`, () => (st.mouseSens = sens((st.mouseSens ?? 1) - 0.1)), () => (st.mouseSens = sens((st.mouseSens ?? 1) + 0.1)));
       row('Invert mouse Y', st.invertY ? 'On' : 'Off', () => (st.invertY = false), () => (st.invertY = true));
       row('Field of view', `${st.fov ?? 60}°`, () => (st.fov = fov((st.fov ?? 60) - 5)), () => (st.fov = fov((st.fov ?? 60) + 5)));
+      row('Physical cash on floor', st.physicalCash ? 'On' : 'Off', () => (st.physicalCash = false), () => (st.physicalCash = true));
       row('Head bob (1st person)', st.headBob ? 'On' : 'Off', () => (st.headBob = false), () => (st.headBob = true));
       ui.text('Click the room to capture the mouse · Esc frees it', r.x, y + 16, { size: 14, color: ui.theme.muted, maxWidth: r.w });
       ui.text('Capture blocked? Hold the right mouse button to look', r.x, y + 38, { size: 14, color: ui.theme.muted, maxWidth: r.w });

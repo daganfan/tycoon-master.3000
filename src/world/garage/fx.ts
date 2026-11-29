@@ -16,6 +16,8 @@ export class Particles {
   private maxLife = new Float32Array(MAX);
   private grav = new Float32Array(MAX);
   private next = 0;
+  /** Seconds until the last live particle dies; 0 = idle (no work, no GPU upload). */
+  private busy = 0;
 
   constructor(scene: THREE.Object3D) {
     const g = new THREE.BufferGeometry();
@@ -43,10 +45,13 @@ export class Particles {
       this.base.set([c.r * v, c.g * v, c.b * v], i * 3);
       this.life[i] = this.maxLife[i] = life * (0.6 + Math.random() * 0.4);
       this.grav[i] = gravity;
+      this.busy = Math.max(this.busy, this.maxLife[i]!);
     }
   }
 
   update(dt: number): void {
+    if (this.busy <= 0) return;
+    this.busy -= dt;
     for (let i = 0; i < MAX; i++) {
       if (this.life[i]! <= 0) {
         this.col[i * 3] = this.col[i * 3 + 1] = this.col[i * 3 + 2] = 0;

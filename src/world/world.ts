@@ -11,6 +11,7 @@ import { WindowGlass } from './windowGlass';
 import { Graphics, type Quality } from './render';
 import { Lighting } from './lighting';
 import { Cash } from './cash';
+import { flyCash, showBanner } from './fx2d';
 import { Avatar } from './avatar';
 import { createProp, spawnToy } from './props';
 import { Sfx } from './audio';
@@ -158,6 +159,8 @@ export class World {
     const i = this.props.indexOf(t);
     if (i >= 0) this.props.splice(i, 1);
     this.phys.remove(t);
+    // Toys own their geometry (materials/textures are shared caches), so free it or the GPU buffers leak.
+    t.mesh.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
   }
 
   /** Escaped toys fade out of existence after a while so they never pile up. */
@@ -331,13 +334,21 @@ export class World {
     if (res.screen) this.addScreen(res.screen.mesh, res.screen.obj, res.screen.w, res.screen.h, def.prop === 'pc' ? 'pc' : 'aux', `${id}#${index}`);
   }
 
+  /** Project a world point to CSS pixels (screen centre when it is behind the camera). */
+  private worldToScreen(p: THREE.Vector3): { x: number; y: number } {
+    const v = p.clone().project(this.camera);
+    const k = v.z > 1 ? 0 : 1;
+    return { x: (k * v.x * 0.5 + 0.5) * window.innerWidth, y: (-k * v.y * 0.5 + 0.5) * window.innerHeight };
+  }
+
   private bindGame(): void {
     const g = this.game;
     g.bus.on('payout', (e) => {
       const tower = this.room.pc.mesh;
       const origin = new THREE.Vector3(0, 0.3, 0.26).applyMatrix4(tower.matrixWorld);
       const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(tower.quaternion).normalize();
-      this.cash.payout(e.amount, origin, dir);
+      if (e.physical) this.cash.payout(e.amount, origin, dir);
+      else flyCash(this.worldToScreen(origin), e.amount.toNumber(), this.game.state.settings.reducedMotion);
       this.sfx.payout();
     });
     g.bus.on('collected', () => this.sfx.clink());
@@ -350,6 +361,11 @@ export class World {
     g.bus.on('nodeBought', () => (this.cash.bounce = g.stat('coin.bounce')));
     g.bus.on('respec', () => (this.cash.bounce = g.stat('coin.bounce')));
     g.bus.on('spawn', (e) => {
+      if (e.kind === 'jam') {
+        showBanner('BELT JAMMED', this.game.state.settings.reducedMotion);
+        this.sfx.quack();
+        return;
+      }
       const scr = this.screens.find((s) => s.os.windows.includes(e.tycoonId)) ?? this.screens[0]!;
       const center = scr.mesh.getWorldPosition(new THREE.Vector3());
       const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(scr.mesh.getWorldQuaternion(new THREE.Quaternion()));
@@ -360,7 +376,7 @@ export class World {
       if (this.props.filter((p) => p.kind === e.kind).length > MAX_TOYS) {
         const old = this.props.find((p) => p.kind === e.kind)!;
         this.props.splice(this.props.indexOf(old), 1);
-        this.phys.remove(old);
+        this.removeToy(old);
       }
       // Toys can spawn in bursts: re-apply cosmetics once per frame, not per toy.
       this.cosmeticsQueued = true;

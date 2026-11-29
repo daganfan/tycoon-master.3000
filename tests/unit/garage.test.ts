@@ -132,6 +132,7 @@ describe('Garage: production math', () => {
 
   it('collecting turns the tank into physical floor cash', () => {
     const g = withKey(0);
+    g.state.settings.physicalCash = true;
     g.state.garage.tank = 5000;
     const paid: number[] = [];
     g.bus.on('garagePayout', (e) => paid.push(e.amount.toNumber()));
@@ -146,6 +147,7 @@ describe('Garage: production math', () => {
 
   it('the Robo-Helper empties the tank on its own', () => {
     const g = withKey();
+    g.state.settings.physicalCash = true;
     buildAll(g, ['furnace', 'belt_a', 'drop_a1', 'drop_a2', 'up_paint', 'drop_a3', 'up_gold', 'robot']);
     for (let i = 0; i < 10 * (g.garage.robotInterval() + 1); i++) g.tick(0.1);
     expect(g.state.garage.collects).toBeGreaterThanOrEqual(1);
@@ -167,6 +169,7 @@ describe('Garage: rebirth', () => {
     const g = withKey();
     buildAll(g);
     const rate0 = g.garage.rate();
+    g.state.settings.physicalCash = true;
     g.state.garage.tank = 999;
     const cash = g.state.cash.toNumber();
     expect(g.garage.rebirth()).toBe(true);

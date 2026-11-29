@@ -173,6 +173,8 @@ export interface Settings {
   invertY: boolean;
   fov: number;
   headBob: boolean;
+  /** Opt-in: cash-outs spill physical coins on the floor instead of flying straight to the wallet. */
+  physicalCash: boolean;
 }
 
 /** Saved pose of a physical prop: current position/rotation and its "home" (where it was last placed). */
