@@ -1,0 +1,1417 @@
+{
+ "generator": "tools/blender/build_assets.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres. Props: origin at the base centre, front faces +Z unless the entry says otherwise. room_shell and string_lights are in WORLD space (game origin).",
+ "room": {
+  "x0": -4.4,
+  "x1": 3.6,
+  "z0": -4.0,
+  "z1": 2.5,
+  "height": 2.7,
+  "door": {
+   "x": 1.6,
+   "w": 0.9,
+   "h": 2.05
+  },
+  "window": {
+   "z": -1.0,
+   "y": 1.55,
+   "w": 1.6,
+   "h": 1.15,
+   "depth": 0.16
+  }
+ },
+ "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression). Textures are WebP (EXT_texture_webp), supported by three.js GLTFLoader.",
+ "screen_mesh": {
+  "asset": "monitor_ultrawide",
+  "node": "Monitor_Screen",
+  "material": "M_screen",
+  "how": "Replace material.emissiveMap (and keep emissive white, emissiveIntensity 1) with the canvas texture; UV0 covers the full 21:9 panel, flipY handled by the loader. Texture aspect 2.34:1."
+ },
+ "ao_note": "Baked AO sits in occlusionTexture on TEXCOORD_1 (aoMap.channel = 1, set automatically by GLTFLoader). Parts without UV1 have no AO.",
+ "total_bytes": 1275632,
+ "assets": {
+  "room_shell": {
+   "file": "room_shell.glb",
+   "bytes": 354464,
+   "triangles": 1858,
+   "triangles_by_node": {
+    "Floor": 2,
+    "Ceiling": 2,
+    "Wall_North": 2,
+    "Wall_South": 12,
+    "Wall_West": 2,
+    "Wall_East": 16,
+    "Wainscot": 24,
+    "Trim": 1308,
+    "Door_Casing": 70,
+    "Window_Casing": 156,
+    "Window_Sash": 264
+   },
+   "nodes": [
+    "Ceiling",
+    "Door_Casing",
+    "Floor",
+    "Trim",
+    "Wainscot",
+    "Wall_East",
+    "Wall_North",
+    "Wall_South",
+    "Wall_West",
+    "Window_Casing",
+    "Window_Sash",
+    "room_shell"
+   ],
+   "materials": [
+    "M_plaster_ao",
+    "M_trim_ao",
+    "M_oak_floor_ao",
+    "M_teal_ao"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    8.16,
+    2.7,
+    6.62
+   ],
+   "bounds_min": [
+    -4.4,
+    0.0,
+    2.62
+   ],
+   "bounds_max": [
+    3.76,
+    2.7,
+    -4.0
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "Wainscot: duplicate verts=4 loose verts=0",
+      "Door_Casing: duplicate verts=2 loose verts=0",
+      "Window_Casing: duplicate verts=2 loose verts=0"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Room architecture in world space (origin = game world origin). Replace the procedural floor, walls, ceiling, wainscot, trim, window frame and door casing.",
+   "front": "n/a (world space)",
+   "placed": "world",
+   "notes": "No window glass is exported (the game owns the breakable glass in src/world/windowGlass.ts). Window_Sash sits 0.07 m outside the room-side wall plane inside the 0.16 m reveal. The door leaf is not included (the garage module swings its own)."
+  },
+  "desk": {
+   "file": "desk.glb",
+   "bytes": 187684,
+   "triangles": 700,
+   "triangles_by_node": {
+    "Desk_Top": 108,
+    "Desk_Leg_1": 44,
+    "Desk_Leg_2": 44,
+    "Desk_Leg_3": 44,
+    "Desk_Leg_4": 44,
+    "Desk_Frame": 264,
+    "Desk_Drawer": 108,
+    "Desk_Drawer_Handle": 44
+   },
+   "nodes": [
+    "Desk_Drawer",
+    "Desk_Drawer_Handle",
+    "Desk_Frame",
+    "Desk_Leg_1",
+    "Desk_Leg_2",
+    "Desk_Leg_3",
+    "Desk_Leg_4",
+    "Desk_Top",
+    "desk"
+   ],
+   "materials": [
+    "M_walnut_ao",
+    "M_brass_ao",
+    "M_black_metal_ao"
+   ],
+   "images": 4,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    2.0,
+    0.782,
+    0.8
+   ],
+   "bounds_min": [
+    -1.0,
+    0.0,
+    0.4
+   ],
+   "bounds_max": [
+    1.0,
+    0.7825,
+    -0.4
+   ],
+   "colliders": [
+    {
+     "node": "Desk_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.76,
+      -0.0
+     ],
+     "half": [
+      1.0,
+      0.0225,
+      0.4
+     ]
+    },
+    {
+     "node": "Desk_Leg_1",
+     "shape": "box",
+     "center": [
+      -0.95,
+      0.3738,
+      0.35
+     ],
+     "half": [
+      0.025,
+      0.3738,
+      0.025
+     ]
+    },
+    {
+     "node": "Desk_Leg_2",
+     "shape": "box",
+     "center": [
+      0.95,
+      0.3738,
+      0.35
+     ],
+     "half": [
+      0.025,
+      0.3738,
+      0.025
+     ]
+    },
+    {
+     "node": "Desk_Leg_3",
+     "shape": "box",
+     "center": [
+      -0.95,
+      0.3738,
+      -0.35
+     ],
+     "half": [
+      0.025,
+      0.3738,
+      0.025
+     ]
+    },
+    {
+     "node": "Desk_Leg_4",
+     "shape": "box",
+     "center": [
+      0.95,
+      0.3738,
+      -0.35
+     ],
+     "half": [
+      0.025,
+      0.3738,
+      0.025
+     ]
+    },
+    {
+     "node": "Desk_Drawer",
+     "shape": "box",
+     "center": [
+      0.55,
+      0.6875,
+      0.04
+     ],
+     "half": [
+      0.25,
+      0.0375,
+      0.3
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Main 2.0 x 0.8 m desk, top surface at y=0.7825. Origin = floor centre, front (sitting side) faces +Z.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     -0.2,
+     0,
+     -3.54
+    ],
+    "yaw": 0
+   }
+  },
+  "monitor_ultrawide": {
+   "file": "monitor_ultrawide.glb",
+   "bytes": 55332,
+   "triangles": 912,
+   "triangles_by_node": {
+    "Monitor_Body": 492,
+    "Monitor_Back": 204,
+    "Monitor_Neck": 44,
+    "Monitor_Foot": 108,
+    "Monitor_Screen": 64
+   },
+   "nodes": [
+    "Monitor_Back",
+    "Monitor_Body",
+    "Monitor_Foot",
+    "Monitor_Neck",
+    "Monitor_Screen",
+    "monitor_ultrawide"
+   ],
+   "materials": [
+    "M_plastic_dark_ao",
+    "M_black_metal_ao",
+    "M_screen"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.83,
+    0.47,
+    0.2
+   ],
+   "bounds_min": [
+    -0.415,
+    0.0,
+    0.07
+   ],
+   "bounds_max": [
+    0.415,
+    0.47,
+    -0.13
+   ],
+   "colliders": [
+    {
+     "node": "Monitor_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.285,
+      0.0269
+     ],
+     "half": [
+      0.415,
+      0.185,
+      0.0407
+     ]
+    },
+    {
+     "node": "Monitor_Foot",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.006,
+      -0.03
+     ],
+     "half": [
+      0.15,
+      0.006,
+      0.1
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "34-inch 21:9 curved ultrawide monitor. Origin = centre of the foot on the desk surface. Replace the CRT monitor.",
+   "front": "+Z",
+   "screen": "Monitor_Screen",
+   "suggested_placement": {
+    "pos": [
+     -0.2,
+     0.7825,
+     -3.62
+    ],
+    "yaw": 0
+   }
+  },
+  "desk_chair": {
+   "file": "desk_chair.glb",
+   "bytes": 121912,
+   "triangles": 1984,
+   "triangles_by_node": {
+    "Chair_Base": 592,
+    "Chair_Casters": 500,
+    "Chair_Pole": 60,
+    "Chair_SeatShell": 108,
+    "Chair_Seat": 188,
+    "Chair_Back": 188,
+    "Chair_Spine": 44,
+    "Chair_ArmPosts": 88,
+    "Chair_ArmPads": 216
+   },
+   "nodes": [
+    "Chair_Base",
+    "Chair_Casters",
+    "Chair_ArmPads",
+    "Chair_ArmPosts",
+    "Chair_Back",
+    "Chair_Pole",
+    "Chair_Seat",
+    "Chair_SeatShell",
+    "Chair_Spine",
+    "Chair_Swivel",
+    "desk_chair"
+   ],
+   "materials": [
+    "M_plastic_dark_ao",
+    "M_black_gloss_ao",
+    "M_leather_ao",
+    "M_chrome_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.566,
+    1.075,
+    0.565
+   ],
+   "bounds_min": [
+    -0.2829,
+    0.0,
+    0.2706
+   ],
+   "bounds_max": [
+    0.2829,
+    1.0745,
+    -0.2946
+   ],
+   "colliders": [
+    {
+     "node": "Chair_Base",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.1488,
+      -0.0254
+     ],
+     "radius": 0.2792,
+     "halfHeight": 0.1013
+    },
+    {
+     "node": "Chair_Seat",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.48,
+      -0.0
+     ],
+     "half": [
+      0.24,
+      0.04,
+      0.23
+     ]
+    },
+    {
+     "node": "Chair_Back",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.8,
+      0.2
+     ],
+     "half": [
+      0.23,
+      0.2745,
+      0.0545
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Gaming/office chair. Origin = floor centre on the swivel axis; seat faces -Z (backrest at +Z), matching the current game chair. Chair_Swivel rotates about Y.",
+   "front": "-Z",
+   "suggested_placement": {
+    "pos": [
+     -0.2,
+     0,
+     -2.6
+    ],
+    "yaw": 0
+   }
+  },
+  "rug": {
+   "file": "rug.glb",
+   "bytes": 86396,
+   "triangles": 164,
+   "triangles_by_node": {
+    "Rug": 164
+   },
+   "nodes": [
+    "Rug",
+    "rug"
+   ],
+   "materials": [
+    "M_rug"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    2.8,
+    0.012,
+    2.0
+   ],
+   "bounds_min": [
+    -1.4,
+    0.0,
+    1.0
+   ],
+   "bounds_max": [
+    1.4,
+    0.012,
+    -1.0
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Rounded-rectangle rug 2.8 x 2.0 m x 12 mm, origin = centre on the floor. Colour art + tufted normal map share UV0 (0..1 across the whole rug).",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     0.1,
+     0.0,
+     -0.4
+    ],
+    "yaw": 0
+   }
+  },
+  "wall_shelf": {
+   "file": "wall_shelf.glb",
+   "bytes": 95096,
+   "triangles": 734,
+   "triangles_by_node": {
+    "Shelf_Plank": 108,
+    "Shelf_Brackets": 176,
+    "Shelf_Books": 450
+   },
+   "nodes": [
+    "Shelf_Books",
+    "Shelf_Brackets",
+    "Shelf_Plank",
+    "wall_shelf"
+   ],
+   "materials": [
+    "M_books_ao",
+    "M_black_metal_ao",
+    "M_shelf_wood_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.9,
+    0.439,
+    0.22
+   ],
+   "bounds_min": [
+    -0.45,
+    -0.135,
+    0.11
+   ],
+   "bounds_max": [
+    0.45,
+    0.3037,
+    -0.11
+   ],
+   "colliders": [
+    {
+     "node": "Shelf_Plank",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "half": [
+      0.45,
+      0.015,
+      0.11
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.135 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.135,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "0.9 x 0.22 wall shelf with books. Origin = centre of the plank; the wall side is -Z, front +Z, so yaw 0 matches WALL_SHELVES on the north wall.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     1.75,
+     1.5,
+     -3.89
+    ],
+    "yaw": 0,
+    "also": [
+     {
+      "pos": [
+       -2.2,
+       1.45,
+       -3.89
+      ],
+      "yaw": 0
+     },
+     {
+      "pos": [
+       3.49,
+       1.45,
+       -3.0
+      ],
+      "yaw": -1.5708
+     },
+     {
+      "pos": [
+       -4.29,
+       1.6,
+       1.3
+      ],
+      "yaw": 1.5708
+     }
+    ]
+   }
+  },
+  "plant_monstera": {
+   "file": "plant_monstera.glb",
+   "bytes": 109080,
+   "triangles": 2972,
+   "triangles_by_node": {
+    "Plant_Pot": 432,
+    "Plant_Soil": 76,
+    "Plant_Stems": 880,
+    "Plant_Leaves": 1584
+   },
+   "nodes": [
+    "Plant_Leaves",
+    "Plant_Pot",
+    "Plant_Soil",
+    "Plant_Stems",
+    "plant_monstera"
+   ],
+   "materials": [
+    "M_leaf",
+    "M_terracotta_ao",
+    "M_soil_ao",
+    "M_stem_ao"
+   ],
+   "images": 4,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.323,
+    1.186,
+    1.37
+   ],
+   "bounds_min": [
+    -0.6203,
+    0.0,
+    0.7362
+   ],
+   "bounds_max": [
+    0.7029,
+    1.1859,
+    -0.634
+   ],
+   "colliders": [
+    {
+     "node": "Plant_Pot",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.176,
+      -0.0
+     ],
+     "radius": 0.178,
+     "halfHeight": 0.176
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Monstera in a terracotta pot, 0.9 m tall. Origin = floor centre.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     3.1,
+     0,
+     -2.4
+    ],
+    "yaw": 0
+   }
+  },
+  "desk_lamp": {
+   "file": "desk_lamp.glb",
+   "bytes": 36000,
+   "triangles": 1048,
+   "triangles_by_node": {
+    "Lamp_Base": 240,
+    "Lamp_Arm": 204,
+    "Lamp_Joints": 200,
+    "Lamp_Shade": 192,
+    "Lamp_Socket": 44,
+    "Lamp_Bulb": 168
+   },
+   "nodes": [
+    "Lamp_Arm",
+    "Lamp_Base",
+    "Lamp_Bulb",
+    "Lamp_Joints",
+    "Lamp_Shade",
+    "Lamp_Socket",
+    "desk_lamp"
+   ],
+   "materials": [
+    "M_brass",
+    "M_black_metal_ao",
+    "M_glow_warm",
+    "M_lampshade",
+    "M_black_metal"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.447,
+    0.635,
+    0.15
+   ],
+   "bounds_min": [
+    -0.072,
+    0.0,
+    0.078
+   ],
+   "bounds_max": [
+    0.375,
+    0.6347,
+    -0.072
+   ],
+   "colliders": [
+    {
+     "node": "Lamp_Base",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.015,
+      -0.0
+     ],
+     "radius": 0.072,
+     "halfHeight": 0.015
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Articulated desk lamp, 0.65 m tall. Origin = centre of the base on the desk surface; shade points toward +Z/down.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     -0.95,
+     0.7825,
+     -3.75
+    ],
+    "yaw": 0
+   }
+  },
+  "posters": {
+   "file": "posters.glb",
+   "bytes": 37948,
+   "triangles": 534,
+   "triangles_by_node": {
+    "Poster_01_Frame": 176,
+    "Poster_01_Art": 2,
+    "Poster_02_Frame": 176,
+    "Poster_02_Art": 2,
+    "Poster_03_Frame": 176,
+    "Poster_03_Art": 2
+   },
+   "nodes": [
+    "Poster_01_Art",
+    "Poster_01_Frame",
+    "Poster_01",
+    "Poster_02_Art",
+    "Poster_02_Frame",
+    "Poster_02",
+    "Poster_03_Art",
+    "Poster_03_Frame",
+    "Poster_03",
+    "posters"
+   ],
+   "materials": [
+    "M_poster1",
+    "M_black_metal",
+    "M_poster2",
+    "M_poster3"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.74,
+    0.68,
+    0.025
+   ],
+   "bounds_min": [
+    -0.87,
+    -0.34,
+    0.0125
+   ],
+   "bounds_max": [
+    0.87,
+    0.34,
+    -0.0125
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.34 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.34,
+     "uv1_ao_overlap_pct_max": 0
+    },
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.34 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.34,
+     "uv1_ao_overlap_pct_max": 0
+    },
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.34 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.34,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Three framed posters 0.5 x 0.68 m, each a root node (Poster_01..03) with its origin at the frame centre, facing +Z. Spaced 0.62 m apart in the file; reparent freely.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     0.95,
+     2.05,
+     -3.98
+    ],
+    "yaw": 0
+   }
+  },
+  "neon_sign": {
+   "file": "neon_sign.glb",
+   "bytes": 19472,
+   "triangles": 1240,
+   "triangles_by_node": {
+    "Neon_Text": 1196,
+    "Neon_Rail": 44
+   },
+   "nodes": [
+    "Neon_Rail",
+    "Neon_Text",
+    "neon_sign"
+   ],
+   "materials": [
+    "M_black_metal",
+    "M_glow_pink"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    0.853,
+    0.143,
+    0.013
+   ],
+   "bounds_min": [
+    -0.4322,
+    -0.0631,
+    0.0043
+   ],
+   "bounds_max": [
+    0.4206,
+    0.0795,
+    -0.0088
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.0631 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0631,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "TYCOON neon text (emissive pink, extruded 12 mm). Origin = centre, faces +Z. Intended above the monitor; the game adds a pink light + bloom.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     -0.35,
+     1.9,
+     -3.97
+    ],
+    "yaw": 0
+   }
+  },
+  "string_lights": {
+   "file": "string_lights.glb",
+   "bytes": 35204,
+   "triangles": 1714,
+   "triangles_by_node": {
+    "String_Wire": 706,
+    "String_Bulbs": 1008
+   },
+   "nodes": [
+    "String_Bulbs",
+    "String_Wire",
+    "string_lights"
+   ],
+   "materials": [
+    "M_glow_warm",
+    "M_black_metal"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    7.401,
+    0.12,
+    0.036
+   ],
+   "bounds_min": [
+    -4.1507,
+    2.4631,
+    -3.922
+   ],
+   "bounds_max": [
+    3.2507,
+    2.5833,
+    -3.958
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=2.4631 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 2.4631,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Fairy-light string along the north wall under the ceiling, in WORLD space (origin = game origin). Bulbs are one emissive mesh (String_Bulbs).",
+   "placed": "world"
+  },
+  "mug_cream": {
+   "file": "mug_cream.glb",
+   "bytes": 17332,
+   "triangles": 614,
+   "triangles_by_node": {
+    "Mug_Body": 288,
+    "Mug_Handle": 256,
+    "Mug_Coffee": 70
+   },
+   "nodes": [
+    "Mug_Body",
+    "Mug_Coffee",
+    "Mug_Handle",
+    "mug_cream"
+   ],
+   "materials": [
+    "M_ceramic_cream",
+    "M_coffee"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.133,
+    0.09,
+    0.09
+   ],
+   "bounds_min": [
+    -0.045,
+    0.0,
+    0.045
+   ],
+   "bounds_max": [
+    0.0885,
+    0.09,
+    -0.045
+   ],
+   "colliders": [
+    {
+     "node": "Mug_Body",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.045,
+      -0.0
+     ],
+     "radius": 0.045,
+     "halfHeight": 0.045
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Coffee mug (cream), 9 cm tall, origin = base centre. Mug_Coffee is a separate surface.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     0.7,
+     0.7825,
+     -3.55
+    ],
+    "yaw": 0
+   }
+  },
+  "mug_red": {
+   "file": "mug_red.glb",
+   "bytes": 17332,
+   "triangles": 614,
+   "triangles_by_node": {
+    "Mug_Body": 288,
+    "Mug_Handle": 256,
+    "Mug_Coffee": 70
+   },
+   "nodes": [
+    "Mug_Body",
+    "Mug_Coffee",
+    "Mug_Handle",
+    "mug_red"
+   ],
+   "materials": [
+    "M_ceramic_red",
+    "M_coffee"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.133,
+    0.09,
+    0.09
+   ],
+   "bounds_min": [
+    -0.045,
+    0.0,
+    0.045
+   ],
+   "bounds_max": [
+    0.0885,
+    0.09,
+    -0.045
+   ],
+   "colliders": [
+    {
+     "node": "Mug_Body",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.045,
+      -0.0
+     ],
+     "radius": 0.045,
+     "halfHeight": 0.045
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Coffee mug (red), 9 cm tall, origin = base centre. Mug_Coffee is a separate surface.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     0.85,
+     0.7825,
+     -3.4
+    ],
+    "yaw": 0
+   }
+  },
+  "duck": {
+   "file": "duck.glb",
+   "bytes": 19232,
+   "triangles": 914,
+   "triangles_by_node": {
+    "Duck_Body": 742,
+    "Duck_Beak": 44,
+    "Duck_Eyes": 128
+   },
+   "nodes": [
+    "Duck_Beak",
+    "Duck_Body",
+    "Duck_Eyes",
+    "duck"
+   ],
+   "materials": [
+    "M_duck_orange",
+    "M_duck_yellow",
+    "M_black_gloss"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.08,
+    0.103,
+    0.144
+   ],
+   "bounds_min": [
+    -0.04,
+    0.0,
+    0.073
+   ],
+   "bounds_max": [
+    0.04,
+    0.103,
+    -0.0712
+   ],
+   "colliders": [
+    {
+     "node": "Duck_Body",
+     "shape": "box",
+     "center": [
+      -0.0,
+      0.0515,
+      -0.0051
+     ],
+     "half": [
+      0.04,
+      0.0515,
+      0.0661
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Rubber duck, ~10 cm long, origin = base centre, beak toward +Z.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     -0.55,
+     0.7825,
+     -3.55
+    ],
+    "yaw": 0
+   }
+  },
+  "keyboard": {
+   "file": "keyboard.glb",
+   "bytes": 29560,
+   "triangles": 740,
+   "triangles_by_node": {
+    "Keyboard_Body": 108,
+    "Keyboard_Glow": 44,
+    "Keyboard_Keys": 588
+   },
+   "nodes": [
+    "Keyboard_Body",
+    "Keyboard_Glow",
+    "Keyboard_Keys",
+    "keyboard"
+   ],
+   "materials": [
+    "M_plastic_dark",
+    "M_glow_rgb",
+    "M_plastic_key"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    0.447,
+    0.027,
+    0.142
+   ],
+   "bounds_min": [
+    -0.2235,
+    0.0,
+    0.071
+   ],
+   "bounds_max": [
+    0.2235,
+    0.027,
+    -0.071
+   ],
+   "colliders": [
+    {
+     "node": "Keyboard_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0115,
+      -0.0
+     ],
+     "half": [
+      0.22,
+      0.0085,
+      0.0675
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Compact gaming keyboard 0.44 x 0.135 m with RGB underglow strip. Origin = centre of the underside, rows run along Z (spacebar toward +Z).",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     -0.2,
+     0.7865,
+     -3.3
+    ],
+    "yaw": 0
+   }
+  },
+  "mouse": {
+   "file": "mouse.glb",
+   "bytes": 10776,
+   "triangles": 434,
+   "triangles_by_node": {
+    "Mouse_Body": 390,
+    "Mouse_Wheel": 44
+   },
+   "nodes": [
+    "Mouse_Body",
+    "Mouse_Wheel",
+    "mouse"
+   ],
+   "materials": [
+    "M_plastic_dark",
+    "M_glow_rgb"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    0.057,
+    0.027,
+    0.11
+   ],
+   "bounds_min": [
+    -0.0285,
+    0.0,
+    0.055
+   ],
+   "bounds_max": [
+    0.0285,
+    0.027,
+    -0.055
+   ],
+   "colliders": [
+    {
+     "node": "Mouse_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.011,
+      -0.0
+     ],
+     "half": [
+      0.0285,
+      0.011,
+      0.055
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Gaming mouse ~ 6.4 x 11 cm. Origin = base centre, nose toward +Z.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     0.35,
+     0.7865,
+     -3.3
+    ],
+    "yaw": 0
+   }
+  },
+  "deskmat": {
+   "file": "deskmat.glb",
+   "bytes": 42812,
+   "triangles": 116,
+   "triangles_by_node": {
+    "Deskmat": 116
+   },
+   "nodes": [
+    "Deskmat",
+    "deskmat"
+   ],
+   "materials": [
+    "M_deskmat"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.9,
+    0.004,
+    0.4
+   ],
+   "bounds_min": [
+    -0.45,
+    0.0,
+    0.2
+   ],
+   "bounds_max": [
+    0.45,
+    0.004,
+    -0.2
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Cloth desk mat 0.9 x 0.4 m x 4 mm. Origin = centre of the underside.",
+   "front": "+Z",
+   "suggested_placement": {
+    "pos": [
+     -0.1,
+     0.7825,
+     -3.33
+    ],
+    "yaw": 0
+   }
+  }
+ }
+}
