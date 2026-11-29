@@ -1,5 +1,6 @@
 import { num } from '@/core/num';
 import { itemById } from '@/content/items';
+import { priceScale } from '../inflation';
 import type { Game } from '../game';
 
 export interface StreamState {
@@ -58,7 +59,7 @@ export class Stream {
   }
 
   incomePerSec(): number {
-    return this.active() ? this.viewers() * CASH_PER_VIEWER * (1 + 0.03 * this.g.stat('vibe')) : 0;
+    return this.active() ? this.viewers() * CASH_PER_VIEWER * (1 + 0.03 * this.g.stat('vibe')) * priceScale(this.g.state) : 0;
   }
 
   setLive(on: boolean): void {

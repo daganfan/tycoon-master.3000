@@ -16,7 +16,7 @@ export const gardenGnomeEmpire = defineTycoon<GnomeState>({
   icon: '🧙',
   color: '#5aa84b',
   phase: 'garage',
-  unlockCost: 30_000_000,
+  unlockCost: 40_000_000,
   unlockAfter: { id: 'bee_and_breakfast', level: 2 },
   currency: 'G$',
   rate: 20,

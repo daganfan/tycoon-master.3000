@@ -23,7 +23,7 @@ const play = (id: string, upgrades: Record<string, number> = {}) => {
   g.setFlag('booted');
   g.state.cash = num(1e15);
   g.buyItem('garage_key');
-  g.buyItem('lancafe_key');
+  g.buyItem('lan_lease');
   for (let i = 0; i < 3; i++) g.buyItem('refurb_pc');
   const need = tycoonById(id).unlockAfter!;
   g.state.tycoons[need.id] ??= { ...g.state.tycoons.lemon_mogul!, id: need.id, level: 9, installed: false };

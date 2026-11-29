@@ -22,7 +22,7 @@ export const beeAndBreakfast = defineTycoon<BeeState>({
   icon: '🐝',
   color: '#f2b705',
   phase: 'garage',
-  unlockCost: 12_000_000,
+  unlockCost: 15_000_000,
   unlockAfter: { id: 'robo_car_wash', level: 2 },
   currency: 'B$',
   rate: 12,

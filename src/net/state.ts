@@ -16,6 +16,10 @@ export interface TradeOffer {
   give: string;
   /** What the guest wants from the host. */
   want: string;
+  /** How fair the swap is by value (see sim/social.ts assessTrade). */
+  verdict: 'fair' | 'lopsided' | 'blocked';
+  /** The visitor explicitly confirmed an unfair trade. */
+  force: boolean;
 }
 
 export type NetMode = 'off' | 'hosting' | 'joining' | 'guest' | 'lost' | 'ended';
@@ -84,9 +88,9 @@ export const netActions = {
   /** Guest: like the host's room. */
   like: (): void => {},
   /** Guest: offer your `give` cosmetic for the host's `want`. */
-  offer: (_give: string, _want: string): void => {},
+  offer: (_give: string, _want: string, _force?: boolean): void => {},
   /** Host: accept or decline a guest's offer. */
-  answerOffer: (_id: string, _ok: boolean): void => {},
+  answerOffer: (_id: string, _ok: boolean, _confirmUnfair?: boolean): void => {},
   /** Profile changes also need to reach a live session. */
   profileChanged: (_p: Profile): void => {},
   leaveRoom: (): void => {

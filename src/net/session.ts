@@ -2,9 +2,9 @@ import { formatCash, num, type Num } from '@/core/num';
 import type { Game } from '@/sim/game';
 import { deserialize, serialize } from '@/sim/save';
 import { SAVE_VERSION } from '@/sim/state';
-import { addLike, applyTrade, canTrade, tradable } from '@/sim/social';
+import { TradeLedger, addLike, applyTrade, assessTrade, canTrade, tradable, tradeAllowed } from '@/sim/social';
 import { cosmeticById } from '@/content/cosmetics';
-import { applyGuestTrade } from './tradeStore';
+import { applyGuestTrade, ownTradables } from './tradeStore';
 import type { World } from '@/world/world';
 import { EmoteBubble, RemoteAvatar, avatarPose, type NetHooks } from '@/world/remote';
 import {
@@ -143,6 +143,8 @@ interface GuestRec {
 
 class HostSession extends Session {
   readonly guests = new Map<string, GuestRec>();
+  /** What each visitor claimed to own on join, plus offer nonces (see TradeLedger). */
+  private ledger = new TradeLedger();
   private banned = new Set<string>();
   private bodies: HostBodies;
   private acc = { body: 0, pose: 0, roster: 0, state: 0, ping: 0, kf: 0, toast: 0 };
@@ -213,7 +215,7 @@ class HostSession extends Session {
       case 'like':
         return this.like(g);
       case 'offer':
-        return this.offer(g, m.give, m.want);
+        return this.offer(g, m);
       case 'bye':
         return this.removeGuest(from, 'left');
     }
@@ -250,6 +252,7 @@ class HostSession extends Session {
         liked: false,
       };
       this.guests.set(from, g);
+      this.ledger.join(from, m.owned);
       this.avatars.set(from, g.avatar);
       addChat('', '', `${m.name} joined`, true);
       this.send({ t: 'chat', name: '', color: '#ffffff', text: `${m.name} joined`, sys: true });
@@ -276,22 +279,26 @@ class HostSession extends Session {
   }
 
   /** A visitor wants to swap cosmetics: it waits in netInfo.offers until the host answers. */
-  private offer(g: GuestRec, give: string, want: string): void {
-    // The host must own `want` (tradable), and must not already own `give`.
-    if (!cosmeticById(give) || !canTrade(this.game.state, want, give)) {
-      this.send({ t: 'deal', ok: false, give, want }, g.id);
-      return;
-    }
-    netInfo.offers = [...netInfo.offers.filter((o) => o.id !== g.id), { id: g.id, name: g.name, give, want }];
+  private offer(g: GuestRec, m: Extract<GuestMsg, { t: 'offer' }>): void {
+    const { give, want } = m;
+    const no = () => this.send({ t: 'deal', ok: false, give, want }, g.id);
+    // Replays/duplicates, skins the visitor did not claim on join (or already traded away), and anything the host can't give or the visitor already has.
+    if (!this.ledger.fresh(g.id, m.n) || !this.ledger.owns(g.id, give) || !cosmeticById(give) || !canTrade(this.game.state, want, give)) return no();
+    // Wildly lopsided trades need the visitor's explicit confirmation up front (and the host's when answering).
+    if (!tradeAllowed(give, want, m.force)) return no();
+    netInfo.offers = [...netInfo.offers.filter((o) => o.id !== g.id), { id: g.id, name: g.name, give, want, verdict: assessTrade(give, want).verdict, force: m.force }];
     this.game.bus.emit('notify', { text: `🔄 ${g.name} offered a trade (see 👥)`, tone: 'info' });
     touch();
   }
 
-  answerOffer(id: string, ok: boolean): void {
+  /** `confirmUnfair`: the host explicitly accepts a lopsided (blocked) trade. */
+  answerOffer(id: string, ok: boolean, confirmUnfair = false): void {
     const o = netInfo.offers.find((x: TradeOffer) => x.id === id);
     if (!o) return;
+    if (ok && !tradeAllowed(o.give, o.want, o.force && confirmUnfair)) return; // keep the offer open until the host confirms
     netInfo.offers = netInfo.offers.filter((x: TradeOffer) => x.id !== id);
-    const done = ok && applyTrade(this.game.state, o.want, o.give);
+    const done = ok && this.ledger.owns(id, o.give) && applyTrade(this.game.state, o.want, o.give);
+    if (done) this.ledger.settle(id, o.give, o.want);
     netInfo.deal = done ? `Traded ${cosmeticById(o.want)?.name} for ${cosmeticById(o.give)?.name}` : ok ? 'That trade is no longer possible' : 'Offer declined';
     this.send({ t: 'deal', ok: done, give: o.give, want: o.want }, id);
     if (done) {
@@ -373,6 +380,8 @@ class HostSession extends Session {
     const g = this.guests.get(id);
     if (!g) return;
     this.guests.delete(id);
+    this.ledger.leave(id);
+    netInfo.offers = netInfo.offers.filter((o) => o.id !== id);
     this.dropAvatar(id);
     addChat('', '', `${g.name} ${why}`, true);
     this.send({ t: 'chat', name: '', color: '#ffffff', text: `${g.name} ${why}`, sys: true });
@@ -526,6 +535,7 @@ class GuestSession extends Session {
   private focus = -1;
   private moveBucket = new TokenBucket(25, 30, performance.now());
   private roster: RosterEntry[] = [];
+  private offerN = Date.now();
 
   hooks: NetHooks = {
     prePhysics: (dt) => {
@@ -576,6 +586,7 @@ class GuestSession extends Session {
       save: SAVE_VERSION,
       name: this.profile.name,
       color: this.profile.color,
+      owned: ownedClaim,
     });
   }
 
@@ -682,9 +693,9 @@ class GuestSession extends Session {
     touch();
   }
 
-  offer(give: string, want: string): void {
+  offer(give: string, want: string, force = false): void {
     netInfo.deal = 'Offer sent, waiting for the host…';
-    this.send({ t: 'offer', give, want });
+    this.send({ t: 'offer', give, want, n: ++this.offerN, force });
     touch();
   }
 
@@ -840,12 +851,12 @@ export function like(): void {
   if (active instanceof GuestSession) active.like();
 }
 
-export function offer(give: string, want: string): void {
-  if (active instanceof GuestSession) active.offer(give, want);
+export function offer(give: string, want: string, force = false): void {
+  if (active instanceof GuestSession) active.offer(give, want, force);
 }
 
-export function answerOffer(id: string, ok: boolean): void {
-  if (active instanceof HostSession) active.answerOffer(id, ok);
+export function answerOffer(id: string, ok: boolean, confirmUnfair = false): void {
+  if (active instanceof HostSession) active.answerOffer(id, ok, confirmUnfair);
 }
 
 /** Guest: go back to your own room (reloads without ?join). */
@@ -861,10 +872,14 @@ export const goHomeUrl = homeUrl;
  * Guest step 1 (before any world exists): reach the host and get the room
  * snapshot. Rejects with a friendly message on failure.
  */
-export function connectGuest(code: string, onStatus: (s: string) => void): Promise<GuestLink> {
+let ownedClaim: string[] = [];
+
+export async function connectGuest(code: string, onStatus: (s: string) => void): Promise<GuestLink> {
   const t = createTransport(location.search);
   const p = loadProfile();
-  const hello = encode({ t: 'hello', proto: PROTOCOL, save: SAVE_VERSION, name: p.name, color: p.color });
+  // Tell the host which skins we own (read from our own save), so it can check offers against it.
+  ownedClaim = await ownTradables().catch(() => []);
+  const hello = encode({ t: 'hello', proto: PROTOCOL, save: SAVE_VERSION, name: p.name, color: p.color, owned: ownedClaim });
   netInfo.mode = 'joining';
   netInfo.code = code;
   touch();

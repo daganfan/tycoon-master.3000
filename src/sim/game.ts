@@ -9,6 +9,9 @@ import { QUESTS } from '@/content/quests';
 import { TYCOONS, tycoonById } from './tycoons';
 import { createRuntime, upgradeCost, xpForLevel } from './tycoons/framework';
 import { BASE_STATS, createInitialState } from './state';
+import { priceScale, scaled } from './inflation';
+import { canPlace, loadTemplate, place, remove, type Placed } from './build';
+import { furnitureById } from '@/content/furniture';
 import { GarageSim, type PayoutSource } from './garage/factory';
 import { CafeSim } from './cafe';
 import { seasonById } from '@/content/seasons';
@@ -419,7 +422,55 @@ export class Game {
     const def = itemById(id);
     if (!def) return num(Infinity);
     const owned = this.state.items[id] ?? 0;
-    return num(Math.ceil(def.baseCost * Math.pow(def.growth, owned) * this.stat('shop.discount')));
+    const inflation = def.inflates ? priceScale(this.state) : 1;
+    return num(Math.ceil(def.baseCost * Math.pow(def.growth, owned) * this.stat('shop.discount') * inflation));
+  }
+
+  /** Install price of a game: the gradual-unlock games inflate with progression, the older ones are fixed. */
+  tycoonCost(id: string): number {
+    const def = tycoonById(id);
+    return def.unlockAfter ? scaled(def.unlockCost, priceScale(this.state)) : def.unlockCost;
+  }
+
+  /* ---- build mode (furniture costs Cash and inflates) ---- */
+
+  furnitureCost(id: string): number {
+    return scaled(furnitureById(id)?.cost ?? Infinity, priceScale(this.state));
+  }
+
+  /** Place a piece if it fits and you can pay. */
+  placePiece(p: Placed): boolean {
+    const cost = this.furnitureCost(p.id);
+    if (!canPlace(this.state.build, p) || this.state.cash.lt(cost)) return false;
+    place(this.state.build, p);
+    this.state.cash = this.state.cash.sub(num(cost));
+    return true;
+  }
+
+  /** Remove a piece and get half its current price back. */
+  removePiece(index: number): boolean {
+    const p = this.state.build.placed[index];
+    if (!p || !remove(this.state.build, index)) return false;
+    this.state.cash = this.state.cash.add(num(Math.floor(this.furnitureCost(p.id) / 2)));
+    return true;
+  }
+
+  /** Load a saved template: current pieces are refunded (half), the template is paid in full. Nothing changes if you can't afford it. */
+  loadRoom(name: string): boolean {
+    const b = this.state.build;
+    const t = b.templates[name];
+    if (!t) return false;
+    const before = { placed: b.placed.map((p) => ({ ...p })), cash: this.state.cash };
+    for (let i = b.placed.length - 1; i >= 0; i--) this.removePiece(i);
+    if (loadTemplate(b, name) < 0) return false;
+    const cost = b.placed.reduce((n, p) => n + this.furnitureCost(p.id), 0);
+    if (this.state.cash.lt(cost)) {
+      b.placed = before.placed;
+      this.state.cash = before.cash;
+      return false;
+    }
+    this.state.cash = this.state.cash.sub(num(cost));
+    return true;
   }
 
   /** Has the player reached this phase (bought its key)? */
@@ -447,7 +498,7 @@ export class Game {
       this.openApp(sid, idle?.id ?? 'taskmgr');
     }
     this.syncDesk();
-    if (id === 'lancafe_key') {
+    if (id === 'lan_lease') {
       this.setFlag('phase:lancafe');
       this.bus.emit('notify', { text: '🏪 The LAN Café is open! Use the service hatch in the garage.', tone: 'good' });
     }
@@ -656,14 +707,14 @@ export class Game {
     const def = TYCOONS.find((t) => t.id === id);
     if (!def || this.state.tycoons[id] || !this.phaseOpen(def.phase)) return false;
     if (def.unlockAfter && (this.state.tycoons[def.unlockAfter.id]?.level ?? -1) < def.unlockAfter.level) return false;
-    return this.state.cash.gte(def.unlockCost);
+    return this.state.cash.gte(this.tycoonCost(id));
   }
 
   /** Buy a game. It starts closed: open it on a screen to make it run. */
   unlockTycoon(id: string): boolean {
     if (!this.canUnlockTycoon(id)) return false;
     const def = tycoonById(id);
-    this.state.cash = this.state.cash.sub(def.unlockCost);
+    this.state.cash = this.state.cash.sub(this.tycoonCost(id));
     const rt = createRuntime(def as TycoonDef<unknown>, this.rng);
     this.state.tycoons[id] = rt;
     this.bus.emit('tycoonInstalled', { id });
@@ -785,7 +836,9 @@ export class Game {
     const def = cosmeticById(id);
     const d = this.stat('cosmetic.discount');
     const out: TokenCost = {};
-    for (const [t, v] of Object.entries(def?.cost ?? {})) out[t as TokenId] = Math.ceil(v * d);
+    // Seasonal skins creep up with progression (square root of the price scale; Golden Tokens stay fixed).
+    const infl = def?.season ? Math.sqrt(priceScale(this.state)) : 1;
+    for (const [t, v] of Object.entries(def?.cost ?? {})) out[t as TokenId] = Math.ceil(v * d * (t === 'golden' ? 1 : infl) - 1e-9);
     return out;
   }
 

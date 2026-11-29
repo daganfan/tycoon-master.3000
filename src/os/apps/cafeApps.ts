@@ -1,7 +1,7 @@
 import { formatCash } from '@/core/num';
 import { FURNITURE, furnitureById } from '@/content/furniture';
 import { CASINO_ROOM } from '@/content/cafe';
-import { GRID, MAX_PIECES, canPlace, deleteTemplate, footprint, loadTemplate, pieceAt, place, remove, saveTemplate } from '@/sim/build';
+import { GRID, MAX_PIECES, canPlace, deleteTemplate, footprint, pieceAt, saveTemplate } from '@/sim/build';
 import type { OsApp } from '../os';
 import { list } from './apps';
 
@@ -61,12 +61,12 @@ export const builderApp: OsApp = {
     const cz = Math.floor((ui.my - gy) / cell);
     if (!ro && cx >= 0 && cz >= 0 && cx < GRID.cols && cz < GRID.rows) {
       const fp = footprint(picked, rotation);
-      const ok = canPlace(b, { id: picked, x: cx, z: cz, r: rotation });
+      const ok = canPlace(b, { id: picked, x: cx, z: cz, r: rotation }) && os.game.state.cash.gte(os.game.furnitureCost(picked));
       if (fp) ui.rect({ x: gx + cx * cell, y: gy + cz * cell, w: fp.w * cell, h: fp.d * cell }, ok ? 'rgba(60,200,90,0.35)' : 'rgba(220,60,60,0.35)', 3);
       if (ui.clicked({ x: gx, y: gy, w: cell * GRID.cols, h: cell * GRID.rows })) {
         const over = pieceAt(b, cx, cz);
-        if (ok) place(b, { id: picked, x: cx, z: cz, r: rotation });
-        else if (over >= 0) remove(b, over);
+        if (ok) os.game.placePiece({ id: picked, x: cx, z: cz, r: rotation });
+        else if (over >= 0) os.game.removePiece(over);
       }
     }
     // Side panel: pieces, rotate, templates.
@@ -74,14 +74,14 @@ export const builderApp: OsApp = {
     const sw = r.w - (sx - r.x);
     const bw = (sw - 6) / 2;
     FURNITURE.forEach((f, i) => {
-      if (ui.button({ x: sx + (i % 2) * (bw + 6), y: r.y + Math.floor(i / 2) * 34, w: bw, h: 30 }, `${f.icon} ${f.name}`, { size: 12, primary: picked === f.id })) picked = f.id;
+      if (ui.button({ x: sx + (i % 2) * (bw + 6), y: r.y + Math.floor(i / 2) * 34, w: bw, h: 30 }, `${f.icon} ${f.name} ${formatCash(os.game.furnitureCost(f.id))}`, { size: 11, primary: picked === f.id })) picked = f.id;
     });
     const ry = r.y + Math.ceil(FURNITURE.length / 2) * 34 + 4;
     if (ui.button({ x: sx, y: ry, w: sw, h: 30 }, '🔄 Rotate', { size: 13 })) rotation = rotation ? 0 : 1;
     ui.text('Templates (click to load)', sx, ry + 48, { size: 12, bold: true, maxWidth: sw });
     const names = Object.keys(b.templates);
     list(ui, 'tpl', { x: sx, y: ry + 56, w: sw, h: Math.max(40, r.y + r.h - 40 - (ry + 56)) }, names, 32, (n, rr) => {
-      if (ui.button({ x: rr.x, y: rr.y, w: rr.w - 36, h: 28 }, n, { size: 12, disabled: ro })) loadTemplate(b, n);
+      if (ui.button({ x: rr.x, y: rr.y, w: rr.w - 36, h: 28 }, n, { size: 12, disabled: ro })) os.game.loadRoom(n);
       if (ui.button({ x: rr.x + rr.w - 32, y: rr.y, w: 30, h: 28 }, '🗑️', { size: 12, disabled: ro })) deleteTemplate(b, n);
     });
     if (ui.button({ x: sx, y: r.y + r.h - 34, w: sw, h: 30 }, `💾 Save as "${tplName}"`, { size: 12, disabled: ro })) {

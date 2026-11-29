@@ -2,7 +2,7 @@ import { formatCash } from '@/core/num';
 import { ALBUM_SETS, setItems } from '@/content/collection';
 import { cosmeticById } from '@/content/cosmetics';
 import { collectibleById } from '@/content/collection';
-import { FED_MAX, FEED_COST } from '@/sim/extras/cat';
+import { FED_MAX } from '@/sim/extras/cat';
 import { PITY_EPIC, PITY_RARE, POINTS_PER_BOX, type BoxResult } from '@/sim/extras/courier';
 import type { OsApp } from '../os';
 import type { Rect, Ui } from '../ui';
@@ -134,7 +134,7 @@ const pet: OsApp = {
     ui.text(`Mood: ${st.fed > 0 ? 'happy' : 'hungry'}  ·  Bonus: ${cat.bonus() ? `Vibe +${cat.bonus()}` : 'none (feed me!)'}`, r.x, r.y + 44, { size: 14, bold: true, color: st.fed > 0 ? '#2e9e4f' : '#c44' });
     ui.bar({ x: r.x, y: r.y + 62, w: r.w, h: 16 }, st.fed / FED_MAX, '#f5a623');
     ui.text(`Fed ${st.bond} times. Every 10 feedings raise the bonus (up to Vibe +3).`, r.x, r.y + 96, { size: 12, color: ui.theme.muted, maxWidth: r.w });
-    if (ui.button({ x: r.x, y: r.y + 114, w: Math.min(260, r.w), h: 44 }, `🐟 Feed (${formatCash(FEED_COST)})`, { primary: true, disabled: !cat.canFeed(), size: 17 })) cat.feed();
+    if (ui.button({ x: r.x, y: r.y + 114, w: Math.min(260, r.w), h: 44 }, `🐟 Feed (${formatCash(cat.feedCost())})`, { primary: true, disabled: !cat.canFeed(), size: 17 })) cat.feed();
     ui.text(`Doing: ${cat.mode} (${cat.anchor})`, r.x, r.y + 184, { size: 12, color: ui.theme.muted });
   },
 };

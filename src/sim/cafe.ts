@@ -16,9 +16,9 @@ export const createCafeState = (): CafeState => ({ till: 0, lifetime: 0, served:
 /** Seconds one customer occupies a machine. */
 export const SESSION_S = 45;
 /** Fee per session before upgrades. */
-export const BASE_FEE = 120_000;
+export const BASE_FEE = 1_500_000;
 /** Walk-in customers per second before signs, vibe and upgrades. */
-export const BASE_ARRIVALS = 0.05;
+export const BASE_ARRIVALS = 0.15;
 /** The till is full after this many seconds of income (so it must be emptied now and then). */
 export const TILL_CAP_S = 1800;
 
@@ -34,7 +34,7 @@ export class CafeSim {
   }
 
   unlocked(): boolean {
-    return (this.g.state.items.lancafe_key ?? 0) > 0;
+    return (this.g.state.items.lan_lease ?? 0) > 0;
   }
 
   seats(): number {
