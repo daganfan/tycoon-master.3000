@@ -8,6 +8,7 @@ import { initRapier, Physics, type PhysObj } from './physics';
 import { buildRoom, FURNITURE_HOME, ROOM, SPAWN, type RoomRefs } from './room';
 import { Fixtures } from './fixtures';
 import { WindowGlass } from './windowGlass';
+import { RoomCat } from './cat';
 import { Graphics, type Quality } from './render';
 import { Lighting } from './lighting';
 import { Cash } from './cash';
@@ -79,6 +80,8 @@ export class World {
   fixtures?: Fixtures;
   /** The breakable bedroom window. */
   glass?: WindowGlass;
+  /** The room cat (visual only, no physics body). */
+  cat?: RoomCat;
   /** Perf: screen redraw/upload scheduling + shadow motion probe. */
   private screenSched!: ScreenScheduler;
   private motionProbe = new MotionProbe();
@@ -273,6 +276,7 @@ export class World {
       held: () => this.interact.held?.obj ?? null,
     });
     this.glass = new WindowGlass(this.game, this.phys, this.scene, this.room, this.sfx);
+    this.cat = new RoomCat(this.scene, this.game);
     this.game.bus.on('world', (e) => e.kind === 'windowBroken' && this.fixtures?.gust());
     this.game.bus.on('achievement', () => this.sfx.fanfare());
   }
@@ -636,6 +640,7 @@ export class World {
     this.phys.setComfort(comfort);
     this.glass?.update(dt, this.phys.objs, this.interact.held?.obj ?? null);
     this.phys.update(dt);
+    this.cat?.update(dt, this.phys.objs);
     this.fixtures?.update(dt, this.phys.objs);
     this.avatar.postSync();
 

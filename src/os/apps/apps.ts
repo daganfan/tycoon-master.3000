@@ -14,6 +14,7 @@ import { VIEWS } from './views';
 import { junkMart } from './junkmart';
 import { netplay } from './netplay'; // multiplayer (src/net)
 import { trophies } from './trophies';
+import { extraApps } from './extras';
 import { perfOverlayEnabled, setPerfOverlay } from '@/world/perfOverlay';
 
 const scrolls = new Map<string, number>();
@@ -470,4 +471,4 @@ const settings: OsApp = {
   },
 };
 
-export const builtinApps: OsApp[] = [ebuy, junkMart, appStore, skills, wardrobe, wallet, mail, taskmgr, trophies, settings, netplay];
+export const builtinApps: OsApp[] = [ebuy, junkMart, appStore, skills, wardrobe, wallet, mail, taskmgr, trophies, ...extraApps, settings, netplay];

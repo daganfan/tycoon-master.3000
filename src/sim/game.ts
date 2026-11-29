@@ -12,6 +12,12 @@ import { BASE_STATS, createInitialState } from './state';
 import { GarageSim, type PayoutSource } from './garage/factory';
 import { SCREEN_ITEMS, screenIdsFor, type DeskState } from './desk';
 import { Achievements, type WorldEvent } from './achievements';
+import { mergeExtras } from './extras';
+import { RandomEvents } from './extras/events';
+import { Courier } from './extras/courier';
+import { Cat } from './extras/cat';
+import { Album } from './extras/album';
+import { Stream } from './extras/stream';
 import type {
   ChaosInfo, ChaosKind, CosmeticTarget, GameState, Phase, TokenCost, TokenId, TycoonCtx, TycoonDef, TycoonRuntime,
 } from './types';
@@ -59,6 +65,12 @@ export class Game {
   readonly garage = new GarageSim(this);
   /** Trophies (src/content/achievements.ts). */
   readonly achievements: Achievements;
+  /** Fun systems (src/sim/extras): random events + rent, courier packages, cat, album, streaming. */
+  readonly events: RandomEvents;
+  readonly courier: Courier;
+  readonly cat: Cat;
+  readonly album: Album;
+  readonly stream: Stream;
   /** Which tycoon the player is currently focused on (runtime only). */
   focused: string | null = null;
   private ctxCache = new Map<string, TycoonCtx>();
@@ -73,6 +85,14 @@ export class Game {
     this.rng = new Rng(state.rngState);
     state.achievements ??= [];
     this.achievements = new Achievements(this);
+    state.extras = mergeExtras(state.extras);
+    // Their own RNG, so drops never shift the tycoons' random sequence.
+    const xr = (salt: number) => new Rng((state.rngState ^ Math.imul(Math.floor(state.time) + salt, 0x9e3779b1)) >>> 0);
+    this.events = new RandomEvents(this, xr(1));
+    this.courier = new Courier(this, xr(2));
+    this.cat = new Cat(this, xr(3));
+    this.album = new Album(this, xr(4));
+    this.stream = new Stream(this);
     if (!state.tycoons.lemon_mogul) {
       const rt = createRuntime(tycoonById('lemon_mogul'), this.rng);
       state.tycoons.lemon_mogul = rt;
@@ -92,6 +112,8 @@ export class Game {
     }
     for (const id of this.state.nodes) this.applyNode(id);
     this.applyCosmeticStats();
+    this.cat?.applyStats();
+    this.album?.applyStats();
   }
 
   private applyNode(id: string): void {
@@ -182,6 +204,10 @@ export class Game {
     }
     this.garage.tick(dt);
     this.achievements.tick(dt);
+    this.events.tick(dt);
+    this.courier.tick(dt);
+    this.cat.tick(dt);
+    this.stream.tick(dt);
     this.checkLevels();
     this.checkQuests();
     s.rngState = this.rng.state;

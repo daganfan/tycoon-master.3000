@@ -4,6 +4,7 @@ import type { Rng } from '@/core/rng';
 import type { StatModifier } from '@/core/stats';
 import type { GarageState } from './garage/factory';
 import type { DeskState } from './desk';
+import type { ExtrasState } from './extras';
 
 export const TOKENS = ['grind', 'mogul', 'chaos', 'pixel', 'golden'] as const;
 export type TokenId = (typeof TOKENS)[number];
@@ -222,4 +223,6 @@ export interface GameState {
   achievements: string[];
   /** Casino app progress (Cash only). */
   casino: CasinoState;
+  /** Random events, packages, cat, album and streaming (merged with defaults on load). */
+  extras: ExtrasState;
 }

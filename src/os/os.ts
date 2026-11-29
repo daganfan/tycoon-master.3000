@@ -7,6 +7,7 @@ import { themeFor } from './theme';
 import { builtinApps, tycoonApp } from './apps/apps';
 import { casino } from './apps/casino';
 import { hasCasino } from '@/sim/casino/casino';
+import { drawEvents, eventAreas } from './eventsOverlay';
 
 export interface OsApp {
   id: string;
@@ -260,6 +261,14 @@ export class TycoonOS {
     g.setTransform(this.scale, 0, 0, this.scale, 0, 0);
     const full = { x: 0, y: 0, w: this.vw, h: this.vh };
     ui.pushBounds(full, 'screen');
+    // Random events (outage, virus, rent) sit on top: clicks on them must not reach the desktop below.
+    const live = this.screen === 'desktop' || this.screen === 'lock';
+    const areas = live ? eventAreas(this) : { rects: [], blockAll: false };
+    let stash = areas.rects.length ? ui.suspendInput() : null;
+    if (stash && !areas.blockAll && !(stash.click && areas.rects.some((r) => ui.inside(r, stash!.click!.x, stash!.click!.y)))) {
+      ui.resumeInput(stash);
+      stash = null;
+    }
     if (this.screen === 'off') {
       ui.rect(full, '#050607', 0);
       ui.text('Press E (or click) to power on', this.vw / 2, this.vh / 2, { size: 28, color: '#2a3a2a', align: 'center' });
@@ -267,6 +276,8 @@ export class TycoonOS {
     } else if (this.screen === 'boot') this.drawBoot(full);
     else if (this.screen === 'lock') this.drawLock(full);
     else this.drawDesktop(full);
+    if (stash) ui.resumeInput(stash);
+    if (live) drawEvents(this);
     this.drawToasts();
     ui.popBounds();
     ui.end();

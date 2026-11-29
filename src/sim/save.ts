@@ -3,6 +3,7 @@ import type { GameState } from './types';
 import { SAVE_VERSION, createInitialState } from './state';
 import { createGarageState } from './garage/factory';
 import { createDesk, deskFromRunning, type DeskState } from './desk';
+import { mergeExtras } from './extras';
 
 type RawSave = Record<string, unknown> & { version: number };
 
@@ -80,6 +81,7 @@ export function deserialize(text: string): GameState {
   s.garage = { ...createGarageState(), ...s.garage, pads: [...(s.garage?.pads ?? [])] };
   const desk = (s.desk as DeskState | undefined) ?? createDesk();
   s.desk = { screens: { ...desk.screens }, min: [...(desk.min ?? [])] };
+  s.extras = mergeExtras(s.extras);
   s.cosmetics = { owned: s.cosmetics?.owned ?? [], equipped: s.cosmetics?.equipped ?? {} };
   return s;
 }
