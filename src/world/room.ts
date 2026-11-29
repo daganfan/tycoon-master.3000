@@ -4,6 +4,7 @@ import type { Physics, PhysObj } from './physics';
 import { markScreenMaterial } from './render';
 import { ceilingTex, clockFace, crustyPlastic, fabricSet, fringeTex, labelTex, plaster, posterTex, rand, rug, skyTex, woodFloor } from './textures';
 import { mat, merge, placed, rbox, shadowed } from './geo';
+import { findMaterial, findMesh, mergeStatic, type RoomAssets } from './roomAssets';
 import { buildBed, buildBookcase, buildDesk, buildDresser, buildNightstand, buildTable, buildWallShelf, DESK, type Drawer, type WallShelf } from './furniture';
 
 export { mat, rbox, shadowed } from './geo';
@@ -142,8 +143,17 @@ export interface RoomRefs {
   /** Light switch toggle (flips when used) and the PC power button. */
   lightToggle: THREE.Mesh;
   powerButton: THREE.Mesh;
+  /** Set when the GLB room is used: the emissive night-mood materials (string lights, neon, lamp bulb) the day/night cycle drives. */
+  mood?: RoomMood;
   /** Animated details (cables, wall clock, PC LEDs). */
   update(dt: number): void;
+}
+
+export interface RoomMood {
+  bulbs: THREE.MeshStandardMaterial[];
+  neon: THREE.MeshStandardMaterial[];
+  /** Where the neon's pink point light goes (in front of the sign). */
+  neonPos: THREE.Vector3;
 }
 
 const SKY_VERT = /* glsl */ `
@@ -167,7 +177,7 @@ const SKY_FRAG = /* glsl */ `
   }`;
 
 /** Build a monitor: bezel + stand + glowing screen plane. Returns the group and the screen mesh. */
-export function buildMonitor(w: number, h: number, crusty: boolean): { group: THREE.Group; screen: THREE.Mesh; half: THREE.Vector3 } {
+export function buildMonitor(w: number, h: number, crusty: boolean): { group: THREE.Group; screen: THREE.Mesh; half: THREE.Vector3; w: number; h: number } {
   const g = new THREE.Group();
   const depth = crusty ? 0.32 : 0.05;
   const cy = 0.16 + h / 2;
@@ -253,7 +263,7 @@ export function buildMonitor(w: number, h: number, crusty: boolean): { group: TH
   shadowed(g);
   screen.castShadow = false;
   const half = new THREE.Vector3((w + 0.06) / 2, (0.16 + h + 0.03) / 2, Math.max(0.1, depth / 2));
-  return { group: g, screen, half };
+  return { group: g, screen, half, w, h };
 }
 
 /** Wall plane (centred, facing +z) with rectangular holes; UVs span 0..1 over the whole wall. */
@@ -329,25 +339,104 @@ function curtainGeo(w: number, h: number, folds: number, seed: number): THREE.Bu
   return g;
 }
 
-export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
+/** The ultrawide from monitor_ultrawide.glb: bodies merged, the panel kept separate so the OS canvas can drive its emissiveMap. */
+function buildUltrawide(assets: RoomAssets): { group: THREE.Group; screen: THREE.Mesh; half: THREE.Vector3; w: number; h: number } {
+  const group = new THREE.Group();
+  const src = assets.clone('monitor_ultrawide');
+  const panel = findMesh(src, 'Monitor_Screen')!;
+  const geo = panel.geometry.clone();
+  // glTF UVs start top-left, canvas textures bottom-left (and pointer hits are mapped with 1 - v): flip V once here.
+  const uv = geo.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+  geo.computeBoundingBox();
+  const size = geo.boundingBox!.getSize(new THREE.Vector3());
+  // The canvas texture goes into `emissiveMap` (world.addScreen); the panel is dark and not lit by the room.
+  const m = (panel.material as THREE.MeshStandardMaterial).clone();
+  m.color.set(0x000000);
+  m.emissive.set(0xffffff);
+  m.emissiveIntensity = 1;
+  m.emissiveMap = null;
+  m.envMapIntensity = 0.3;
+  m.toneMapped = false;
+  m.userData.noSkin = true;
+  markScreenMaterial(m);
+  const screen = new THREE.Mesh(geo, m);
+  screen.position.copy(panel.position);
+  panel.removeFromParent();
+  mergeStatic(src);
+  group.add(src, screen);
+  shadowed(group);
+  screen.castShadow = false;
+  return { group, screen, half: new THREE.Vector3(0.43, 0.24, 0.1), w: size.x, h: size.y };
+}
+
+/**
+ * Static GLB dressing that is not part of a furniture body: posters, neon sign, string lights, the monstera.
+ * Returns the emissive materials the day/night cycle scales.
+ */
+function addStaticDecor(scene: THREE.Scene, phys: Physics, assets: RoomAssets): RoomMood {
+  const R = phys.R;
+  const put = (name: Parameters<RoomAssets['clone']>[0], x: number, y: number, z: number, yaw = 0, shadows = true): THREE.Object3D => {
+    const o = mergeStatic(assets.clone(name));
+    o.position.set(x, y, z);
+    o.rotation.y = yaw;
+    o.traverse((c) => {
+      if ((c as THREE.Mesh).isMesh) {
+        c.castShadow = shadows;
+        c.receiveShadow = true;
+      }
+    });
+    scene.add(o);
+    return o;
+  };
+  // Manifest placements (hints), moved up a little so the first poster clears the books of the north-wall shelf.
+  put('posters', 0.95, 2.1, ROOM.z0 + 0.02, 0, false);
+  const neon = put('neon_sign', -0.35, 1.9, ROOM.z0 + 0.03, 0, false);
+  const strings = put('string_lights', 0, 0, 0, 0, false);
+  const plant = put('plant_monstera', 3.1, 0, -2.4);
+  // Pot only (hint: cylinder r 0.178, half-height 0.176); the leaves are decoration.
+  phys.world.createCollider(R.ColliderDesc.cylinder(0.176, 0.178).setTranslation(3.1, 0.176, -2.4).setFriction(0.8));
+  plant.name = 'plant-monstera';
+  const bulbs = findMaterial(strings, 'M_glow_warm');
+  const pink = findMaterial(neon, 'M_glow_pink');
+  return { bulbs: bulbs ? [bulbs] : [], neon: pink ? [pink] : [], neonPos: new THREE.Vector3(-0.35, 1.9, ROOM.z0 + 0.4) };
+}
+
+export function buildRoom(scene: THREE.Scene, phys: Physics, assets: RoomAssets | null = null): RoomRefs {
   const R = phys.R;
   const { x0, x1, z0, z1, h, hx, hz, cx, cz } = ROOM;
 
   // ------------------------------------------------------------ floor
-  const wood = woodFloor();
-  for (const t of [wood.map, wood.rough, wood.normal]) t.repeat.multiply(new THREE.Vector2(hx / 3, hz / 2.5));
-  const floorMat = mat('#ffffff', 1, 0, { map: wood.map, roughnessMap: wood.rough, normalMap: wood.normal, normalScale: new THREE.Vector2(0.7, 0.7) });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(cx, 0, cz);
-  floor.receiveShadow = true;
-  scene.add(floor);
+  if (assets) {
+    // Floor, walls, ceiling, wainscot, trim, door casing and window frame: one merged mesh per material.
+    const shell = mergeStatic(assets.clone('room_shell'));
+    shell.name = 'room-shell';
+    shell.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mt = m.material as THREE.MeshStandardMaterial;
+      m.castShadow = !/floor/i.test(mt.name);
+      // The windowed walls (south, east) come out of the Blender export wound inwards-out: draw both sides.
+      if (/plaster/i.test(mt.name)) mt.side = THREE.DoubleSide;
+    });
+    scene.add(shell);
+  } else {
+    const wood = woodFloor();
+    for (const t of [wood.map, wood.rough, wood.normal]) t.repeat.multiply(new THREE.Vector2(hx / 3, hz / 2.5));
+    const floorMat = mat('#ffffff', 1, 0, { map: wood.map, roughnessMap: wood.rough, normalMap: wood.normal, normalScale: new THREE.Vector2(0.7, 0.7) });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.set(cx, 0, cz);
+    floor.receiveShadow = true;
+    scene.add(floor);
+  }
   phys.staticBox({ x: hx + 1, y: 0.1, z: hz + 1 }, { x: cx, y: -0.1, z: cz });
 
   // ------------------------------------------------------------ walls + ceiling
   const pl = plaster(36, 20, 80);
   const wallMat = mat('#ffffff', 0.9, 0, { map: pl.map, normalMap: pl.normal, normalScale: new THREE.Vector2(0.35, 0.35) });
   const wall = (w: number, pos: THREE.Vector3, ry: number, holes: { x: number; y: number; w: number; h: number }[] = [], wh = h) => {
+    if (assets) return; // visuals come from room_shell.glb; the colliders below stay
     const m = new THREE.Mesh(wallGeo(w, wh, holes), wallMat);
     m.position.copy(pos);
     m.rotation.y = ry;
@@ -380,13 +469,15 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   phys.staticBox({ x: 0.1, y: (wy1 - wy0) / 2, z: (wz0 - z0) / 2 }, { x: x1 + 0.1, y: WINDOW.y, z: (z0 + wz0) / 2 });
   phys.staticBox({ x: 0.1, y: (wy1 - wy0) / 2, z: (z1 - wz1) / 2 }, { x: x1 + 0.1, y: WINDOW.y, z: (wz1 + z1) / 2 });
   phys.staticBox({ x: hx, y: 0.1, z: hz }, { x: cx, y: h + 0.1, z: cz });
-  const ct = ceilingTex();
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2), mat('#ffffff', 0.95, 0, { map: ct.map, normalMap: ct.normal, normalScale: new THREE.Vector2(0.5, 0.5) }));
-  ceil.rotation.x = Math.PI / 2;
-  ceil.position.set(cx, h, cz);
-  ceil.castShadow = true;
-  ceil.receiveShadow = true;
-  scene.add(ceil);
+  if (!assets) {
+    const ct = ceilingTex();
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(hx * 2, hz * 2), mat('#ffffff', 0.95, 0, { map: ct.map, normalMap: ct.normal, normalScale: new THREE.Vector2(0.5, 0.5) }));
+    ceil.rotation.x = Math.PI / 2;
+    ceil.position.set(cx, h, cz);
+    ceil.castShadow = true;
+    ceil.receiveShadow = true;
+    scene.add(ceil);
+  }
 
   // Baseboards + crown molding
   const trimM = mat('#f4f0e6', 0.45);
@@ -400,14 +491,16 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
     { len: hz * 2, x: x1, z: cz, ry: -Math.PI / 2 },
   ];
   const trims: THREE.BufferGeometry[] = [];
-  for (const wdef of walls) {
+  for (const wdef of assets ? [] : walls) {
     const m = new THREE.Matrix4().compose(new THREE.Vector3(wdef.x, 0, wdef.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), wdef.ry), new THREE.Vector3(1, 1, 1));
     if (wdef.base !== false) trims.push(profileGeo(BASEBOARD, wdef.len).applyMatrix4(m));
     if (wdef.crown !== false) trims.push(profileGeo(CROWN, wdef.len).translate(0, h, 0).applyMatrix4(m));
   }
-  const trim = new THREE.Mesh(merge(trims), trimM);
-  trim.receiveShadow = true;
-  scene.add(trim);
+  if (!assets) {
+    const trim = new THREE.Mesh(merge(trims), trimM);
+    trim.receiveShadow = true;
+    scene.add(trim);
+  }
 
   // ------------------------------------------------------------ window (right wall)
   const win = new THREE.Group();
@@ -418,47 +511,54 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   const ww = WINDOW.w;
   const wh = WINDOW.h;
   const dpt = WINDOW.depth;
-  const reveal = merge([
-    placed(new THREE.PlaneGeometry(ww, dpt), 0, wh / 2, -dpt / 2, Math.PI / 2),
-    placed(new THREE.PlaneGeometry(ww, dpt), 0, -wh / 2, -dpt / 2, -Math.PI / 2),
-    placed(new THREE.PlaneGeometry(dpt, wh), -ww / 2, 0, -dpt / 2, 0, Math.PI / 2),
-    placed(new THREE.PlaneGeometry(dpt, wh), ww / 2, 0, -dpt / 2, 0, -Math.PI / 2),
-  ]);
-  const revealMesh = new THREE.Mesh(reveal, wallMat);
-  revealMesh.receiveShadow = true;
-  revealMesh.castShadow = true;
-  win.add(revealMesh);
-  const sashZ = -dpt + 0.05;
-  const sash = merge([
-    placed(new THREE.BoxGeometry(ww, 0.06, 0.05), 0, wh / 2 - 0.03, sashZ),
-    placed(new THREE.BoxGeometry(ww, 0.07, 0.05), 0, -wh / 2 + 0.035, sashZ),
-    placed(new THREE.BoxGeometry(0.06, wh, 0.05), -ww / 2 + 0.03, 0, sashZ),
-    placed(new THREE.BoxGeometry(0.06, wh, 0.05), ww / 2 - 0.03, 0, sashZ),
-    placed(new THREE.BoxGeometry(0.05, wh, 0.05), 0, 0, sashZ),
-    placed(new THREE.BoxGeometry(ww, 0.04, 0.04), 0, 0.02, sashZ + 0.005),
-    placed(new THREE.BoxGeometry(0.025, wh, 0.03), -ww / 4, 0, sashZ),
-    placed(new THREE.BoxGeometry(0.025, wh, 0.03), ww / 4, 0, sashZ),
-  ]);
-  const sashMesh = new THREE.Mesh(sash, frameM);
-  sashMesh.castShadow = true;
-  sashMesh.receiveShadow = true;
-  win.add(sashMesh);
+  if (!assets) {
+    const reveal = merge([
+      placed(new THREE.PlaneGeometry(ww, dpt), 0, wh / 2, -dpt / 2, Math.PI / 2),
+      placed(new THREE.PlaneGeometry(ww, dpt), 0, -wh / 2, -dpt / 2, -Math.PI / 2),
+      placed(new THREE.PlaneGeometry(dpt, wh), -ww / 2, 0, -dpt / 2, 0, Math.PI / 2),
+      placed(new THREE.PlaneGeometry(dpt, wh), ww / 2, 0, -dpt / 2, 0, -Math.PI / 2),
+    ]);
+    const revealMesh = new THREE.Mesh(reveal, wallMat);
+    revealMesh.receiveShadow = true;
+    revealMesh.castShadow = true;
+    win.add(revealMesh);
+  }
+  // The GLB sash sits 0.07 m outside the room-side wall plane; the procedural one is 0.11 m deep.
+  const sashZ = assets ? -0.07 : -dpt + 0.05;
+  if (!assets) {
+    const sash = merge([
+      placed(new THREE.BoxGeometry(ww, 0.06, 0.05), 0, wh / 2 - 0.03, sashZ),
+      placed(new THREE.BoxGeometry(ww, 0.07, 0.05), 0, -wh / 2 + 0.035, sashZ),
+      placed(new THREE.BoxGeometry(0.06, wh, 0.05), -ww / 2 + 0.03, 0, sashZ),
+      placed(new THREE.BoxGeometry(0.06, wh, 0.05), ww / 2 - 0.03, 0, sashZ),
+      placed(new THREE.BoxGeometry(0.05, wh, 0.05), 0, 0, sashZ),
+      placed(new THREE.BoxGeometry(ww, 0.04, 0.04), 0, 0.02, sashZ + 0.005),
+      placed(new THREE.BoxGeometry(0.025, wh, 0.03), -ww / 4, 0, sashZ),
+      placed(new THREE.BoxGeometry(0.025, wh, 0.03), ww / 4, 0, sashZ),
+    ]);
+    const sashMesh = new THREE.Mesh(sash, frameM);
+    sashMesh.castShadow = true;
+    sashMesh.receiveShadow = true;
+    win.add(sashMesh);
+  }
   const glass = mat('#c8dde8', 0.04, 0, { transparent: true, opacity: 0.12, envMapIntensity: 2.2, depthWrite: false });
   const pane = new THREE.Mesh(new THREE.PlaneGeometry(ww - 0.04, wh - 0.04), glass);
   pane.position.z = sashZ;
   pane.renderOrder = 2;
   pane.userData.noAO = true;
   win.add(pane);
-  const casing = merge([
-    placed(new RoundedBoxGeometry(ww + 0.2, 0.08, 0.02, 2, 0.006), 0, wh / 2 + 0.04, 0.01),
-    placed(new RoundedBoxGeometry(0.08, wh + 0.12, 0.02, 2, 0.006), -ww / 2 - 0.04, 0.02, 0.01),
-    placed(new RoundedBoxGeometry(0.08, wh + 0.12, 0.02, 2, 0.006), ww / 2 + 0.04, 0.02, 0.01),
-    placed(new RoundedBoxGeometry(ww + 0.12, 0.07, 0.02, 2, 0.006), 0, -wh / 2 - 0.075, 0.01),
-  ]);
-  win.add(new THREE.Mesh(casing, frameM));
-  const sill = rbox(ww + 0.26, 0.03, dpt + 0.07, 0.008, frameM);
-  sill.position.set(0, -wh / 2 - 0.015, -dpt / 2 + 0.035);
-  win.add(sill);
+  if (!assets) {
+    const casing = merge([
+      placed(new RoundedBoxGeometry(ww + 0.2, 0.08, 0.02, 2, 0.006), 0, wh / 2 + 0.04, 0.01),
+      placed(new RoundedBoxGeometry(0.08, wh + 0.12, 0.02, 2, 0.006), -ww / 2 - 0.04, 0.02, 0.01),
+      placed(new RoundedBoxGeometry(0.08, wh + 0.12, 0.02, 2, 0.006), ww / 2 + 0.04, 0.02, 0.01),
+      placed(new RoundedBoxGeometry(ww + 0.12, 0.07, 0.02, 2, 0.006), 0, -wh / 2 - 0.075, 0.01),
+    ]);
+    win.add(new THREE.Mesh(casing, frameM));
+    const sill = rbox(ww + 0.26, 0.03, dpt + 0.07, 0.008, frameM);
+    sill.position.set(0, -wh / 2 - 0.015, -dpt / 2 + 0.035);
+    win.add(sill);
+  }
   scene.add(shadowed(win));
   pane.castShadow = false;
   pane.receiveShadow = false;
@@ -536,24 +636,31 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   const rugD = 2.0;
   const rugX = cx + 0.5;
   const rugZ = cz + 0.35;
-  const rugM = mat('#ffffff', 1, 0, { map: rug(), normalMap: fabricSet('#808080', [18, 13]).normal, normalScale: new THREE.Vector2(0.5, 0.5) });
-  const rugMesh = new THREE.Mesh(new RoundedBoxGeometry(rugW, 0.012, rugD, 2, 0.005), rugM);
-  rugMesh.position.set(rugX, 0.0, rugZ);
-  rugMesh.receiveShadow = true;
-  scene.add(rugMesh);
-  const fringeM = mat('#ffffff', 1, 0, { map: fringeTex(), alphaTest: 0.5, side: THREE.DoubleSide });
-  for (const side of [-1, 1]) {
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(rugD * 0.94, 0.07), fringeM);
-    f.rotation.x = -Math.PI / 2;
-    f.rotation.z = side > 0 ? Math.PI / 2 : -Math.PI / 2;
-    f.position.set(rugX + side * (rugW / 2 + 0.033), 0.004, rugZ);
-    f.receiveShadow = true;
-    scene.add(f);
+  if (assets) {
+    const rugGlb = mergeStatic(assets.clone('rug'));
+    rugGlb.position.set(rugX, 0, rugZ);
+    rugGlb.traverse((o) => ((o as THREE.Mesh).isMesh && (o.castShadow = false)));
+    scene.add(rugGlb);
+  } else {
+    const rugM = mat('#ffffff', 1, 0, { map: rug(), normalMap: fabricSet('#808080', [18, 13]).normal, normalScale: new THREE.Vector2(0.5, 0.5) });
+    const rugMesh = new THREE.Mesh(new RoundedBoxGeometry(rugW, 0.012, rugD, 2, 0.005), rugM);
+    rugMesh.position.set(rugX, 0.0, rugZ);
+    rugMesh.receiveShadow = true;
+    scene.add(rugMesh);
+    const fringeM = mat('#ffffff', 1, 0, { map: fringeTex(), alphaTest: 0.5, side: THREE.DoubleSide });
+    for (const side of [-1, 1]) {
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(rugD * 0.94, 0.07), fringeM);
+      f.rotation.x = -Math.PI / 2;
+      f.rotation.z = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+      f.position.set(rugX + side * (rugW / 2 + 0.033), 0.004, rugZ);
+      f.receiveShadow = true;
+      scene.add(f);
+    }
   }
 
   // ------------------------------------------------------------ furniture (dynamic: shove the heavy ones, carry the light ones)
   const H = FURNITURE_HOME;
-  const deskF = buildDesk(scene, phys, H.desk.x, H.desk.z);
+  const deskF = buildDesk(scene, phys, H.desk.x, H.desk.z, assets);
   const deskObj = deskF.obj;
   const deskTopY = DESK.top;
   const bedF = buildBed(scene, phys, H.bed.x, H.bed.z);
@@ -561,23 +668,32 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   const tableF = buildTable(scene, phys, H.table.x, H.table.z, Math.PI / 2);
   const caseF = buildBookcase(scene, phys, H.bookcase.x, H.bookcase.z, 0);
   const dresserF = buildDresser(scene, phys, H.dresser.x, H.dresser.z, Math.PI);
-  WALL_SHELVES.forEach((s, i) => buildWallShelf(scene, phys, s, i === 0 || i === 3, i));
+  WALL_SHELVES.forEach((s, i) => buildWallShelf(scene, phys, s, i === 0 || i === 3, i, assets));
 
   // ------------------------------------------------------------ crusty main monitor (dynamic)
   const dX = H.desk.x;
   const dZ = H.desk.z;
-  const mon = buildMonitor(0.52, 0.36, true);
+  const mon = assets ? buildUltrawide(assets) : buildMonitor(0.52, 0.36, true);
   scene.add(mon.group);
-  const monBody = phys.createBody({ pos: { x: dX, y: deskTopY + 0.026, z: dZ + 0.06 }, angularDamping: 1.2, linearDamping: 0.4 });
-  phys.addCollider(monBody, R.ColliderDesc.cuboid(0.16, 0.01, 0.12).setTranslation(0, 0.01, -0.06), { density: 2400, friction: 1, restitution: 0.05 });
-  phys.addCollider(monBody, R.ColliderDesc.cuboid(mon.half.x, 0.21, 0.16).setTranslation(0, 0.16 + 0.18, -0.13), { density: 140, friction: 0.8, restitution: 0.05 });
-  phys.addCollider(monBody, R.ColliderDesc.cuboid(0.09, 0.06, 0.09).setTranslation(0, 0.08, -0.08), { density: 600, friction: 0.8, restitution: 0.05 });
+  const monBody = phys.createBody({ pos: { x: dX, y: deskTopY + 0.026, z: dZ + (assets ? 0.02 : 0.06) }, angularDamping: 1.2, linearDamping: 0.4 });
+  if (assets) {
+    // Collision hints from manifest.json (monitor_ultrawide): panel/body box + foot plate.
+    phys.addCollider(monBody, R.ColliderDesc.cuboid(0.15, 0.01, 0.1).setTranslation(0, 0.006, -0.03), { density: 2400, friction: 1, restitution: 0.05 });
+    phys.addCollider(monBody, R.ColliderDesc.cuboid(0.415, 0.185, 0.045).setTranslation(0, 0.285, 0.027), { density: 140, friction: 0.8, restitution: 0.05 });
+    phys.addCollider(monBody, R.ColliderDesc.cuboid(0.03, 0.08, 0.03).setTranslation(0, 0.09, -0.04), { density: 600, friction: 0.8, restitution: 0.05 });
+  } else {
+    phys.addCollider(monBody, R.ColliderDesc.cuboid(0.16, 0.01, 0.12).setTranslation(0, 0.01, -0.06), { density: 2400, friction: 1, restitution: 0.05 });
+    phys.addCollider(monBody, R.ColliderDesc.cuboid(mon.half.x, 0.21, 0.16).setTranslation(0, 0.16 + 0.18, -0.13), { density: 140, friction: 0.8, restitution: 0.05 });
+    phys.addCollider(monBody, R.ColliderDesc.cuboid(0.09, 0.06, 0.09).setTranslation(0, 0.08, -0.08), { density: 600, friction: 0.8, restitution: 0.05 });
+  }
   const monitor = phys.track(mon.group, monBody, 'monitor', 'pc', { restitution: 0.05, friction: 0.8, density: 140 });
-  const note = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.08), mat('#ffffff', 0.9, 0, { map: labelTex('Rent due.\n-Mom', '#fff59d', '#333', 256, 256, 44) }));
-  note.material.userData.noSkin = true;
-  note.position.set(0.3, 0.5, 0.0515);
-  note.rotation.z = -0.12;
-  mon.group.add(note);
+  if (!assets) {
+    const note = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.08), mat('#ffffff', 0.9, 0, { map: labelTex('Rent due.\n-Mom', '#fff59d', '#333', 256, 256, 44) }));
+    note.material.userData.noSkin = true;
+    note.position.set(0.3, 0.5, 0.0515);
+    note.rotation.z = -0.12;
+    mon.group.add(note);
+  }
 
   // ------------------------------------------------------------ PC tower on the floor (coins come out of here)
   const pcPl = crustyPlastic();
@@ -645,55 +761,58 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   outletAnchor.position.set(outletX, 0.3, z0 + 0.01);
   scene.add(outletAnchor);
   const cables = [
-    new Cable(mon.group, new THREE.Vector3(0.05, 0.28, -0.3), tower, new THREE.Vector3(-0.03, 0.34, -0.22), vgaM, 0.0065),
+    new Cable(mon.group, new THREE.Vector3(0.05, 0.28, assets ? -0.14 : -0.3), tower, new THREE.Vector3(-0.03, 0.34, -0.22), vgaM, 0.0065),
     new Cable(outletAnchor, new THREE.Vector3(0, 0, 0.01), tower, new THREE.Vector3(0.04, 0.38, -0.22), cableM, 0.005),
-    new Cable(outletAnchor, new THREE.Vector3(0.02, -0.06, 0.01), mon.group, new THREE.Vector3(-0.08, 0.24, -0.29), cableM, 0.005),
+    new Cable(outletAnchor, new THREE.Vector3(0.02, -0.06, 0.01), mon.group, new THREE.Vector3(-0.08, 0.24, assets ? -0.14 : -0.29), cableM, 0.005),
   ];
   for (const c of cables) scene.add(c.mesh);
 
   // ------------------------------------------------------------ office chair (dynamic)
   const chair = new THREE.Group();
-  const seatSet = fabricSet('#2b2b33', [2, 2]);
-  const seatM = mat('#ffffff', 0.85, 0, { map: seatSet.map, normalMap: seatSet.normal });
-  const seat = rbox(0.48, 0.08, 0.46, 0.035, seatM);
-  seat.position.y = 0.48;
-  chair.add(seat);
-  const back = rbox(0.46, 0.55, 0.07, 0.035, seatM);
-  back.position.set(0, 0.8, 0.22);
-  back.rotation.x = 0.08;
-  chair.add(back);
-  const plastic = mat('#1e1f22', 0.45, 0.1);
-  const chrome = mat('#c8c8cc', 0.18, 1);
-  const shell2 = rbox(0.44, 0.03, 0.42, 0.012, plastic);
-  shell2.position.y = 0.43;
-  chair.add(shell2);
-  const spine = rbox(0.06, 0.32, 0.03, 0.01, plastic);
-  spine.position.set(0, 0.55, 0.25);
-  spine.rotation.x = -0.25;
-  chair.add(spine);
-  for (const side of [-1, 1]) {
-    const post = rbox(0.03, 0.18, 0.03, 0.01, plastic);
-    post.position.set(side * 0.24, 0.56, 0.02);
-    chair.add(post);
-    const pad = rbox(0.06, 0.025, 0.24, 0.01, plastic);
-    pad.position.set(side * 0.24, 0.66, 0.0);
-    chair.add(pad);
+  if (assets) chair.add(mergeStatic(assets.clone('desk_chair')));
+  else {
+    const seatSet = fabricSet('#2b2b33', [2, 2]);
+    const seatM = mat('#ffffff', 0.85, 0, { map: seatSet.map, normalMap: seatSet.normal });
+    const seat = rbox(0.48, 0.08, 0.46, 0.035, seatM);
+    seat.position.y = 0.48;
+    chair.add(seat);
+    const back = rbox(0.46, 0.55, 0.07, 0.035, seatM);
+    back.position.set(0, 0.8, 0.22);
+    back.rotation.x = 0.08;
+    chair.add(back);
+    const plastic = mat('#1e1f22', 0.45, 0.1);
+    const chrome = mat('#c8c8cc', 0.18, 1);
+    const shell2 = rbox(0.44, 0.03, 0.42, 0.012, plastic);
+    shell2.position.y = 0.43;
+    chair.add(shell2);
+    const spine = rbox(0.06, 0.32, 0.03, 0.01, plastic);
+    spine.position.set(0, 0.55, 0.25);
+    spine.rotation.x = -0.25;
+    chair.add(spine);
+    for (const side of [-1, 1]) {
+      const post = rbox(0.03, 0.18, 0.03, 0.01, plastic);
+      post.position.set(side * 0.24, 0.56, 0.02);
+      chair.add(post);
+      const pad = rbox(0.06, 0.025, 0.24, 0.01, plastic);
+      pad.position.set(side * 0.24, 0.66, 0.0);
+      chair.add(pad);
+    }
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.32, 16), chrome);
+    pole.position.y = 0.27;
+    chair.add(pole);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.16, 16), plastic);
+    sleeve.position.y = 0.15;
+    chair.add(sleeve);
+    const baseParts: THREE.BufferGeometry[] = [];
+    const casterParts: THREE.BufferGeometry[] = [];
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      baseParts.push(placed(new RoundedBoxGeometry(0.28, 0.035, 0.045, 2, 0.012), Math.cos(a) * 0.14, 0.085, Math.sin(a) * 0.14, 0, -a, -0.12));
+      casterParts.push(placed(new THREE.SphereGeometry(0.028, 12, 8).scale(0.7, 1, 1), Math.cos(a) * 0.28, 0.048, Math.sin(a) * 0.28, 0, -a, 0));
+    }
+    chair.add(new THREE.Mesh(merge(baseParts), plastic));
+    chair.add(new THREE.Mesh(merge(casterParts), mat('#111214', 0.4)));
   }
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.32, 16), chrome);
-  pole.position.y = 0.27;
-  chair.add(pole);
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.16, 16), plastic);
-  sleeve.position.y = 0.15;
-  chair.add(sleeve);
-  const baseParts: THREE.BufferGeometry[] = [];
-  const casterParts: THREE.BufferGeometry[] = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    baseParts.push(placed(new RoundedBoxGeometry(0.28, 0.035, 0.045, 2, 0.012), Math.cos(a) * 0.14, 0.085, Math.sin(a) * 0.14, 0, -a, -0.12));
-    casterParts.push(placed(new THREE.SphereGeometry(0.028, 12, 8).scale(0.7, 1, 1), Math.cos(a) * 0.28, 0.048, Math.sin(a) * 0.28, 0, -a, 0));
-  }
-  chair.add(new THREE.Mesh(merge(baseParts), plastic));
-  chair.add(new THREE.Mesh(merge(casterParts), mat('#111214', 0.4)));
   scene.add(shadowed(chair));
   const chairBody = phys.createBody({ pos: { x: dX, y: 0.003, z: dZ + 0.95 }, angularDamping: 1.2, linearDamping: 0.6 });
   phys.addCollider(chairBody, R.ColliderDesc.cylinder(0.025, 0.3).setTranslation(0, 0.045, 0), { density: 700, friction: 0.6, restitution: 0.05 });
@@ -715,12 +834,14 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   for (const [py, ph] of [[1.55, 0.7], [0.55, 0.75]] as const)
     for (const px of [-0.2, 0.2]) panels.push(placed(new RoundedBoxGeometry(0.3, ph, 0.012, 2, 0.005), DOOR.w / 2 + px, py, -0.028));
   doorPivot.add(shadowed(new THREE.Mesh(merge(panels), doorM)));
-  const doorCasing = merge([
-    placed(new RoundedBoxGeometry(0.08, 2.12, 0.025, 2, 0.006), DOOR.x - 0.49, 1.06, z1 - 0.012),
-    placed(new RoundedBoxGeometry(0.08, 2.12, 0.025, 2, 0.006), DOOR.x + 0.49, 1.06, z1 - 0.012),
-    placed(new RoundedBoxGeometry(1.06, 0.09, 0.025, 2, 0.006), DOOR.x, 2.13, z1 - 0.012),
-  ]);
-  scene.add(shadowed(new THREE.Mesh(doorCasing, trimM)));
+  if (!assets) {
+    const doorCasing = merge([
+      placed(new RoundedBoxGeometry(0.08, 2.12, 0.025, 2, 0.006), DOOR.x - 0.49, 1.06, z1 - 0.012),
+      placed(new RoundedBoxGeometry(0.08, 2.12, 0.025, 2, 0.006), DOOR.x + 0.49, 1.06, z1 - 0.012),
+      placed(new RoundedBoxGeometry(1.06, 0.09, 0.025, 2, 0.006), DOOR.x, 2.13, z1 - 0.012),
+    ]);
+    scene.add(shadowed(new THREE.Mesh(doorCasing, trimM)));
+  }
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 14), mat('#c9a24a', 0.25, 1));
   knob.position.set(0.8, 1.0, -0.055);
   doorPivot.add(knob);
@@ -741,22 +862,25 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   toggle.name = 'light-switch';
   scene.add(toggle);
   const outlet = rbox(0.075, 0.12, 0.008, 0.003, plateM);
-  outlet.position.set(outletX, 0.3, z0 + 0.004);
+  const plateZ = assets ? 0.035 : 0; // the GLB wainscot panels stand proud of the wall
+  outlet.position.set(outletX, 0.3, z0 + 0.004 + plateZ);
   scene.add(outlet);
   const holes: THREE.BufferGeometry[] = [];
   for (const oy of [0.325, 0.27]) {
-    holes.push(placed(new THREE.CircleGeometry(0.004, 8), outletX - 0.007, oy, z0 + 0.0085));
-    holes.push(placed(new THREE.CircleGeometry(0.004, 8), outletX + 0.007, oy, z0 + 0.0085));
+    holes.push(placed(new THREE.CircleGeometry(0.004, 8), outletX - 0.007, oy, z0 + 0.0085 + plateZ));
+    holes.push(placed(new THREE.CircleGeometry(0.004, 8), outletX + 0.007, oy, z0 + 0.0085 + plateZ));
   }
   scene.add(new THREE.Mesh(merge(holes), dark));
 
   // ------------------------------------------------------------ poster, clock (static)
-  const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), mat('#ffffff', 0.7, 0, { map: posterTex('GRIND', '#1d3557', '#ffd166') }));
-  poster.position.set(dX, 1.92, z0 + 0.013);
-  scene.add(poster);
-  const pframe = rbox(0.54, 0.74, 0.015, 0.004, mat('#18181a', 0.45));
-  pframe.position.set(dX, 1.92, z0 + 0.004);
-  scene.add(shadowed(pframe));
+  if (!assets) {
+    const poster = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.7), mat('#ffffff', 0.7, 0, { map: posterTex('GRIND', '#1d3557', '#ffd166') }));
+    poster.position.set(dX, 1.92, z0 + 0.013);
+    scene.add(poster);
+    const pframe = rbox(0.54, 0.74, 0.015, 0.004, mat('#18181a', 0.45));
+    pframe.position.set(dX, 1.92, z0 + 0.004);
+    scene.add(shadowed(pframe));
+  }
   const clock = new THREE.Group();
   clock.add(new THREE.Mesh(new THREE.CircleGeometry(0.15, 40), mat('#ffffff', 0.5, 0, { map: clockFace() })));
   clock.add(new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.009, 10, 48), mat('#5a3d26', 0.45, 0.1)));
@@ -777,6 +901,9 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
   clock.rotation.y = Math.PI;
   scene.add(shadowed(clock));
 
+  const mood = assets ? addStaticDecor(scene, phys, assets) : undefined;
+  if (mood) mood.bulbs.push(...(deskF.bulbs ?? []));
+
   let clockT = 1;
   const blinkT = { t: 0 };
   return {
@@ -787,7 +914,7 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
     bed: bedF.obj,
     furniture: { bed: bedF.obj, nightstand: nightF.obj, table: tableF.obj, bookcase: caseF.obj, dresser: dresserF.obj },
     drawers: [...deskF.drawers, ...nightF.drawers, ...dresserF.drawers],
-    screen: { mesh: mon.screen, obj: monitor, w: 0.52, h: 0.36 },
+    screen: { mesh: mon.screen, obj: monitor, w: mon.w, h: mon.h },
     garageSign,
     door: doorPivot,
     deskTopY,
@@ -798,6 +925,7 @@ export function buildRoom(scene: THREE.Scene, phys: Physics): RoomRefs {
     curtains,
     lightToggle: toggle,
     powerButton: power,
+    mood,
     update(dt: number) {
       for (const c of cables) c.update();
       clockT += dt;

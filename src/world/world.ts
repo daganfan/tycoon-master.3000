@@ -28,6 +28,7 @@ import { areaAt, insideAny } from './garage/areas';
 import { MotionProbe } from './perf';
 import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
+import { loadRoomAssets } from './roomAssets';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -220,13 +221,19 @@ export class World {
     this.avatar.body.setLinvel({ x: 0, y: 0, z: 0 }, true);
   }
 
-  static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost): Promise<World> {
+  /**
+   * `onProgress` (0..1) reports the room-asset download for the loading screen. The GLB room is skipped
+   * with `?procedural`, and replaced by the procedural one if the files fail to load.
+   */
+  static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
     const R = await initRapier();
+    const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
+    onProgress(1);
     const gfx = new Graphics(canvas, game.state.settings.quality ?? 'auto');
     const renderer = gfx.renderer;
     const phys = new Physics(R);
     const scene = new THREE.Scene();
-    const room = buildRoom(scene, phys);
+    const room = buildRoom(scene, phys, assets);
     const cash = new Cash(phys, scene);
     const avatar = new Avatar(phys, scene, new THREE.Vector3(SPAWN.x, SPAWN.y, SPAWN.z));
     const w = new World(canvas, game, host, phys, room, cash, avatar, renderer);
@@ -305,8 +312,11 @@ export class World {
     const tex = new THREE.CanvasTexture(os.canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
-    (mesh.material as THREE.MeshBasicMaterial).map = tex;
-    (mesh.material as THREE.MeshBasicMaterial).needsUpdate = true;
+    const sm = mesh.material as THREE.MeshBasicMaterial & THREE.MeshStandardMaterial;
+    // GLB monitor: the canvas drives the panel's emissiveMap; procedural/prop screens are unlit basic materials.
+    if (sm.isMeshStandardMaterial) sm.emissiveMap = tex;
+    else sm.map = tex;
+    sm.needsUpdate = true;
     const e: ScreenEntry = { os, mesh, tex, obj, w, h, redraw: 0, acc: 0 };
     this.screens.push(e);
     // Extra screens are always on; what they show comes from the game's desk.

@@ -215,7 +215,7 @@
       <path d="M12 7.5v9M9.6 10c0-1 1-1.6 2.4-1.6s2.4.6 2.4 1.5-1 1.4-2.4 1.7-2.4.7-2.4 1.8 1 1.6 2.4 1.6 2.4-.6 2.4-1.5" fill="none" stroke="#7a4d0b" stroke-width="1.5" stroke-linecap="round" />
     </svg>
     <h1>Tycoon Master <span>3000</span></h1>
-    <div class="bar" aria-hidden="true"><i></i></div>
+    <div class="bar" aria-hidden="true"><i class:det={ui.loadProgress >= 0} style:width={ui.loadProgress >= 0 ? `${Math.round(ui.loadProgress * 100)}%` : undefined}></i></div>
     <p>{ui.loading}</p>
   </div>
 {/if}
@@ -656,6 +656,7 @@
   @keyframes spin { to { transform: rotateY(360deg); } }
   .bar { width: min(240px, 70vw); height: 4px; border-radius: 2px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
   .bar i { display: block; width: 40%; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold), #ffd98a); animation: slide 1.2s ease-in-out infinite; }
+  .bar i.det { animation: none; transition: width 0.2s; }
   @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
   /* ---- modal ---- */

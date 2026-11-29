@@ -72,7 +72,8 @@ export class Lighting {
   private targetHour: number | null = null;
   private readonly moodLights: THREE.Group;
   private readonly bulbMat = new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffcf8a', emissiveIntensity: 0 });
-  private readonly neonMat: THREE.MeshBasicMaterial;
+  /** Procedural neon sign material; null when the GLB room supplies the sign and string lights (room.mood). */
+  private readonly neonMat: THREE.MeshBasicMaterial | null;
   readonly neon = new THREE.PointLight('#ff5fb8', 0, 3.2, 2);
   private time = 0;
   private cycleT = 99;
@@ -149,8 +150,16 @@ export class Lighting {
     // Night mood: a string of bulbs along the back wall and a pink neon sign.
     this.moodLights = new THREE.Group();
     this.moodLights.name = 'mood-lights';
-    this.buildMoodLights();
-    this.neonMat = this.buildNeon();
+    if (this.room.mood) {
+      // The sign and bulbs are GLB meshes now: only the pink glow light lives here, the emissive levels follow the mood.
+      this.neonMat = null;
+      this.neon.position.copy(this.room.mood.neonPos);
+      this.neon.userData.realLight = true;
+      this.moodLights.add(this.neon);
+    } else {
+      this.buildMoodLights();
+      this.neonMat = this.buildNeon();
+    }
     scene.add(this.moodLights);
 
     // Light shaft + dust motes.
@@ -378,7 +387,13 @@ export class Lighting {
     this.hemi.intensity = p.hemiIntensity;
     this.lamp.intensity = p.lampIntensity;
     this.bulbMat.emissiveIntensity = 5 * p.mood;
-    this.neonMat.color.setRGB(1.5 * p.mood, 0.55 * p.mood, 1.1 * p.mood);
+    this.neonMat?.color.setRGB(1.5 * p.mood, 0.55 * p.mood, 1.1 * p.mood);
+    const gm = this.room.mood;
+    if (gm) {
+      // glTF emissive strength is the "on" level; string lights and the desk lamp are dim by day, the neon is off.
+      for (const m of gm.bulbs) m.emissiveIntensity = ((m.userData.baseEmissive as number) ?? 1) * (0.08 + 0.92 * p.mood);
+      for (const m of gm.neon) m.emissiveIntensity = ((m.userData.baseEmissive as number) ?? 1) * (0.03 + 0.97 * p.mood);
+    }
     this.neon.intensity = 2.2 * p.mood;
     this.moodLights.visible = p.mood > 0.01;
     this.gfx.mood.exposure = p.exposure;
