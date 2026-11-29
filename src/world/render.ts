@@ -43,6 +43,8 @@ export interface Preset {
   dust: number;
   /** Fake light shaft through the window. */
   beam: boolean;
+  /** Film grain strength (0 = off). */
+  grain: number;
   tweaks: SceneTweaks;
 }
 
@@ -53,10 +55,10 @@ export interface Preset {
  * Ultra adds cached lamp shadows and real glass refraction.
  */
 export const PRESETS: Record<Level, Preset> = {
-  low: { post: false, dpr: 1, minScale: 0.7, shadowMap: 1024, shadowRadius: 1, shadowInterval: 3, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0, aoSamples: 0, bloom: false, bloomScale: 0.5, dust: 0, beam: false, tweaks: { minCasterRadius: 0.06, transmission: false } },
-  medium: { post: true, dpr: 1.25, minScale: 0.6, shadowMap: 1024, shadowRadius: 2.5, shadowInterval: 2, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0.5, aoSamples: 8, bloom: true, bloomScale: 0.5, dust: 120, beam: true, tweaks: { minCasterRadius: 0.04, transmission: false } },
-  high: { post: true, dpr: 1.5, minScale: 0.6, shadowMap: 2048, shadowRadius: 3, shadowInterval: 1, pointShadows: false, pointShadowMap: 512, aa: 'smaa', ao: 0.75, aoSamples: 12, bloom: true, bloomScale: 0.75, dust: 220, beam: true, tweaks: { minCasterRadius: 0.02, transmission: false } },
-  ultra: { post: true, dpr: 2, minScale: 0.7, shadowMap: 4096, shadowRadius: 3.5, shadowInterval: 1, pointShadows: true, pointShadowMap: 512, aa: 'smaa', ao: 1, aoSamples: 16, bloom: true, bloomScale: 1, dust: 320, beam: true, tweaks: { minCasterRadius: 0, transmission: true } },
+  low: { post: false, dpr: 1, minScale: 0.7, shadowMap: 1024, shadowRadius: 1, shadowInterval: 3, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0, aoSamples: 0, bloom: false, bloomScale: 0.5, dust: 0, beam: false, grain: 0, tweaks: { minCasterRadius: 0.06, transmission: false } },
+  medium: { post: true, dpr: 1.25, minScale: 0.6, shadowMap: 1024, shadowRadius: 2.5, shadowInterval: 2, pointShadows: false, pointShadowMap: 256, aa: 'fxaa', ao: 0.5, aoSamples: 8, bloom: true, bloomScale: 0.5, dust: 120, beam: true, grain: 0.025, tweaks: { minCasterRadius: 0.04, transmission: false } },
+  high: { post: true, dpr: 1.5, minScale: 0.6, shadowMap: 2048, shadowRadius: 3, shadowInterval: 1, pointShadows: false, pointShadowMap: 512, aa: 'smaa', ao: 0.75, aoSamples: 12, bloom: true, bloomScale: 0.75, dust: 220, beam: true, grain: 0.04, tweaks: { minCasterRadius: 0.02, transmission: false } },
+  ultra: { post: true, dpr: 2, minScale: 0.7, shadowMap: 4096, shadowRadius: 3.5, shadowInterval: 1, pointShadows: true, pointShadowMap: 512, aa: 'smaa', ao: 1, aoSamples: 16, bloom: true, bloomScale: 1, dust: 320, beam: true, grain: 0.04, tweaks: { minCasterRadius: 0, transmission: true } },
 };
 
 /**
@@ -97,6 +99,8 @@ const GradeShader = {
     warmth: { value: 0.03 },
     vignette: { value: 0.28 },
     seed: { value: 0 },
+    grain: { value: 0 },
+    nightTint: { value: 0 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -107,7 +111,7 @@ const GradeShader = {
     uniform sampler2D tDepth;
     uniform vec2 aoTexel;
     uniform float cNear, cFar;
-    uniform float aoAmount, exposure, saturation, contrast, warmth, vignette, seed;
+    uniform float aoAmount, exposure, saturation, contrast, warmth, vignette, seed, grain, nightTint;
     varying vec2 vUv;
     vec3 tmRrtOdt(vec3 v) {
       vec3 a = v * (v + 0.0245786) - 0.000090537;
@@ -159,13 +163,17 @@ const GradeShader = {
       vec3 g = tmAces(col);
       g.r *= 1.0 + warmth; g.b *= 1.0 - warmth;
       float l = dot(g, vec3(0.2126, 0.7152, 0.0722));
+      // Night grade: cool blue-teal shadows, warm highlights survive.
+      g = mix(g, g * vec3(0.86, 0.97, 1.16), nightTint * (1.0 - smoothstep(0.1, 0.6, l)));
       g = mix(vec3(l), g, saturation);
       g = clamp((g - 0.5) * contrast + 0.5, 0.0, 1.0);
       vec2 d = vUv - 0.5;
       g *= 1.0 - vignette * smoothstep(0.25, 0.95, dot(d, d) * 2.2);
       vec3 outc = mix(clamp(col, 0.0, 1.0), g, scene);
       outc = toSRGB(outc);
-      outc += (hash(vUv * 1024.0) - 0.5) / 255.0;
+      // Film grain (strongest in the mid-tones, off for screens) plus 1 LSB dither.
+      float n = hash(vUv * 1024.0) - 0.5;
+      outc += n * (1.0 / 255.0 + grain * scene * (1.0 - abs(l - 0.5) * 1.4));
       gl_FragColor = vec4(outc, 1.0);
     }`,
 };
@@ -191,6 +199,8 @@ export class Graphics {
   readonly tuner = new AutoTuner();
   readonly frames = new FrameStats(240);
   readonly shadows = new ShadowScheduler();
+  /** Set by Lighting each frame: exposure multiplier and 0..1 cool night grade. */
+  readonly mood = { exposure: 1, night: 0 };
   pool: LightPool | null = null;
   /** CPU ms spent in the world update (set by the world, overlay only). */
   cpuMs = 0;
@@ -325,7 +335,15 @@ export class Graphics {
   private applyPreset(): void {
     const p = this.preset;
     this.disposeComposer();
-    if (p.post && this.scene && this.camera) this.buildComposer(p);
+    if (p.post && this.scene && this.camera) {
+      try {
+        this.buildComposer(p);
+      } catch (e) {
+        // Fallback: a failed post chain (old GPU, no half-float targets) renders straight to the canvas.
+        console.warn('post-processing unavailable, rendering directly', e);
+        this.disposeComposer();
+      }
+    }
     for (const f of this.onPreset) f(p, this.active);
     this.shadows.interval = p.shadowInterval;
     this.scan();
@@ -447,6 +465,7 @@ export class Graphics {
     const info = this.renderer.info;
     info.reset();
     this.gpu.begin();
+    this.renderer.toneMappingExposure = this.mood.exposure;
     if (!this.composer) this.renderer.render(scene, camera);
     else {
       // While the camera fills a screen, AO/bloom/vignette fade out so the OS stays crisp.
@@ -468,6 +487,9 @@ export class Graphics {
       }
       if (this.aaPass) this.aaPass.enabled = f < 0.98;
       u.vignette!.value = 0.28 * (1 - f);
+      u.exposure!.value = this.mood.exposure;
+      u.nightTint!.value = this.mood.night * (1 - f);
+      u.grain!.value = this.preset.grain * (1 - f);
       u.seed!.value = (u.seed!.value + 0.618) % 10;
       this.composer.render(dt);
     }
