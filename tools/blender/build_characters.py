@@ -761,7 +761,7 @@ def build_cat():
         part(f'Cat_Paw.{sd}', paw, 'cat_fur', [f'Paw.{sd}', f'Fore.{sd}'])
         hl = loft([((s * 0.05, 0.1, 0.2), 0.032, 0.045, (X, Y)), ((s * 0.052, 0.085, 0.15), 0.03, 0.04, (X, Y)), ((s * 0.05, 0.07, 0.11), 0.02, 0.025, (X, Y)),
                    ((s * 0.05, 0.095, 0.08), 0.014, 0.016, (X, Y)), ((s * 0.05, 0.12, 0.05), 0.013, 0.014, (X, Y)), ((s * 0.05, 0.115, 0.02), 0.014, 0.015, (X, Y))],
-                  segs=10, cap0=None, cap1=None)
+                  segs=12, cap0=None, cap1=None)
         bmesh.ops.holes_fill(hl, edges=[e for e in hl.edges if e.is_boundary], sides=0)
         bmesh.ops.triangulate(hl, faces=[f for f in hl.faces if len(f.verts) > 4])
         bmesh.ops.recalc_face_normals(hl, faces=hl.faces)
@@ -780,13 +780,13 @@ def cat_colours(ob):
     """Orange tabby: dark stripes across the back/tail/legs, cream belly, chest, muzzle and paws."""
     me = ob.data
     ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
-    orange, dark, cream = np.array(lin('#d9822b')), np.array(lin('#9a4d16')), np.array(lin('#f4e6cc'))
+    orange, dark, cream = np.array(lin('#d9822b')), np.array(lin('#7a3a10')), np.array(lin('#f4e6cc'))
     cols = []
     for lp in me.loops:
         v = ob.matrix_world @ me.vertices[lp.vertex_index].co
         n = me.vertices[lp.vertex_index].normal
         stripe = 0.5 + 0.5 * math.sin(v.y * 95 + 6 * math.sin(v.x * 40) + v.z * 30)
-        stripe = max(0.0, (stripe - 0.55) / 0.45) * (1.0 if v.z > 0.18 or v.y > 0.15 else 0.6)
+        stripe = max(0.0, (stripe - 0.4) / 0.6) ** 0.7 * (1.0 if v.z > 0.18 or v.y > 0.15 else 0.6)
         if v.z < 0.27 and v.y < -0.17 and abs(v.x) < 0.05 and v.z > 0.18:
             stripe *= 0.3
         c = orange * (1 - stripe) + dark * stripe
@@ -837,33 +837,31 @@ def cat_clips(arm):
 
     def sit(ph):
         w = 2 * math.pi * ph
-        p = {'Hips@loc': (0, 0.0, -0.105), 'Hips': (0.85, 0, 0), 'Spine': (-0.05, 0, 0), 'Chest': (-0.15, 0, 0), 'Neck': (-0.45, 0, 0),
-             'Head': (-0.1, 0.12 * math.sin(w), 0), 'Tail1': (-0.6, 0, 0.6), 'Tail2': (-0.5, 0, 0.6), 'Tail3': (0.0, 0, 0.5 + 0.2 * math.sin(w * 2)),
-             'Tail4': (0, 0, 0.4 + 0.3 * math.sin(w * 2 - 0.6))}
+        p = {'Hips@loc': (0, 0.02, -0.13), 'Hips': (-0.85, 0, 0), 'Spine': (-0.1, 0, 0), 'Chest': (-0.1, 0, 0), 'Neck': (0.7, 0, 0),
+             'Head': (0.3, 0.12 * math.sin(w), 0), 'Tail1': (-0.2, 0, 0.9), 'Tail2': (0.0, 0, 0.8), 'Tail3': (0.0, 0, 0.6 + 0.15 * math.sin(w * 2)),
+             'Tail4': (0, 0, 0.4 + 0.25 * math.sin(w * 2 - 0.6))}
         for sd in ('L', 'R'):
-            p[f'Thigh.{sd}'] = (-1.6, 0, 0)
-            p[f'Shin.{sd}'] = (-0.4, 0, 0)
-            p[f'Foot.{sd}'] = (0.55, 0, 0)
-            p[f'Arm.{sd}'] = (-0.3, 0, 0)
-            p[f'Fore.{sd}'] = (-0.25, 0, 0)
-            p[f'Paw.{sd}'] = (0.15, 0, 0)
+            p[f'Thigh.{sd}'] = (-0.5, 0, 0)
+            p[f'Shin.{sd}'] = (2.4, 0, 0)
+            p[f'Foot.{sd}'] = (-2.2, 0, 0)
+            p[f'Arm.{sd}'] = (1.0, 0, 0)
+            p[f'Fore.{sd}'] = (0.05, 0, 0)
+            p[f'Paw.{sd}'] = (0.0, 0, 0)
         return p
 
     def sleep(ph):
-        # loaf curled sideways (body lies on its right side, curled around), slow breathing
+        # curled loaf: legs tucked, chin on the paws, tail wrapped round, slow breathing
         w = 2 * math.pi * ph
         br = math.sin(w)
-        p = {'Hips@loc': (0, 0, -0.14), 'Hips': (0, -1.2, 0.5), 'Spine': (0.0, 0, 0.35 + 0.02 * br), 'Chest': (0, 0, 0.45), 'Neck': (0.1, 0, 0.5),
-             'Head': (0.2, 0.3, 0.4), 'Tail1': (0, 0, -0.6), 'Tail2': (0.3, 0, -0.8), 'Tail3': (0.2, 0, -0.9), 'Tail4': (0, 0, -0.6),
-             'Ear.L': (0, 0, 0.0), 'Ear.R': (0, 0, 0)}
+        p = {'Hips@loc': (0, 0, -0.125), 'Hips': (0, 0, 0.25), 'Spine': (0.02 * br, 0, 0.25), 'Chest': (-0.02 * br, 0, 0.25), 'Neck': (0.55, 0, 0.3),
+             'Head': (0.25, 0.25, 0.2), 'Tail1': (-1.05, 0, -0.9), 'Tail2': (-0.2, 0, -0.9), 'Tail3': (0, 0, -0.8), 'Tail4': (0, 0, -0.6)}
         for sd in ('L', 'R'):
-            p[f'Thigh.{sd}'] = (-1.1, 0, 0)
-            p[f'Shin.{sd}'] = (0.5, 0, 0)
-            p[f'Foot.{sd}'] = (0.4, 0, 0)
-            p[f'Arm.{sd}'] = (1.1, 0, 0)
-            p[f'Fore.{sd}'] = (-0.9, 0, 0)
-            p[f'Paw.{sd}'] = (0.3, 0, 0)
-        p['Spine@scale'] = 1 + 0.02 * br
+            p[f'Thigh.{sd}'] = (-1.3, 0, 0)
+            p[f'Shin.{sd}'] = (2.5, 0, 0)
+            p[f'Foot.{sd}'] = (-1.0, 0, 0)
+            p[f'Arm.{sd}'] = (1.4, 0, 0)
+            p[f'Fore.{sd}'] = (-2.6, 0, 0)
+            p[f'Paw.{sd}'] = (1.2, 0, 0)
         return p
 
     def eat(ph):
@@ -970,6 +968,11 @@ def review_poses(a, arm, path):
         st = t.strips[0]
         bpy.context.scene.frame_set(int(st.frame_start + (st.frame_end - st.frame_start) * 0.3))
         p = path.replace('.png', f'_{t.name}.png')
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = a.parts[0].evaluated_get(dg)
+        zs = [(a.parts[0].matrix_world @ v.co).z for v in ev.to_mesh().vertices]
+        ev.to_mesh_clear()
+        print(f'pose {t.name}: min z {min(zs):.3f} max z {max(zs):.3f}')
         C.review(a, p, cams=None, res=300)
         sheets.append(p)
         t.mute = True

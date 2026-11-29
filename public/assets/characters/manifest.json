@@ -3,7 +3,7 @@
  "coordinate_system": "glTF Y-up, metres, origin at the feet, front faces +Z.",
  "loader": "GLTFLoader + MeshoptDecoder; SkinnedMesh + AnimationMixer (clips by name). Clone with SkeletonUtils.clone.",
  "ao_note": "Baked AO in occlusionTexture on TEXCOORD_1.",
- "total_bytes": 514332,
+ "total_bytes": 738364,
  "assets": {
   "avatar": {
    "file": "avatar.glb",
@@ -61,6 +61,40 @@
     "Type": "upper body at a keyboard, legs idle",
     "Sit": "pelvis drops 0.34 m (seat at ~0.45 m)",
     "Flop": "ragdoll flail, loop"
+   }
+  },
+  "cat": {
+   "file": "cat.glb",
+   "bytes": 224032,
+   "triangles": 1858,
+   "bones": 23,
+   "materials": [
+    "M_fur",
+    "M_cat_eye",
+    "M_cat_nose"
+   ],
+   "images": 2,
+   "animations": {
+    "Idle": 2,
+    "Walk": 0.8,
+    "Sit": 2,
+    "Sleep": 3,
+    "Eat": 1
+   },
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "qa": {
+    "passed": true,
+    "errors": [],
+    "warnings": [],
+    "ground_z": 0.0,
+    "uv1_ao_overlap_pct_max": 0.0
+   },
+   "origin": "feet centre (floor y = 0), faces +Z",
+   "clip_notes": {
+    "Walk": "nominal 0.8 m/s"
    }
   }
  }
