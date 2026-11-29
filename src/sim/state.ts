@@ -2,8 +2,11 @@ import { ZERO } from '@/core/num';
 import type { GameState } from './types';
 import { createGarageState } from './garage/factory';
 import { createDesk } from './desk';
+import { createCafeState } from './cafe';
+import { createBuildState } from './build';
+import { createSocialState } from './social';
 
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Starting exchange rate (internal money → Cash) before any upgrades. */
 export const BASE_EXCHANGE = 0.3;
@@ -44,6 +47,9 @@ export const BASE_STATS: Record<string, number> = {
   'garage.mult': 1,
   'garage.speed': 1,
   'garage.robot': 1,
+  /** LAN Café: fee per session and customer arrival multipliers. */
+  'cafe.fee': 1,
+  'cafe.demand': 1,
 };
 
 export function createInitialState(seed = Date.now() >>> 0, now = Date.now()): GameState {
@@ -68,5 +74,8 @@ export function createInitialState(seed = Date.now() >>> 0, now = Date.now()): G
     garage: createGarageState(),
     desk: createDesk(),
     achievements: [],
+    cafe: createCafeState(),
+    build: createBuildState(),
+    social: createSocialState(),
   };
 }

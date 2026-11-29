@@ -20,6 +20,9 @@ export interface GarageState {
   robotT: number;
 }
 
+/** Shared factory: every visiting friend adds 10% to the factory's income (max 5 friends). */
+export const crewBonus = (crew: number): number => 1 + 0.1 * Math.max(0, Math.min(5, Math.floor(crew)));
+
 export const createGarageState = (): GarageState => ({ pads: [], tank: 0, stars: 0, lifetime: 0, collects: 0, robotT: 0 });
 
 export type PadStatus = 'built' | 'available' | 'locked';
@@ -35,6 +38,8 @@ export type PayoutSource = 'pad' | 'robot' | 'rebirth';
 export class GarageSim {
   /** Runtime only: the 3D world is producing physical scrap. */
   live = false;
+  /** Runtime only: friends visiting the room, each working the line (+10% factory income, up to 5 friends). */
+  crew = 0;
 
   constructor(private readonly g: Game) {}
 
@@ -91,7 +96,7 @@ export class GarageSim {
 
   /** Bonus on every item's value: Factory Stars × decor × items/skills. */
   globalMult(): number {
-    let m = (1 + STAR_BONUS * this.s.stars) * this.g.stat('garage.mult');
+    let m = (1 + STAR_BONUS * this.s.stars) * this.g.stat('garage.mult') * crewBonus(this.crew);
     for (const p of PADS) if (p.kind === 'decor' && this.has(p.id)) m *= p.mult ?? 1;
     return m;
   }

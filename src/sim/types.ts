@@ -3,6 +3,9 @@ import type { Rng } from '@/core/rng';
 import type { StatModifier } from '@/core/stats';
 import type { GarageState } from './garage/factory';
 import type { DeskState } from './desk';
+import type { CafeState } from './cafe';
+import type { BuildState } from './build';
+import type { SocialState } from './social';
 
 export const TOKENS = ['grind', 'mogul', 'chaos', 'pixel', 'golden'] as const;
 export type TokenId = (typeof TOKENS)[number];
@@ -58,8 +61,12 @@ export interface TycoonDef<S = unknown> {
   currency: string;
   /** Internal money → Cash conversion before stat multipliers. */
   rate: number;
+  /** Gradual unlock: another game must reach this level first. */
+  unlockAfter?: { id: string; level: number };
   upgrades: TycoonUpgradeDef[];
   actions: TycoonActionDef<S>[];
+  /** Short status lines for the generic game view. */
+  summary?(s: S, rt: TycoonRuntime<S>): string[];
   init(rng: Rng): S;
   tick(s: S, rt: TycoonRuntime<S>, dt: number, ctx: TycoonCtx): void;
 }
@@ -143,6 +150,8 @@ export interface CosmeticDef {
   visual: { color?: string; metalness?: number; roughness?: number; emissive?: string; wobble?: number; theme?: string };
   physics?: PhysicsPatch;
   mods?: StatModifier[];
+  /** Limited-time skin: only for sale while this season is on (see content/seasons.ts). */
+  season?: string;
 }
 
 export interface QuestDef {
@@ -217,4 +226,10 @@ export interface GameState {
   desk: DeskState;
   /** Unlocked achievement ids. */
   achievements: string[];
+  /** Phase 3: the LAN Café till. */
+  cafe: CafeState;
+  /** Build mode: placed furniture + saved room templates. */
+  build: BuildState;
+  /** Likes and trades with friends. */
+  social: SocialState;
 }
