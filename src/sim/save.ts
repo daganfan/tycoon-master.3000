@@ -75,6 +75,7 @@ export function deserialize(text: string): GameState {
   s.tokens = { ...base.tokens, ...s.tokens };
   s.settings = { ...base.settings, ...s.settings };
   s.layout = s.layout ?? {};
+  s.casino = { ...base.casino, ...s.casino };
   s.achievements = Array.isArray(s.achievements) ? s.achievements.filter((a) => typeof a === 'string') : [];
   s.garage = { ...createGarageState(), ...s.garage, pads: [...(s.garage?.pads ?? [])] };
   const desk = (s.desk as DeskState | undefined) ?? createDesk();
