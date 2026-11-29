@@ -51,17 +51,17 @@ describe('LAN Café', () => {
   it('needs the garage first, then the lease opens the phase', () => {
     const g = new Game(createInitialState(3, 0));
     g.state.cash = num(1e15);
-    expect(g.canBuyItem('lancafe_key')).toBe(false);
+    expect(g.canBuyItem('lan_lease')).toBe(false);
     g.buyItem('garage_key');
     expect(g.buyItem('cafe_pc')).toBe(false); // phase not open yet
-    expect(g.buyItem('lancafe_key')).toBe(true);
+    expect(g.buyItem('lan_lease')).toBe(true);
     expect(g.phaseOpen('lancafe')).toBe(true);
     expect(g.buyItem('cafe_pc')).toBe(true);
   });
 
   it('customers pay per session; machines and demand cap the income', () => {
     const g = rich();
-    g.buyItem('lancafe_key');
+    g.buyItem('lan_lease');
     expect(g.cafe.rate()).toBe(0); // no machines
     g.buyItem('cafe_pc');
     const one = g.cafe.rate();
@@ -75,7 +75,7 @@ describe('LAN Café', () => {
 
   it('collects the till into cash, and the till has a cap', () => {
     const g = rich();
-    g.buyItem('lancafe_key');
+    g.buyItem('lan_lease');
     g.buyItem('cafe_pc');
     g.tick(0.1);
     g.cafe.tick(1e6);
@@ -221,7 +221,7 @@ describe('friend messages on the wire', () => {
   it('validates like / offer / deal', async () => {
     const { parseFromGuest, parseFromHost } = await import('@/net/protocol');
     expect(parseFromGuest('{"t":"like"}')).toEqual({ t: 'like' });
-    expect(parseFromGuest('{"t":"offer","give":"skin_walnut","want":"skin_gold_rush"}')).toEqual({ t: 'offer', give: 'skin_walnut', want: 'skin_gold_rush' });
+    expect(parseFromGuest('{"t":"offer","give":"skin_walnut","want":"skin_gold_rush","n":5}')).toEqual({ t: 'offer', give: 'skin_walnut', want: 'skin_gold_rush', n: 5, force: false });
     expect(parseFromGuest('{"t":"offer","give":"","want":"x"}')).toBeNull();
     expect(parseFromGuest('{"t":"offer","give":5,"want":"x"}')).toBeNull();
     expect(parseFromGuest(JSON.stringify({ t: 'offer', give: 'a'.repeat(65), want: 'x' }))).toBeNull();

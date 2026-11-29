@@ -1,5 +1,6 @@
 import { num } from '@/core/num';
 import type { Rng } from '@/core/rng';
+import { priceScale, scaled } from '../inflation';
 import type { Game } from '../game';
 
 export interface CatState {
@@ -12,6 +13,7 @@ export interface CatState {
 
 export const createCat = (): CatState => ({ adopted: false, fed: 0, bond: 0 });
 
+/** Base price of one feeding (scaled by sim/inflation.ts via `feedCost`). */
 export const FEED_COST = 5;
 export const FEED_SECONDS = 600;
 export const FED_MAX = 1800;
@@ -68,14 +70,18 @@ export class Cat {
     return true;
   }
 
+  feedCost(): number {
+    return scaled(FEED_COST, priceScale(this.g.state));
+  }
+
   canFeed(): boolean {
-    return this.s.adopted && this.s.fed < FED_MAX && this.g.state.cash.gte(FEED_COST);
+    return this.s.adopted && this.s.fed < FED_MAX && this.g.state.cash.gte(this.feedCost());
   }
 
   feed(): boolean {
     if (!this.canFeed()) return false;
     const was = this.bonus();
-    this.g.state.cash = this.g.state.cash.sub(num(FEED_COST));
+    this.g.state.cash = this.g.state.cash.sub(num(this.feedCost()));
     this.s.fed = Math.min(FED_MAX, this.s.fed + FEED_SECONDS);
     this.s.bond++;
     this.mode = 'eat';

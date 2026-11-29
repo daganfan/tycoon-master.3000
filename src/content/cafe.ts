@@ -14,14 +14,14 @@ export const CAFE_HATCH = { x: 0.2, z: 10.0 } as const;
 export const CAFE_ENTRY = { x: 0.2, z: 12.6 } as const;
 
 export const CAFE_ITEMS: ItemDef[] = [
-  { id: 'lancafe_key', name: 'LAN Café Lease', desc: 'Opens the LAN Café behind the garage: customers pay to use your machines. Also a lounge to build in and a casino room (soon).', icon: '🏪', category: 'key',
-    baseCost: 25_000_000, growth: 1, max: 1, mods: [{ stat: 'exchange.rate', op: 'mult', value: 1.8 }], phase: 'garage' },
+  { id: 'lan_lease', name: 'LAN Café Lease', desc: 'Opens the LAN Café behind the garage: customers pay to use your machines. Also a lounge to build in and a casino room (soon).', icon: '🏪', category: 'key',
+    baseCost: 800_000_000, growth: 1, max: 1, mods: [{ stat: 'exchange.rate', op: 'mult', value: 1.8 }], phase: 'garage' },
   { id: 'cafe_pc', name: 'Café Gaming PC', desc: 'One more machine customers can rent (45 s sessions). Collect the till in the Café app.', icon: '🖥️', category: 'hardware',
-    baseCost: 6_000_000, growth: 1.45, max: 12, mods: [], phase: 'lancafe' },
+    baseCost: 150_000_000, growth: 1.45, max: 12, mods: [], phase: 'lancafe', inflates: true },
   { id: 'cafe_sign', name: 'Neon Café Sign', desc: '+30% walk-in customers.', icon: '🪧', category: 'decor',
-    baseCost: 9_000_000, growth: 2.2, max: 4, mods: [{ stat: 'cafe.demand', op: 'mult', value: 1.3 }], phase: 'lancafe' },
+    baseCost: 250_000_000, growth: 2.2, max: 4, mods: [{ stat: 'cafe.demand', op: 'mult', value: 1.3 }], phase: 'lancafe', inflates: true },
   { id: 'cafe_snacks', name: 'Snack Fridge', desc: '+20% fee per session. Chips are a luxury.', icon: '🥤', category: 'furniture',
-    baseCost: 12_000_000, growth: 2.4, max: 4, mods: [{ stat: 'cafe.fee', op: 'mult', value: 1.2 }], phase: 'lancafe' },
+    baseCost: 350_000_000, growth: 2.4, max: 4, mods: [{ stat: 'cafe.fee', op: 'mult', value: 1.2 }], phase: 'lancafe', inflates: true },
   { id: 'cafe_gpu', name: 'RGB Graphics Cards', desc: '+35% fee per session. More frames, more money.', icon: '🌈', category: 'hardware',
-    baseCost: 30_000_000, growth: 3, max: 3, mods: [{ stat: 'cafe.fee', op: 'mult', value: 1.35 }], phase: 'lancafe' },
+    baseCost: 800_000_000, growth: 3, max: 3, mods: [{ stat: 'cafe.fee', op: 'mult', value: 1.35 }], phase: 'lancafe', inflates: true },
 ];

@@ -19,7 +19,7 @@ export const yardSaleKingpin = defineTycoon<YardState>({
   icon: '🏷️',
   color: '#c0773a',
   phase: 'garage',
-  unlockCost: 70_000_000,
+  unlockCost: 90_000_000,
   unlockAfter: { id: 'garden_gnome_empire', level: 2 },
   currency: 'Y$',
   rate: 28,

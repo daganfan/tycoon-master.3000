@@ -47,7 +47,7 @@ describe('guest message validation', () => {
     const m = parseFromGuest(
       J({ t: 'hello', proto: 1, save: 2, name: '  Al‮ice\n\n  the   great and powerful ', color: 'red' }),
     );
-    expect(m).toEqual({ t: 'hello', proto: 1, save: 2, name: 'Al ice the great', color: '#e94b4b' });
+    expect(m).toEqual({ t: 'hello', proto: 1, save: 2, name: 'Al ice the great', color: '#e94b4b', owned: [] });
   });
 
   it('clamps poses into the world and normalizes quaternions', () => {

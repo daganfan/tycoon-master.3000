@@ -86,10 +86,11 @@ test('garage: key opens the door, pads build the factory, scrap melts into the t
   await page.waitForFunction(() => (window as unknown as { __tm: TM }).__tm.world.garage.factory.items.length > 0, null, { timeout: 20_000 });
   await page.waitForFunction(() => (window as unknown as { __tm: TM }).__tm.game.state.garage.tank > 0, null, { timeout: 60_000 });
 
-  // The COLLECT pad bursts the tank out as coins.
+  // The COLLECT pad empties the tank straight into the wallet (default: no floor cash).
+  const before = await tm(page)(() => (window as unknown as { __tm: TM }).__tm.game.state.cash.toNumber());
   await stepOn(page, 5.55, 4.55);
   await page.waitForFunction(() => (window as unknown as { __tm: TM }).__tm.game.state.garage.collects > 0, null, { timeout: 15_000 });
-  expect(await tm(page)(() => (window as unknown as { __tm: TM }).__tm.world.cash.bits.length)).toBeGreaterThan(0);
+  expect(await tm(page)(() => (window as unknown as { __tm: TM }).__tm.game.state.cash.toNumber())).toBeGreaterThan(before);
 
   // Finish the factory and rebirth on the golden pad.
   await tm(page)(() => {

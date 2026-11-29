@@ -1,5 +1,6 @@
 import { num, type Num } from '@/core/num';
 import type { Game } from '@/sim/game';
+import { priceScaleFor } from '@/sim/inflation';
 import { GAMES, MAX_LUCK, type GameId } from './engine';
 
 /** Persisted casino progress (Cash only; there is no real money anywhere). */
@@ -26,7 +27,8 @@ export const hasCasino = (game: Game): boolean => (game.state.items[CASINO_ITEM]
 /** Highest bet at a table: grows slowly with lifetime Cash (1K at 1K lifetime, ~16K at 1M), capped per game. */
 export function tableMax(lifetime: Num, id: GameId): number {
   const grown = lifetime.lt(1000) ? 1000 : 1000 * Math.pow(10, 0.4 * lifetime.div(1000).log10().toNumber());
-  return Math.max(MIN_BET, Math.min(GAMES[id].max, Math.floor(grown / 10) * 10));
+  // The per-game cap inflates with progression (the odds / RTP are untouched).
+  return Math.max(MIN_BET, Math.min(Math.floor(GAMES[id].max * priceScaleFor(lifetime)), Math.floor(grown / 10) * 10));
 }
 
 /** Session = since the page loaded; the loss limit counts losses against this baseline. */

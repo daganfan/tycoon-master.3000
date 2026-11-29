@@ -26,7 +26,7 @@ export type ScreenInputKind = 'focus' | 'blur' | 'move' | 'click' | 'wheel';
 
 /* ---------------- guest → host ---------------- */
 export type GuestMsg =
-  | { t: 'hello'; proto: number; save: number; name: string; color: string }
+  | { t: 'hello'; proto: number; save: number; name: string; color: string; owned: string[] }
   | ({ t: 'pose' } & Pose)
   | { t: 'chat'; text: string }
   | { t: 'scr'; i: number; k: ScreenInputKind; x: number; y: number }
@@ -34,7 +34,7 @@ export type GuestMsg =
   /** Leave a like on the host's room. */
   | { t: 'like' }
   /** Offer one of your cosmetics (`give`) for one of the host's (`want`). */
-  | { t: 'offer'; give: string; want: string }
+  | { t: 'offer'; give: string; want: string; n: number; force: boolean }
   | { t: 'bye' };
 
 /* ---------------- host → guest ---------------- */
@@ -150,6 +150,7 @@ export function parseFromGuest(raw: unknown): GuestMsg | null {
         save: m.save,
         name: cleanName(m.name),
         color: cleanColor(m.color),
+        owned: Array.isArray(m.owned) ? m.owned.filter((x): x is string => typeof x === 'string' && x.length <= 64).slice(0, 300) : [],
       };
     case 'pose': {
       const p = vec(m.p, 3);
@@ -181,7 +182,7 @@ export function parseFromGuest(raw: unknown): GuestMsg | null {
     case 'like':
       return { t: 'like' };
     case 'offer':
-      return str(m.give, 64) && str(m.want, 64) && m.give && m.want ? { t: 'offer', give: m.give, want: m.want } : null;
+      return str(m.give, 64) && str(m.want, 64) && m.give && m.want && num(m.n) ? { t: 'offer', give: m.give, want: m.want, n: m.n, force: m.force === true } : null;
     case 'bye':
       return { t: 'bye' };
   }

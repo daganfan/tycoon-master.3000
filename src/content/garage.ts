@@ -123,6 +123,4 @@ export const GARAGE_ITEMS: ItemDef[] = [
     baseCost: 3_000_000, growth: 1, max: 1, mods: [{ stat: 'garage.robot', op: 'mult', value: 0.6 }], phase: 'garage' },
   { id: 'g_disco_lamp', name: 'Shop Light Upgrade', desc: 'LED shop lights: factory income +8%. You can see the oil stain now.', icon: '💡', category: 'decor',
     baseCost: 1_500_000, growth: 1, max: 1, mods: [{ stat: 'garage.mult', op: 'mult', value: 1.08 }], phase: 'garage' },
-  { id: 'lan_lease', name: 'LAN Café Lease', desc: 'Phase 3: The LAN Café. (Opening soon — the landlord is "reviewing your application".)', icon: '🏢', category: 'key',
-    baseCost: 800_000_000, growth: 1, max: 1, mods: [], phase: 'garage' },
 ];

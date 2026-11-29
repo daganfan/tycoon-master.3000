@@ -5,6 +5,7 @@ import { num } from '@/core/num';
 import { serialize, deserialize } from '@/sim/save';
 import { SKILL_NODES } from '@/content/skilltree';
 import * as E from '@/sim/casino/engine';
+import { priceScaleFor } from '@/sim/inflation';
 import { CASINO_ITEM, betProblem, claimFreeSpin, freeSpinReady, luckLevel, pay, sessionNet, settle, tableMax, take } from '@/sim/casino/casino';
 
 const N = 1_000_000;
@@ -238,7 +239,9 @@ describe('casino wallet, limits and save', () => {
     expect(a).toBeGreaterThan(1000);
     expect(a).toBeLessThan(20000);
     expect(b).toBeGreaterThanOrEqual(a);
-    expect(tableMax(num(1e30), 'scratch')).toBe(E.GAMES.scratch.max);
+    // The per-game cap inflates with progression (sim/inflation.ts); at the start it is the plain cap.
+    expect(tableMax(num(1e7), 'scratch')).toBeLessThanOrEqual(E.GAMES.scratch.max);
+    expect(tableMax(num(1e30), 'scratch')).toBe(Math.floor(E.GAMES.scratch.max * priceScaleFor(num(1e30))));
   });
 
   it('bets are refused above the table max, without Cash, and past the session loss limit', () => {

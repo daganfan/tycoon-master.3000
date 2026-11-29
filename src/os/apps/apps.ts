@@ -238,8 +238,8 @@ const appStore: OsApp = {
       if (!rt) {
         const gate = def.unlockAfter;
         const need = gate && (game.state.tycoons[gate.id]?.level ?? -1) < gate.level ? ` · needs ${tycoonById(gate.id).name} level ${gate.level}` : '';
-        ui.text(`Price ${formatCash(def.unlockCost)}${need}`, rr.x + 58, rr.y + 56, { size: 12, bold: true, maxWidth: tw });
-        if (ui.button(b, `Install ${formatCash(def.unlockCost)}`, { primary: true, disabled: !game.canUnlockTycoon(row.id), size: 13 })) {
+        ui.text(`Price ${formatCash(game.tycoonCost(row.id))}${need}`, rr.x + 58, rr.y + 56, { size: 12, bold: true, maxWidth: tw });
+        if (ui.button(b, `Install ${formatCash(game.tycoonCost(row.id))}`, { primary: true, disabled: !game.canUnlockTycoon(row.id), size: 13 })) {
           if (game.unlockTycoon(row.id)) os.launch(row.id);
         }
         return;

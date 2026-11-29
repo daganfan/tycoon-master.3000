@@ -18,7 +18,7 @@ test('LAN café: the lease opens the café, the service hatch leads in and back'
     const { game } = (window as unknown as { __tm: TM }).__tm;
     game.state.cash = game.state.cash.add(1e12) as typeof game.state.cash;
     game.buyItem('garage_key');
-    game.buyItem('lancafe_key');
+    game.buyItem('lan_lease');
     game.buyItem('cafe_pc');
   });
   expect(await page.evaluate(() => (window as unknown as { __tm: TM }).__tm.world.cafe.root.visible)).toBe(true);

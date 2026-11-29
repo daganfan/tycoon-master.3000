@@ -96,6 +96,8 @@ export type ItemCategory = 'hardware' | 'furniture' | 'decor' | 'utility' | 'key
 
 export interface ItemDef {
   id: string;
+  /** Price also scales with progression (sim/inflation.ts). */
+  inflates?: boolean;
   name: string;
   desc: string;
   category: ItemCategory;

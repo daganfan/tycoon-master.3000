@@ -104,7 +104,7 @@ export class CafeWorld {
     this.root.visible = w.game.phaseOpen('lancafe');
     this.hatchPad.visible = this.root.visible;
     w.game.bus.on('itemBought', (e) => {
-      if (e.id === 'lancafe_key') this.root.visible = this.hatchPad.visible = true;
+      if (e.id === 'lan_lease') this.root.visible = this.hatchPad.visible = true;
     });
   }
 
