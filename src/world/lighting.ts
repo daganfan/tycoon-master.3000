@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { keepAlpha, type Graphics } from './render';
 import { mat, ROOM, WINDOW, type RoomRefs } from './room';
 import { rand, softDot } from './textures';
+import { dayParams, lerpHour } from './timeOfDay';
 
 const SUN_POS = new THREE.Vector3(7.6, 4.6, -1.4);
 const SUN_TARGET = new THREE.Vector3(0, 0.2, -0.85);
@@ -51,11 +52,6 @@ const DUST_FRAG = /* glsl */ `
     #include <colorspace_fragment>
   }`;
 
-const smooth = (a: number, b: number, x: number) => {
-  const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1);
-  return t * t * (3 - 2 * t);
-};
-
 /**
  * Room lighting: sun (or moon) through the window with fake light shafts and
  * dust, a warm ceiling lamp, bounce light, screen glow, and a subtle day/night
@@ -71,7 +67,13 @@ export class Lighting {
   private readonly beamMat: THREE.ShaderMaterial;
   private readonly dustMat: THREE.ShaderMaterial;
   private readonly dust: THREE.Points;
-  private readonly hourOverride: number | null;
+  /** Hour shown right now (eased toward `targetHour`), or null = follow the real clock. */
+  private hourNow: number | null = null;
+  private targetHour: number | null = null;
+  private readonly moodLights: THREE.Group;
+  private readonly bulbMat = new THREE.MeshStandardMaterial({ color: '#fff3dc', emissive: '#ffcf8a', emissiveIntensity: 0 });
+  private readonly neonMat: THREE.MeshBasicMaterial;
+  readonly neon = new THREE.PointLight('#ff5fb8', 0, 3.2, 2);
   private time = 0;
   private cycleT = 99;
   private glowT = 0;
@@ -100,7 +102,7 @@ export class Lighting {
     scene.environmentIntensity = 0.45;
     scene.background = new THREE.Color('#1a1d24');
     const q = new URLSearchParams(location.search).get('hour');
-    this.hourOverride = q !== null && !Number.isNaN(Number(q)) ? Number(q) : null;
+    if (q !== null && !Number.isNaN(Number(q))) this.setTimeOfDay(Number(q), true);
 
     // Sun through the window. Walls cast shadows, so light only enters through the opening.
     const sun = this.sun;
@@ -143,6 +145,13 @@ export class Lighting {
     // Screen glow (follows the monitor).
     this.glow.position.set(0, 0, 0.35);
     this.room.screen.mesh.add(this.glow);
+
+    // Night mood: a string of bulbs along the back wall and a pink neon sign.
+    this.moodLights = new THREE.Group();
+    this.moodLights.name = 'mood-lights';
+    this.buildMoodLights();
+    this.neonMat = this.buildNeon();
+    scene.add(this.moodLights);
 
     // Light shaft + dust motes.
     const beamGeo = this.beamGeometry();
@@ -283,23 +292,97 @@ export class Lighting {
   }
 
   private hour(): number {
-    if (this.hourOverride !== null) return this.hourOverride;
+    if (this.hourNow !== null) return this.hourNow;
     const d = new Date();
     return d.getHours() + d.getMinutes() / 60;
   }
 
+  /**
+   * Public API: show this hour (0..24, fractions allowed), easing there over ~1.5 s
+   * (or instantly). null follows the real clock again.
+   */
+  setTimeOfDay(hour: number | null, instant = false): void {
+    this.targetHour = hour;
+    if (hour === null) {
+      this.hourNow = null;
+    } else if (instant || this.hourNow === null) {
+      this.hourNow = hour;
+    }
+    if (this.moodLights) this.applyCycle();
+  }
+
+  /** The hour currently shown (real clock when not overridden). */
+  currentHour(): number {
+    return this.hour();
+  }
+
+  private buildMoodLights(): void {
+    const { x0, x1, z0, h } = ROOM;
+    const pts: THREE.Vector3[] = [];
+    const n = 40;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      // Three swags between pins along the back wall.
+      const sag = Math.sin(((t * 3) % 1) * Math.PI) * 0.16;
+      pts.push(new THREE.Vector3(x0 + 0.1 + t * (x1 - x0 - 0.2), h - 0.12 - sag, z0 + 0.07));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.004, 4), mat('#1a1a1a', 0.6, 0));
+    this.moodLights.add(wire);
+    const count = 28;
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.028, 12, 8), this.bulbMat, count);
+    bulbs.userData.noAO = true;
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < count; i++) bulbs.setMatrixAt(i, m.setPosition(curve.getPoint((i + 0.5) / count).add(new THREE.Vector3(0, -0.03, 0))));
+    this.moodLights.add(bulbs);
+  }
+
+  /** Pink "TYCOON" neon on the back wall (canvas text as the emissive map). */
+  private buildNeon(): THREE.MeshBasicMaterial {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 160;
+    const g = c.getContext('2d');
+    if (g) {
+      g.font = '800 104px system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.shadowColor = '#ff2f9e';
+      g.shadowBlur = 22;
+      g.fillStyle = '#ff9ed8';
+      g.fillText('TYCOON', 256, 84);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+    keepAlpha(m, THREE.OneFactor);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.33), m);
+    sign.position.set(-1.25, 2.0, ROOM.z0 + 0.02);
+    sign.userData.noAO = true;
+    this.moodLights.add(sign);
+    this.neon.position.set(-1.25, 2.0, ROOM.z0 + 0.35);
+    this.neon.userData.realLight = true;
+    this.moodLights.add(this.neon);
+    return m;
+  }
+
   /** Day/night: sky colour, sun/moon strength and colour, lamp and ambient levels. */
   private applyCycle(): void {
-    const hr = this.hour();
-    const day = smooth(5.5, 8, hr) * (1 - smooth(18, 20.5, hr));
-    const dusk = Math.max(Math.exp(-((hr - 19) ** 2) / 1.2), Math.exp(-((hr - 7) ** 2) / 0.8)) * 0.85;
+    const p = dayParams(this.hour());
+    const { day, dusk } = p;
     this.sunAmount = day;
     const sunCol = this.tmpColor.set('#a9bcff').lerp(new THREE.Color('#ffe6c4'), day).lerp(new THREE.Color('#ffa860'), dusk * day);
     this.sun.color.copy(sunCol);
-    this.sun.intensity = 0.4 + 6 * day;
-    this.scene.environmentIntensity = 0.2 + 0.14 * day;
-    this.hemi.intensity = 0.1 + 0.1 * day;
-    this.lamp.intensity = 1.6 + 4.4 * (1 - day);
+    this.sun.intensity = p.sunIntensity;
+    this.scene.environmentIntensity = p.envIntensity;
+    this.hemi.intensity = p.hemiIntensity;
+    this.lamp.intensity = p.lampIntensity;
+    this.bulbMat.emissiveIntensity = 5 * p.mood;
+    this.neonMat.color.setRGB(1.5 * p.mood, 0.55 * p.mood, 1.1 * p.mood);
+    this.neon.intensity = 2.2 * p.mood;
+    this.moodLights.visible = p.mood > 0.01;
+    this.gfx.mood.exposure = p.exposure;
+    this.gfx.mood.night = p.night;
     this.bulb.emissiveIntensity = 1.8 + 1.4 * (1 - day);
     this.bounce.intensity = 2.2 * day;
     this.bounce.color.copy(sunCol).lerp(new THREE.Color('#c08050'), 0.4);
@@ -330,7 +413,12 @@ export class Lighting {
   update(dt: number): void {
     this.time += dt;
     this.cycleT += dt;
-    if (this.cycleT > 5) {
+    const easing = this.targetHour !== null && this.hourNow !== null && this.hourNow !== this.targetHour;
+    if (easing) {
+      this.hourNow = lerpHour(this.hourNow!, this.targetHour!, 1 - Math.pow(0.04, dt));
+      if (Math.abs(((this.hourNow - this.targetHour! + 36) % 24) - 12) < 0.01) this.hourNow = this.targetHour;
+    }
+    if (easing || this.cycleT > 5) {
       this.cycleT = 0;
       this.applyCycle();
     }

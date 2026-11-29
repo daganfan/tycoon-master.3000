@@ -571,6 +571,16 @@ export class World {
     this.setFocus(this.screens[0]!);
   }
 
+  /** Render API for UI code: show hour 0..24 (eased), or null for the real clock. */
+  setTimeOfDay(hour: number | null, instant = false): void {
+    this.lighting?.setTimeOfDay(hour, instant);
+  }
+
+  /** Render API for UI code: pick a graphics tier ('auto' adapts); stored in settings.quality, applied next frame. */
+  setQuality(q: Quality): void {
+    this.game.state.settings.quality = q;
+  }
+
   resize(): void {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
