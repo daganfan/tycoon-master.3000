@@ -234,7 +234,9 @@ const appStore: OsApp = {
       ui.text(def.tagline, rr.x + 58, rr.y + 36, { size: 12, color: ui.theme.muted, maxWidth: tw });
       const b = { x: rr.x + rr.w - bw - 6, y: rr.y + 12, w: bw, h: rr.h - 24 };
       if (!rt) {
-        ui.text(`Price ${formatCash(def.unlockCost)}`, rr.x + 58, rr.y + 56, { size: 12, bold: true, maxWidth: tw });
+        const gate = def.unlockAfter;
+        const need = gate && (game.state.tycoons[gate.id]?.level ?? -1) < gate.level ? ` · needs ${tycoonById(gate.id).name} level ${gate.level}` : '';
+        ui.text(`Price ${formatCash(def.unlockCost)}${need}`, rr.x + 58, rr.y + 56, { size: 12, bold: true, maxWidth: tw });
         if (ui.button(b, `Install ${formatCash(def.unlockCost)}`, { primary: true, disabled: !game.canUnlockTycoon(row.id), size: 13 })) {
           if (game.unlockTycoon(row.id)) os.launch(row.id);
         }

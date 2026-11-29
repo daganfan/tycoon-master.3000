@@ -5,6 +5,7 @@ import { duckPrice, type DuckState } from '@/sim/tycoons/rubberDuckWorks';
 import { SOCK_COLORS, binCapacity, type SockState } from '@/sim/tycoons/sockSyndicate';
 import type { CouchState } from '@/sim/tycoons/couchCoinMining';
 import { GARAGE_VIEWS } from './garageViews';
+import { MINI_VIEWS } from './miniViews';
 import type { TycoonOS } from '../os';
 import type { Rect, Ui } from '../ui';
 
@@ -33,6 +34,7 @@ function clipped(ui: Ui, r: Rect, draw: () => void): void {
 /** Each mini-tycoon has its own stylized 2D look, distinct from the realistic world. */
 export const VIEWS: Record<string, View> = {
   ...GARAGE_VIEWS,
+  ...MINI_VIEWS,
   lemon_mogul(ui, r, rt, os) {
     const s = rt.state as LemonState;
     const t = ui.time;
