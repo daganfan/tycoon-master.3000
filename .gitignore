@@ -33,3 +33,4 @@ test-results/
 # Packaged builds (web zip, desktop installers)
 release/
 dist-electron/
+__pycache__/
