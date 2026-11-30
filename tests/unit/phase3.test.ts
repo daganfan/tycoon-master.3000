@@ -254,3 +254,26 @@ describe('playtest2 regressions', () => {
     expect(rich().loadRoom('constructor')).toBe(false);
   });
 });
+
+describe('furniture refunds', () => {
+  it('refund half of what was paid, even after prices inflated (no place/remove profit)', () => {
+    const g = new Game(createInitialState(1, 0));
+    g.state.cash = num(1e12);
+    g.state.lifetimeCash = num(1e7);
+    const paid = g.furnitureCost('table');
+    expect(g.placePiece({ id: 'table', x: 0, z: 0, r: 0 })).toBe(true);
+    g.state.lifetimeCash = num(1e15); // prices inflate a lot
+    expect(g.furnitureCost('table')).toBeGreaterThan(paid * 2);
+    const before = g.state.cash.toNumber();
+    expect(g.removePiece(0)).toBe(true);
+    expect(g.state.cash.toNumber() - before).toBe(Math.floor(paid / 2));
+  });
+
+  it('survives a save round trip', () => {
+    const g = new Game(createInitialState(1, 0));
+    g.state.cash = num(1e12);
+    g.placePiece({ id: 'table', x: 0, z: 0, r: 0 });
+    const s = deserialize(serialize(g.state));
+    expect(s.build.placed[0]!.paid).toBe(g.state.build.placed[0]!.paid);
+  });
+});

@@ -325,7 +325,7 @@ function drawBlackjack(ui: Ui, a: Rect, c: Rect, game: Game): void {
   const h = E.bjHandActive(r);
   const [b1, b2, b3, b4] = cols(c, 4);
   const act = (what: E.BjAct, extra = 0): void => {
-    if (extra) take(game, extra);
+    if (extra && !take(game, extra)) return;
     E.bjAct(r, what);
     if (r.over) finishBj(game);
   };

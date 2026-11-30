@@ -443,15 +443,17 @@ export class Game {
     const cost = this.furnitureCost(p.id);
     if (!canPlace(this.state.build, p) || this.state.cash.lt(cost)) return false;
     place(this.state.build, p);
+    this.state.build.placed[this.state.build.placed.length - 1]!.paid = cost;
     this.state.cash = this.state.cash.sub(num(cost));
     return true;
   }
 
-  /** Remove a piece and get half its current price back. */
+  /** Remove a piece and get half of what was paid for it back (old saves: half the uninflated price). */
   removePiece(index: number): boolean {
     const p = this.state.build.placed[index];
     if (!p || !remove(this.state.build, index)) return false;
-    this.state.cash = this.state.cash.add(num(Math.floor(this.furnitureCost(p.id) / 2)));
+    const paid = p.paid ?? furnitureById(p.id)?.cost ?? 0;
+    this.state.cash = this.state.cash.add(num(Math.floor(paid / 2)));
     return true;
   }
 
@@ -469,6 +471,7 @@ export class Game {
       this.state.cash = before.cash;
       return false;
     }
+    for (const p of b.placed) p.paid = this.furnitureCost(p.id);
     this.state.cash = this.state.cash.sub(num(cost));
     return true;
   }

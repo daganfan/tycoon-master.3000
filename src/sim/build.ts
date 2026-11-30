@@ -11,6 +11,8 @@ export interface Placed {
   x: number;
   z: number;
   r: 0 | 1;
+  /** Cash actually paid for this piece (refunds are half of it, never more: prices inflate). */
+  paid?: number;
 }
 
 export interface BuildState {
@@ -78,7 +80,7 @@ const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').tri
 export function saveTemplate(b: BuildState, name: string): boolean {
   const n = cleanName(name);
   if (!n || n === '__proto__' || (!Object.hasOwn(b.templates, n) && Object.keys(b.templates).length >= MAX_TEMPLATES)) return false;
-  b.templates[n] = b.placed.map((p) => ({ ...p }));
+  b.templates[n] = b.placed.map(({ id, x, z, r }) => ({ id, x, z, r }));
   return true;
 }
 
