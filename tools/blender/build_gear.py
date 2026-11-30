@@ -243,9 +243,134 @@ def r_mic(b, v):
         b.cyl(0.003, 0.003, 0.0495, m, (0, 0.03, 0.04475), (H, 0, 0), 6, bev=0)  # rod to the pop filter
 
 
+@recipe
+def r_mat(b, v):
+    rub = rubber('#2a2b2e')
+    rib = rubber('#36373b')
+    b.box(0.7, 0.018, 0.45, rub, (0, 0.009, 0), None, 0.008)
+    for i in range(4):
+        b.box(0.62, 0.003, 0.01, rib, (0, 0.019, -0.15 + i * 0.1), None, 0.001)
+    for sx in (-1, 1):  # raised lip stripes along the short edges
+        b.box(0.012, 0.0035, 0.4, rib, (sx * 0.325, 0.0195, 0), None, 0.001)
+
+
+@recipe
+def r_wristrest(b, v):
+    blue = plastic('#3a7bd5', 0.15)
+    b.capsule(0.018, 0.36, blue, (0, 0.018, 0), (0, 0, H), 14)
+    b.box(0.4, 0.006, 0.05, rubber('#1b1b1e'), (0, 0.003, 0), None, 0.003)
+
+
+@recipe
+def r_coinvac(b, v):
+    red = plastic('#d9312b')
+    b.capsule(0.035, 0.06, red, (0.035, 0.035, 0), (0, 0, H), 14)
+    b.cone(0.03, 0.12, red, (0.14, 0.03, 0), (0, 0, -H), 14)
+    b.cyl(0.037, 0.037, 0.07, glass('#ffffff'), (-0.05, 0.04, 0), (0, 0, H), 18, bev=0)  # bin window
+    gold = D.gold()
+    for i in range(4):
+        b.cyl(0.012, 0.012, 0.003, gold, (-0.07 + i * 0.012, 0.01 + (i % 2) * 0.004, (i % 3) * 0.008 - 0.008), (0.5 * i, 0, 0.3), 12, bev=0)
+    b.torus(0.035, 0.008, rubber('#222222'), (-0.07, 0.07, 0), None, PI, 6, 16)
+    b.cyl(0.032, 0.032, 0.004, metal('#888888', 0.3), (0.085, 0.032, 0), (0, 0, H), 14, bev=0)  # nozzle collar
+
+
+@recipe
+def r_sorter(b, v):
+    tray = plastic('#2c3e50', 0.4)
+    b.box(0.24, 0.012, 0.12, tray, (0, 0.006, 0), None, 0.004)
+    for x in (-0.06, 0, 0.06):
+        b.box(0.004, 0.025, 0.112, tray, (x, 0.02, 0))
+    for x in (-0.114, 0.114):
+        b.box(0.004, 0.025, 0.112, tray, (x, 0.02, 0))
+    for z in (-0.056, 0.056):
+        b.box(0.236, 0.025, 0.004, tray, (0, 0.02, z))
+    mets = [D.gold(), metal('#d9d9dc', 0.2), metal('#b8733a', 0.3), D.gold()]
+    for i in range(4):
+        r = 0.017 - i * 0.002
+        for k in range(2 + i):
+            b.cyl(r, r, 0.004, mets[i], (-0.09 + i * 0.06, 0.0135 + k * 0.0038, 0), None, 18, bev=0.0005)
+
+
+@recipe
+def r_rail(b, v):
+    c = chrome()
+    grey = metal('#888888', 0.3)
+    for s in (-1, 1):
+        b.cyl(0.012, 0.012, 1.35, c, (s * 0.45, 0.7, 0), None, 10, bev=0)
+        b.cyl(0.01, 0.01, 0.4, c, (s * 0.45, 0.03, 0), (H, 0, 0), 8, bev=0)
+        b.sph(0.012, c, (s * 0.45, 1.375, 0), None, 8)
+    b.cyl(0.012, 0.012, 0.92, c, (0, 1.37, 0), (0, 0, H), 10, bev=0)
+    cols = ['#e63946', '#f1faee', '#457b9d', '#1d3557', '#ffb703']
+    for i in range(5):
+        x = -0.32 + i * 0.16
+        b.torus(0.0145, 0.003, grey, (x, 1.37, 0), (0, H, 0), 2 * PI, 4, 10)
+        b.cyl(0.003, 0.003, 0.035, grey, (x, 1.3375, 0), None, 6, bev=0)
+        with b.at((x, 0, 0), (0, H * 0.9, 0)):
+            b.tube([(-0.17, 1.24, 0), (0, 1.32, 0), (0.17, 1.24, 0)], 0.004, grey, 5, 5)
+            b.box(0.34, 0.55, 0.03, D.fabric(cols[i]), (0, 0.98, 0), None, 0.012)
+
+
+@recipe
+def r_powerstrip(b, v):
+    white = plastic('#f2f2ef')
+    blk = plastic('#1b1b1b')
+    for k in range(2):
+        with b.at((0, 0, k * 0.09), (0, k * 0.15, 0)):
+            b.box(0.32, 0.04, 0.06, white, (0, 0.02, 0), None, 0.01)
+            for i in range(5):
+                b.box(0.03, 0.035, 0.03, blk, (-0.12 + i * 0.06, 0.055, 0), None, 0.005)
+            b.sph(0.006, glow('#ff3030', 2), (0.145, 0.042, 0), None, 8)
+            b.box(0.02, 0.012, 0.03, plastic('#c4302b'), (-0.15, 0.046, 0), None, 0.003)  # rocker switch
+    b.tube([(0.16, 0.02, 0.0), (0.25, 0.03, 0.05), (0.16, 0.02, 0.09)], 0.006, blk, 8, 8)
+
+
+@recipe
+def r_glasses(b, v):
+    f = plastic('#1b1b1e', 0.2)
+    gl = glass('#9fd0ff')
+    for s in (-1, 1):
+        b.torus(0.024, 0.004, f, (s * 0.032, 0.026, 0), None, 2 * PI, 6, 20)
+        b.cyl(0.023, 0.023, 0.002, gl, (s * 0.032, 0.026, 0), (H, 0, 0), 20, bev=0)
+        b.box(0.004, 0.004, 0.12, f, (s * 0.056, 0.03, -0.06), None, 0.001)
+    b.torus(0.008, 0.003, f, (0, 0.03, 0), None, PI, 5, 8)
+
+
+@recipe
+def r_cables(b, v):
+    wd = D.wood('#a07d55')
+    b.cyl(0.06, 0.06, 0.008, wd, (0, 0.004, 0), None, 24)
+    b.cyl(0.06, 0.06, 0.008, wd, (0, 0.07, 0), None, 24)
+    b.cyl(0.02, 0.02, 0.07, wd, (0, 0.037, 0), None, 14)
+    for i, c in enumerate(['#e63946', '#2a9d8f', '#1d3557', '#f4a261']):
+        b.torus(0.032, 0.012, rubber(c), (0, 0.016 + i * 0.0145, 0), (H, 0, 0), 2 * PI, 5, 16)
+    blk = plastic('#111111')
+    for i in range(5):
+        with b.at((0.052, 0.003, (i - 2) * 0.012), (0, (2 - i) * 0.2, 0)):
+            b.cyl(0.003, 0.003, 0.11, blk, (0.045, 0.0008, 0), (0, 0, H), 6, bev=0)
+            b.cyl(0.005, 0.005, 0.016, blk, (0.088, 0.002, 0), (0, 0, H), 8, bev=0)  # plug
+
+
+@recipe
+def r_sidedesk(b, v):
+    top = D.wood('#d8bf96', 0.5)
+    leg = metal('#f2f2ef', 0.4)
+    b.box(1.0, 0.03, 0.5, top, (0, 0.715, 0), None, 0.006)
+    for x in (-0.46, 0.46):
+        for z in (-0.21, 0.21):
+            b.cyl(0.02, 0.02, 0.696, leg, (x, 0.352, z), None, 14, bev=0)
+            b.cyl(0.022, 0.022, 0.008, rubber('#222222'), (x, 0.004, z), None, 14, bev=0)  # foot
+    for z in (-0.21, 0.21):
+        b.box(0.9, 0.055, 0.02, leg, (0, 0.6775, z), None, 0.002)
+    for x in (-0.46, 0.46):
+        b.box(0.02, 0.055, 0.4, leg, (x, 0.6775, 0), None, 0.002)
+    b.box(0.98, 0.02, 0.46, top, (0, 0.2, 0))
+    for i in range(3):
+        b.cyl(0.004, 0.004, 0.012, chrome(), (-0.05 + i * 0.05, 0.2165, 0.1), None, 8, bev=0)
+
+
 # ================================================================= batch 2: add `@recipe def r_<prop>(b, v)` above, then name it here
-ORDER = 'headset router monarm ups server ringlight fridge whiteboard mic'.split()
-BIG = {'gear_server', 'gear_fridge'}  # 4000 tris, others 2000
+ORDER = 'headset router monarm ups server ringlight fridge whiteboard mic mat wristrest coinvac sorter rail powerstrip glasses cables sidedesk'.split()
+BIG = {'gear_server', 'gear_fridge', 'gear_sidedesk', 'gear_sorter'}  # 4000 tris, others 2000
 D.RECIPES.update(RECIPES)
 
 
