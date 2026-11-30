@@ -29,6 +29,7 @@ import { MotionProbe } from './perf';
 import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
+import { preloadCharacters } from './assets/characters';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -226,6 +227,7 @@ export class World {
    * with `?procedural`, and replaced by the procedural one if the files fail to load.
    */
   static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
+    void preloadCharacters();
     const R = await initRapier();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     onProgress(1);
@@ -235,6 +237,7 @@ export class World {
     const scene = new THREE.Scene();
     const room = buildRoom(scene, phys, assets);
     const cash = new Cash(phys, scene);
+    await preloadCharacters();
     const avatar = new Avatar(phys, scene, new THREE.Vector3(SPAWN.x, SPAWN.y, SPAWN.z));
     const w = new World(canvas, game, host, phys, room, cash, avatar, renderer);
     w.fx = new CosmeticFx({ game, phys, cash, roots: (t) => w.targetObjects(t), bodies: (t) => w.targetBodies(t) });

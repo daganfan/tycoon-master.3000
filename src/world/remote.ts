@@ -4,6 +4,7 @@ import type { Physics } from './physics';
 import type { Avatar } from './avatar';
 import { InterpBuffer } from '@/net/interp';
 import type { Emote, Pose } from '@/net/protocol';
+import { AvatarView, characterAssets } from './assets/characters';
 
 /**
  * Multiplayer visuals: other players' avatars (colored hoodies, floating name
@@ -114,6 +115,8 @@ export class RemoteAvatar {
   private legs: THREE.Object3D[] = [];
   private arms: THREE.Object3D[] = [];
   private hoodie: THREE.MeshStandardMaterial;
+  /** The shared Blender avatar (null: procedural fallback rig). */
+  private view: AvatarView | null = null;
   private tag: THREE.Sprite;
   private bubble: EmoteBubble;
   private walkT = 0;
@@ -129,7 +132,49 @@ export class RemoteAvatar {
     public color: string,
     private readonly proxy: 'pusher' | 'solid' = 'solid',
   ) {
-    this.hoodie = std(color);
+    const glb = characterAssets().avatar;
+    if (glb) {
+      this.view = new AvatarView(glb);
+      this.hoodie = this.view.hoodie ?? std(color);
+      this.hoodie.color.set(color);
+      this.rig.add(this.view.root);
+    } else this.hoodie = std(color);
+    if (!this.view) this.buildProcedural();
+    this.group.add(this.rig);
+    this.tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+    this.tag.renderOrder = 10;
+    this.setLabel(name, color);
+    scene.add(this.group, this.tag);
+    this.bubble = new EmoteBubble(scene);
+    this.group.visible = false;
+
+    const R = phys.R;
+    if (proxy === 'pusher') {
+      this.body = phys.world.createRigidBody(
+        R.RigidBodyDesc.dynamic()
+          .setTranslation(0, -50, 0)
+          .lockRotations()
+          .setGravityScale(0)
+          .setLinearDamping(0)
+          .setCcdEnabled(true),
+      );
+      phys.world.createCollider(
+        R.ColliderDesc.capsule(0.45, 0.31).setTranslation(0, 0.05, 0).setFriction(0.2).setDensity(450),
+        this.body,
+      );
+    } else {
+      this.body = phys.world.createRigidBody(
+        R.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -50, 0),
+      );
+      phys.world.createCollider(
+        R.ColliderDesc.capsule(0.45, 0.25).setTranslation(0, 0.05, 0).setFriction(0.2),
+        this.body,
+      );
+    }
+  }
+
+  /** Simple capsule person, used when the avatar GLB is unavailable. */
+  private buildProcedural(): void {
     const pants = std('#2d2d38');
     const skin = std('#e8b896', 0.55);
     const shoe = std('#f2f2f2', 0.5);
@@ -169,37 +214,6 @@ export class RemoteAvatar {
     this.rig.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true;
     });
-    this.group.add(this.rig);
-    this.tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
-    this.tag.renderOrder = 10;
-    this.setLabel(name, color);
-    scene.add(this.group, this.tag);
-    this.bubble = new EmoteBubble(scene);
-    this.group.visible = false;
-
-    const R = phys.R;
-    if (proxy === 'pusher') {
-      this.body = phys.world.createRigidBody(
-        R.RigidBodyDesc.dynamic()
-          .setTranslation(0, -50, 0)
-          .lockRotations()
-          .setGravityScale(0)
-          .setLinearDamping(0)
-          .setCcdEnabled(true),
-      );
-      phys.world.createCollider(
-        R.ColliderDesc.capsule(0.45, 0.31).setTranslation(0, 0.05, 0).setFriction(0.2).setDensity(450),
-        this.body,
-      );
-    } else {
-      this.body = phys.world.createRigidBody(
-        R.RigidBodyDesc.kinematicPositionBased().setTranslation(0, -50, 0),
-      );
-      phys.world.createCollider(
-        R.ColliderDesc.capsule(0.45, 0.25).setTranslation(0, 0.05, 0).setFriction(0.2),
-        this.body,
-      );
-    }
   }
 
   setLabel(name: string, color: string, sub = ''): void {
@@ -268,6 +282,11 @@ export class RemoteAvatar {
   }
 
   private animate(dt: number, time: number): void {
+    if (this.view) {
+      this.view.update(dt, { speed: this.ragdoll ? 0 : this.speed, airborne: false, ragdoll: this.ragdoll, emote: this.emote });
+      this.view.blink(Math.sin(time * 1.7 + this.name.length) > 0.985 ? 0.1 : 1);
+      return;
+    }
     const speed = this.ragdoll ? 0 : this.speed;
     this.walkT += dt * speed * 4;
     const swing = Math.min(1, speed / 2) * 0.7;
@@ -298,6 +317,7 @@ export class RemoteAvatar {
 
   dispose(): void {
     this.group.removeFromParent();
+    this.view?.dispose();
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh) m.geometry.dispose();

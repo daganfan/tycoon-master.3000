@@ -3,6 +3,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import type { Physics, PhysObj } from './physics';
 import { shadowed } from './room';
 import { buildAvatarModel, type AvatarRig } from './avatarModel';
+import { AvatarView, characterAssets } from './assets/characters';
 
 const tmpV = new THREE.Vector3();
 const tmpE = new THREE.Euler();
@@ -19,7 +20,12 @@ export class Avatar {
   legs: THREE.Object3D[] = [];
   arms: THREE.Object3D[] = [];
   private walkT = 0;
-  private readonly rig: AvatarRig;
+  /** Procedural fallback rig (no GLB, or `?procedural`). */
+  private readonly rig: AvatarRig | null = null;
+  /** The Blender avatar (skinned, AnimationMixer-driven). */
+  readonly view: AvatarView | null = null;
+  /** True while the player is using a screen (controls disabled): plays the typing clip. */
+  typing = false;
   private t = 0;
   private blinkT = 2;
   private lookYaw = 0;
@@ -36,12 +42,22 @@ export class Avatar {
     spawn: THREE.Vector3,
   ) {
     const R = phys.R;
-    const rig = buildAvatarModel();
-    this.rig = rig;
-    this.materials.push(...rig.materials);
-    this.group.add(rig.root);
-    this.legs = rig.hips;
-    this.arms = rig.shoulders;
+    const glb = characterAssets().avatar;
+    if (glb) {
+      const view = new AvatarView(glb);
+      this.view = view;
+      this.materials.push(...view.materials);
+      this.group.add(view.root);
+      this.legs = ['UpperLegL', 'UpperLegR'].map((n) => view.bones.get(n)).filter((b) => !!b);
+      this.arms = ['UpperArmL', 'UpperArmR'].map((n) => view.bones.get(n)).filter((b) => !!b);
+    } else {
+      const rig = buildAvatarModel();
+      this.rig = rig;
+      this.materials.push(...rig.materials);
+      this.group.add(rig.root);
+      this.legs = rig.hips;
+      this.arms = rig.shoulders;
+    }
     scene.add(shadowed(this.group));
     this.body = phys.createBody({ pos: spawn, linearDamping: 0.2, angularDamping: 1 });
     this.body.lockRotations(true, true);
@@ -82,7 +98,8 @@ export class Avatar {
    */
   setView(view: 'full' | 'headless' | 'hidden'): void {
     this.group.visible = view !== 'hidden';
-    this.rig.headPivot.visible = view === 'full';
+    if (this.rig) this.rig.headPivot.visible = view === 'full';
+    this.view?.setHeadVisible(view === 'full');
   }
 
   /**
@@ -90,6 +107,7 @@ export class Avatar {
    *   person or while carrying); otherwise we turn toward the movement direction.
    */
   update(dt: number, move: THREE.Vector3, sprint: boolean, jump: boolean, enabled: boolean, face?: number): void {
+    this.typing = !enabled;
     const v = this.body.linvel();
     const onGround = this.grounded();
     this.airTime = onGround ? 0 : this.airTime + dt;
@@ -129,7 +147,8 @@ export class Avatar {
   }
 
   private animate(dt: number, speed: number): void {
-    const rig = this.rig;
+    if (this.view) return this.animateGlb(dt, speed);
+    const rig = this.rig!;
     this.t += dt;
     this.walkT += dt * speed * 4;
     const swing = Math.min(1, speed / 2) * 0.7;
@@ -171,5 +190,31 @@ export class Avatar {
     this.lookYaw += (yaw - this.lookYaw) * k;
     this.lookPitch += (pitch - this.lookPitch) * k;
     rig.headPivot.rotation.set(this.lookPitch * 0.7, this.lookYaw, 0, 'YXZ');
+  }
+
+  /** Clip blending for the GLB avatar, plus the same blink and camera glance as the procedural one. */
+  private animateGlb(dt: number, speed: number): void {
+    const view = this.view!;
+    this.t += dt;
+    const flail = this.ragdoll > 0;
+    view.update(dt, { speed, airborne: !flail && this.airTime > 0.12, ragdoll: flail, typing: this.typing && speed < 0.3 });
+    this.blinkT -= dt;
+    if (this.blinkT < -0.12) this.blinkT = 2 + Math.random() * 3.5;
+    view.blink(this.blinkT < 0 ? 0.1 : 1);
+    let yaw = 0;
+    let pitch = 0;
+    if (this.lookTarget && !flail && !this.typing) {
+      this.group.updateWorldMatrix(true, false);
+      const l = this.group.worldToLocal(tmpV.copy(this.lookTarget));
+      const a = Math.atan2(-l.x, -l.z);
+      if (Math.abs(a) < 1.9) {
+        yaw = THREE.MathUtils.clamp(a, -0.7, 0.7);
+        pitch = THREE.MathUtils.clamp(Math.atan2(l.y - 0.7, Math.hypot(l.x, l.z)), -0.3, 0.35);
+      }
+    }
+    const k = 1 - Math.pow(0.03, dt);
+    this.lookYaw += (yaw - this.lookYaw) * k;
+    this.lookPitch += (pitch - this.lookPitch) * k;
+    view.look(this.lookYaw * 0.8, this.lookPitch * 0.7);
   }
 }
