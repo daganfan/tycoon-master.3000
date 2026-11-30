@@ -118,6 +118,8 @@ const fmt = (r: Rect) => `${r.x.toFixed(0)},${r.y.toFixed(0)} ${r.w.toFixed(0)}Ã
 const SIZES = [
   { name: 'small', w: 960, h: 540, label: 'aux' },
   { name: 'main', w: 1280, h: 886, label: 'main' },
+  { name: 'phone-p', w: 710, h: 1462, label: 'phone-p' },
+  { name: 'phone-l', w: 1534, h: 636, label: 'phone-l' },
 ];
 
 function render(os: TycoonOSType): UiRecord {

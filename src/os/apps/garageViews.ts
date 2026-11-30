@@ -83,7 +83,7 @@ export const GARAGE_VIEWS: Record<string, View> = {
     ui.text(`Sold ${formatNum(s.sold)} · Missed ${formatNum(s.missed)}`, r.x + 14, by + 36, { size: 13, color: '#ffe0b0' });
     if (ui.button({ x: r.x + 14, y: by + 54, w: 170, h: 52 }, '📻 Smart park', { size: 15, disabled: (rt.upgrades.radio ?? 0) > 0 })) os.game.action(rt.id, 'smart');
     if (s.stock < 1 && s.missed > 2) ui.text('Out of hot dogs! GRILL!', r.x + 200, by + 80, { size: 16, bold: true, color: '#ff4d4d' });
-    if (ui.button({ x: r.x + r.w - 220, y: r.y + r.h - 112, w: 200, h: 96 }, '🔥 GRILL', { color: '#d9480f', size: 26 })) os.game.action(rt.id, 'grill');
+    if (ui.button({ x: Math.max(r.x + 14 + 170 + 10, r.x + r.w - 220), y: r.y + r.h - 112, w: Math.min(200, r.w - 14 - 170 - 10 - 14), h: 96 }, '🔥 GRILL', { color: '#d9480f', size: 26 })) os.game.action(rt.id, 'grill');
   },
 
   robo_car_wash(ui, r, rt, os) {
@@ -139,8 +139,8 @@ export const GARAGE_VIEWS: Record<string, View> = {
     });
     const py = r.y + r.h - 120;
     if (rebels > 0) {
-      if (ui.button({ x: r.x + 14, y: py, w: 230, h: 100 }, `🔌 REBOOT (${rebels})`, { color: '#c92a2a', size: 22 })) os.game.action(rt.id, 'reboot');
-    } else ui.text('Robots: content (for now).', r.x + 20, py + 50, { size: 14, color: '#c8f7ff' });
-    if (ui.button({ x: r.x + r.w - 220, y: py + 8, w: 200, h: 96 }, '🧽 SCRUB', { color: '#1c7ed6', size: 26 })) os.game.action(rt.id, 'scrub');
+      if (ui.button({ x: r.x + 14, y: py, w: r.w < 520 ? (r.w - 38) / 2 : 230, h: 100 }, `🔌 REBOOT (${rebels})`, { color: '#c92a2a', size: 22 })) os.game.action(rt.id, 'reboot');
+    } else ui.text('Robots: content (for now).', r.x + 20, py + 50, { size: 14, color: '#c8f7ff', maxWidth: Math.max(60, r.w - 250) });
+    if (ui.button(r.w < 520 ? { x: r.x + 24 + (r.w - 38) / 2, y: py + 8, w: (r.w - 38) / 2 - 10, h: 96 } : { x: r.x + r.w - 220, y: py + 8, w: 200, h: 96 }, '🧽 SCRUB', { color: '#1c7ed6', size: 26 })) os.game.action(rt.id, 'scrub');
   },
 };

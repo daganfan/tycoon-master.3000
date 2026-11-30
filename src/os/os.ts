@@ -40,10 +40,19 @@ const WALLPAPERS: [string, string][] = [
 /** Smallest logical height the OS lays out for; very wide screens get a wider logical canvas instead. */
 export const MIN_LOGICAL_H = 576;
 export const TASKBAR_H = 48;
+/** CSS pixels per logical pixel for the phone overlay (13px logical text -> ~14px). */
+export const PHONE_ZOOM = 1.1;
+/** Apps are laid out at least this tall inside a phone window; shorter windows scroll. */
+const PHONE_MIN_BODY_H = 440;
+
+/** Small touch screen: the OS gets a full-screen overlay while focused. */
+export const isPhone = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 500;
 const TITLE_H = 34;
 
 /** Logical (layout) size for a physical canvas: 1280 wide on the main PC, 1024 on smaller screens. */
 export function logicalSize(width: number, height: number, label: string): { w: number; h: number } {
+  if (label.startsWith('phone-')) return { w: Math.round(width / 2), h: Math.round(height / 2) }; // tests: 2x physical
   let w = label === 'main' ? 1280 : 1024;
   let h = Math.round((w * height) / width);
   if (h < MIN_LOGICAL_H) {
@@ -72,10 +81,10 @@ export class TycoonOS {
   readonly canvas: HTMLCanvasElement;
   readonly ui: Ui;
   /** Logical layout size. */
-  readonly vw: number;
-  readonly vh: number;
+  vw: number;
+  vh: number;
   /** Physical pixels per logical pixel. */
-  readonly scale: number;
+  scale: number;
   screen: Screen = 'off';
   private localWindows: string[] = [];
   private bootT = 0;
@@ -92,8 +101,8 @@ export class TycoonOS {
   constructor(
     readonly game: Game,
     readonly host: OsHost,
-    readonly width = 1280,
-    readonly height = 800,
+    public width = 1280,
+    public height = 800,
     readonly label = 'main',
     /** Which screen of the game's desk this OS shows (null = private windows, nothing runs from here). */
     readonly screenId: string | null = label === 'main' ? 'main' : null,
@@ -217,6 +226,97 @@ export class TycoonOS {
     return this.rates.get(id)?.rate ?? 0;
   }
 
+  private phoneDetach: (() => void) | null = null;
+
+  /**
+   * Phones: draw this OS full-screen in a DOM overlay (instead of on the 3D monitor), laid out at
+   * 1/PHONE_ZOOM of the CSS viewport so text is >= 14px and taps are easy; drag scrolls, tap clicks.
+   * Returns the detach function (also used when stepping back).
+   */
+  attachPhone(onBack: () => void): () => void {
+    this.phoneDetach?.();
+    const old = { w: this.width, h: this.height, vw: this.vw, vh: this.vh, scale: this.scale, g: this.ui.g };
+    const box = document.createElement('div');
+    box.dataset.testid = 'phone-os';
+    box.style.cssText = 'position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;background:#000;touch-action:none;user-select:none';
+    const c = document.createElement('canvas');
+    c.style.cssText = 'flex:1;min-height:0;width:100%;touch-action:none';
+    const back = document.createElement('button');
+    back.textContent = '‹ Back to the room';
+    back.setAttribute('aria-label', 'Step back');
+    back.style.cssText = 'height:40px;flex:none;border:0;background:#111;color:#fff;font:600 15px system-ui,sans-serif';
+    back.onclick = onBack;
+    box.append(c, back);
+    document.body.append(box);
+    const g = c.getContext('2d')!;
+    const fit = (): void => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect();
+      c.width = Math.max(1, Math.round(r.width * dpr));
+      c.height = Math.max(1, Math.round(r.height * dpr));
+      this.width = c.width;
+      this.height = c.height;
+      this.vw = Math.round(r.width / PHONE_ZOOM);
+      this.vh = Math.round(r.height / PHONE_ZOOM);
+      this.scale = c.width / this.vw;
+      this.dirty = true;
+    };
+    (this.ui as { g: CanvasRenderingContext2D }).g = g;
+    this.ui.touchMin = 36;
+    fit();
+    let down: { id: number; x: number; y: number; lx: number; ly: number; drag: boolean } | null = null;
+    const px = (e: PointerEvent): { x: number; y: number } => {
+      const r = c.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * this.width, y: ((e.clientY - r.top) / r.height) * this.height };
+    };
+    c.onpointerdown = (e) => {
+      c.setPointerCapture(e.pointerId);
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, drag: false };
+      const p = px(e);
+      this.pointerMove(p.x, p.y);
+    };
+    c.onpointermove = (e) => {
+      if (!down || down.id !== e.pointerId) return;
+      if (!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) down.drag = true;
+      if (down.drag) {
+        this.wheel((down.ly - e.clientY) * 1.2);
+        down.lx = e.clientX;
+        down.ly = e.clientY;
+      }
+    };
+    c.onpointerup = (e) => {
+      if (down && down.id === e.pointerId && !down.drag) {
+        const p = px(e);
+        this.click(p.x, p.y);
+      }
+      down = null;
+    };
+    c.onpointercancel = () => (down = null);
+    addEventListener('resize', fit);
+    document.body.classList.add('phone-os');
+    const detach = (): void => {
+      if (this.phoneDetach !== detach) return;
+      this.phoneDetach = null;
+      removeEventListener('resize', fit);
+      document.body.classList.remove('phone-os');
+      box.remove();
+      (this.ui as { g: CanvasRenderingContext2D }).g = old.g;
+      this.ui.touchMin = 0;
+      this.width = old.w;
+      this.height = old.h;
+      this.vw = old.vw;
+      this.vh = old.vh;
+      this.scale = old.scale;
+      this.dirty = true;
+    };
+    this.phoneDetach = detach;
+    return detach;
+  }
+
+  detachPhone(): void {
+    this.phoneDetach?.();
+  }
+
   /* ---- input (physical canvas pixel coordinates) ---- */
   pointerMove(x: number, y: number): void {
     this.ui.pointer(x / this.scale, y / this.scale);
@@ -304,9 +404,13 @@ export class TycoonOS {
     this.drawWallpaper(full);
     ui.rect(full, 'rgba(0,0,0,0.35)', 0);
     const d = new Date();
-    ui.text(d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), this.vw / 2, 300, { size: 110, bold: true, color: '#fff', align: 'center' });
-    ui.text('Broke Gamer', this.vw / 2, 430, { size: 36, color: '#fff', align: 'center' });
-    if (ui.button({ x: this.vw / 2 - 140, y: 480, w: 280, h: 60 }, 'Log in ▶', { primary: true, size: 24 })) {
+    // Phones: shrink the big clock to fit and centre the block vertically.
+    const k = this.isPhoneLayout ? Math.min(1, this.vw / 480, this.vh / 400) : 1;
+    const top = this.isPhoneLayout ? Math.max(0, (this.vh - 330 * k - 60) / 2) : 0;
+    ui.text(d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), this.vw / 2, this.isPhoneLayout ? top + 110 * k : 300, { size: 110 * k, bold: true, color: '#fff', align: 'center' });
+    ui.text('Broke Gamer', this.vw / 2, this.isPhoneLayout ? top + 240 * k : 430, { size: 36 * Math.max(k, 0.6), color: '#fff', align: 'center' });
+    const bw = Math.min(280, this.vw - 40);
+    if (ui.button({ x: this.vw / 2 - bw / 2, y: this.isPhoneLayout ? top + 290 * k : 480, w: bw, h: 60 }, 'Log in ▶', { primary: true, size: 24 })) {
       this.screen = 'desktop';
       if (this.screenId === 'main' && this.windows.length === 0 && !this.game.isRunning('lemon_mogul')) this.open('lemon_mogul');
     }
@@ -328,7 +432,8 @@ export class TycoonOS {
     const desk = { x: 0, y: 0, w: this.vw, h: this.vh - TASKBAR_H };
     this.drawWallpaper(desk);
     const apps = this.apps();
-    const wins = this.windows.map((id) => apps.find((a) => a.id === id)).filter((a): a is OsApp => !!a);
+    let wins = this.windows.map((id) => apps.find((a) => a.id === id)).filter((a): a is OsApp => !!a);
+    if (this.isPhoneLayout) wins = wins.slice(-1); // phones: one full-screen window; the taskbar switches
     if (wins.length === 0) this.drawIcons(desk, apps);
     else {
       const area = inset(desk, 8);
@@ -443,7 +548,7 @@ export class TycoonOS {
     const g = this.game;
     ui.rect(full, 'rgba(0,0,0,0.45)', 0);
     const w = Math.min(600, this.vw - 40);
-    const h = 270;
+    const h = w < 520 ? 340 : 270;
     const p = { x: (this.vw - w) / 2, y: Math.max(10, (this.vh - TASKBAR_H - h) / 2), w, h };
     ui.pushBounds(p, 'dialog');
     ui.panel(p, ui.theme.window, false);
@@ -515,10 +620,28 @@ export class TycoonOS {
     g.beginPath();
     g.rect(body.x - 2, body.y - 2, body.w + 4, body.h + 4);
     g.clip();
-    app.draw(ui, body, this);
+    if (this.isPhoneLayout && body.h < PHONE_MIN_BODY_H) {
+      // Short phone screens (landscape): lay the app out at a usable height and let a drag scroll it.
+      const span = PHONE_MIN_BODY_H - body.h;
+      const sy = Math.max(0, Math.min(span, this.phoneScroll.get(app.id) ?? 0));
+      const tall = { x: body.x, y: body.y - sy, w: body.w, h: PHONE_MIN_BODY_H };
+      ui.popBounds();
+      ui.pushBounds(tall, 'window');
+      const out = !ui.inside(body);
+      const stash = out || (ui.hasClick() && !ui.inside(body, ui.clickPos()!.x, ui.clickPos()!.y)) ? ui.suspendInput() : null;
+      app.draw(ui, tall, this);
+      if (stash) ui.resumeInput(stash);
+      const dy = ui.takeWheel(body);
+      this.phoneScroll.set(app.id, Math.max(0, Math.min(span, sy + dy)));
+    } else app.draw(ui, body, this);
     g.restore();
     ui.popBounds();
     ui.popBounds();
+  }
+
+  private phoneScroll = new Map<string, number>();
+  private get isPhoneLayout(): boolean {
+    return !!this.phoneDetach || this.label.startsWith('phone-');
   }
 
   private drawToasts(): void {

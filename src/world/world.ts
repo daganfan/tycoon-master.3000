@@ -3,7 +3,7 @@ import type { Game } from '@/sim/game';
 import { itemById } from '@/content/items';
 import { cosmeticById } from '@/content/cosmetics';
 import type { CosmeticTarget, PhysicsPatch } from '@/sim/types';
-import { TycoonOS, type OsHost } from '@/os/os';
+import { TycoonOS, isPhone, type OsHost } from '@/os/os';
 import { initRapier, Physics, type PhysObj } from './physics';
 import { buildRoom, FURNITURE_HOME, ROOM, SPAWN, type RoomRefs } from './room';
 import { Fixtures } from './fixtures';
@@ -609,7 +609,9 @@ export class World {
    */
   setFocus(s: ScreenEntry | null, recapture = true): void {
     if (s && s.os.screen === 'off') s.os.boot();
+    this.focus?.os.detachPhone();
     this.focus = s;
+    if (s && isPhone()) s.os.attachPhone(() => this.setFocus(null));
     if (s) {
       this.lastFocusEntry = s;
       this.controls?.release();
