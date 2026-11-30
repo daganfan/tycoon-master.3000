@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { DECOR_RECIPES } from '@/world/decor/recipes';
+import { GEAR_RECIPES } from '@/world/decor/gear';
 import { buildModel } from '@/world/decor/factory';
 import { swapDecorVisual } from '@/world/assets/decor';
 import type { Behavior } from '@/world/decor/types';
@@ -13,7 +14,7 @@ const entries: [string, Entry][] = manifests.flatMap((f) => Object.entries((JSON
 
 describe('decor GLB assets', () => {
   it.each(entries)('%s matches its recipe footprint', (id, e) => {
-    const recipe = DECOR_RECIPES[id];
+    const recipe = id.startsWith('gear_') ? GEAR_RECIPES[id.slice(5)] : DECOR_RECIPES[id];
     expect(recipe, id).toBeDefined();
     for (const f of Array.isArray(e.file) ? e.file : [e.file]) expect(existsSync(`${DIR}/${f}`), f).toBe(true);
     const { box } = buildModel(recipe!, 0);

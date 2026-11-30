@@ -120,6 +120,6 @@ export function createRecipeProp(prop: string, index: number, scene: THREE.Scene
   scene.add(group);
   const obj = phys.track(group, body, prop, 'props', base);
   registerDecor(obj, fx ?? [], { light, stuck: !!spot.wall });
-  if (prop.startsWith(DECOR_PREFIX)) applyDecorAsset(prop.slice(DECOR_PREFIX.length), group, fx ?? [], index);
+  applyDecorAsset(prop.startsWith(DECOR_PREFIX) ? prop.slice(DECOR_PREFIX.length) : `gear_${prop}`, group, fx ?? [], index);
   return { obj, light };
 }

@@ -17,7 +17,8 @@ import type { Behavior } from '../decor/types';
  * Any failure leaves the procedural visual. `?procedural` skips the GLBs.
  */
 
-const GROUPS = ['a', 'b'];
+// Gear (shop equipment recipes) shares the loader; its manifest keys are `gear_<prop>`.
+const GROUPS = ['a', 'b', 'gear'];
 type Entry = { file: string | string[] };
 const base = (): string => `${import.meta.env.BASE_URL}assets/decor/`;
 let manifest: Promise<Map<string, Entry>> | null = null;
