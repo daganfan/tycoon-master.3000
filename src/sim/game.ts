@@ -884,7 +884,7 @@ export class Game {
 
   /** Simulate time away. Returns Cash paid out to the floor. */
   applyOffline(seconds: number): { seconds: number; cash: Num } {
-    const capped = Math.min(Math.max(0, seconds), this.stat('offline.cap'));
+    const capped = Math.min(Math.max(0, Number.isFinite(seconds) ? seconds : 0), this.stat('offline.cap'));
     const simulated = capped * this.stat('offline.rate');
     if (simulated < 1) return { seconds: 0, cash: num(0) };
     const step = 5;

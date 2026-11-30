@@ -1,11 +1,11 @@
-import { num } from '@/core/num';
+import { num, ZERO, type Num } from '@/core/num';
 import type { GameState } from './types';
 import { SAVE_VERSION, createInitialState } from './state';
 import { createGarageState } from './garage/factory';
 import { createDesk, deskFromRunning, type DeskState } from './desk';
 import { mergeExtras } from './extras';
 import { createCafeState } from './cafe';
-import { createBuildState } from './build';
+import { createBuildState, sanitizeBuild } from './build';
 import { createSocialState } from './social';
 
 type RawSave = Record<string, unknown> & { version: number };
@@ -64,6 +64,12 @@ export function serialize(state: GameState, now = Date.now()): string {
   });
 }
 
+/** A saved Cash value: NaN, infinite, negative or unparsable becomes 0 (NaN would poison every price and balance). */
+function sane(v: unknown): Num {
+  const d = num(String(v ?? 0));
+  return d.isNan() || !d.isFinite() || d.lt(0) ? ZERO : d;
+}
+
 export function deserialize(text: string): GameState {
   let raw = JSON.parse(text) as RawSave;
   if (typeof raw.version !== 'number') throw new Error('Save has no version');
@@ -75,9 +81,9 @@ export function deserialize(text: string): GameState {
   }
   const base = createInitialState();
   const s = { ...base, ...raw } as unknown as GameState & { cash: unknown; lifetimeCash: unknown; floorCash: unknown };
-  s.cash = num(String(s.cash ?? 0));
-  s.lifetimeCash = num(String(s.lifetimeCash ?? 0));
-  s.floorCash = num(String(s.floorCash ?? 0));
+  s.cash = sane(s.cash);
+  s.lifetimeCash = sane(s.lifetimeCash);
+  s.floorCash = sane(s.floorCash);
   s.tokens = { ...base.tokens, ...s.tokens };
   s.settings = { ...base.settings, ...s.settings };
   s.layout = s.layout ?? {};
@@ -85,7 +91,7 @@ export function deserialize(text: string): GameState {
   s.achievements = Array.isArray(s.achievements) ? s.achievements.filter((a) => typeof a === 'string') : [];
   s.garage = { ...createGarageState(), ...s.garage, pads: [...(s.garage?.pads ?? [])] };
   s.cafe = { ...createCafeState(), ...s.cafe };
-  s.build = { ...createBuildState(), ...s.build, templates: { ...s.build?.templates } };
+  s.build = sanitizeBuild(s.build);
   s.social = { ...createSocialState(), ...s.social };
   const desk = (s.desk as DeskState | undefined) ?? createDesk();
   s.desk = { screens: { ...desk.screens }, min: [...(desk.min ?? [])] };

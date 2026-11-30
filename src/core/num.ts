@@ -15,12 +15,18 @@ export function formatNum(v: NumLike, decimals = 2): string {
   if (d.lt(0)) return '-' + formatNum(d.neg(), decimals);
   if (d.lt(1000)) {
     const n = d.toNumber();
-    return Number.isInteger(n) ? String(n) : n.toFixed(Math.min(decimals, 2));
+    const txt = Number.isInteger(n) ? String(n) : n.toFixed(Math.min(decimals, 2));
+    if (Number(txt) < 1000) return txt;
   }
-  const exp = Math.floor(d.log10().toNumber());
-  const tier = Math.floor(exp / 3);
+  const exp = Math.max(3, Math.floor(d.log10().toNumber()));
+  let tier = Math.floor(exp / 3);
   if (tier < SUFFIXES.length) {
-    const scaled = d.div(Decimal.pow(10, tier * 3)).toNumber();
+    let scaled = d.div(Decimal.pow(10, tier * 3)).toNumber();
+    // Rounding must not print "1000.00K": carry into the next suffix.
+    if (Number(scaled.toFixed(decimals)) >= 1000 && tier + 1 < SUFFIXES.length) {
+      tier++;
+      scaled = d.div(Decimal.pow(10, tier * 3)).toNumber();
+    }
     return scaled.toFixed(decimals) + SUFFIXES[tier];
   }
   const mantissa = d.div(Decimal.pow(10, exp)).toNumber();

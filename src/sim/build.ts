@@ -69,6 +69,7 @@ export function move(b: BuildState, index: number, x: number, z: number, r?: 0 |
   const cur = b.placed[index];
   if (!cur) return false;
   const next: Placed = { id: cur.id, x, z, r: r ?? cur.r };
+  if (cur.paid !== undefined) next.paid = cur.paid; // moving must not forfeit the refund value
   if (!canPlace(b, next, index)) return false;
   b.placed[index] = next;
   return true;
@@ -97,4 +98,18 @@ export function deleteTemplate(b: BuildState, name: string): boolean {
   if (!Object.hasOwn(b.templates, name)) return false;
   delete b.templates[name];
   return true;
+}
+
+/** Rebuild a loaded build state: drops unknown / out-of-grid / overlapping pieces and junk `paid` values. */
+export function sanitizeBuild(raw: Partial<BuildState> | undefined): BuildState {
+  const out = createBuildState();
+  for (const p of Array.isArray(raw?.placed) ? raw.placed : []) {
+    if (!p || typeof p.id !== 'string' || (p.r !== 0 && p.r !== 1) || !canPlace(out, p)) continue;
+    const piece: Placed = { id: p.id, x: p.x, z: p.z, r: p.r };
+    if (typeof p.paid === 'number' && Number.isFinite(p.paid) && p.paid >= 0) piece.paid = p.paid;
+    out.placed.push(piece);
+  }
+  const t = raw?.templates;
+  if (t && typeof t === 'object') for (const [k, v] of Object.entries(t)) if (Array.isArray(v) && Object.keys(out.templates).length < MAX_TEMPLATES) out.templates[k] = v.filter((q) => !!q && typeof q.id === 'string');
+  return out;
 }
