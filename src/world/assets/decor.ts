@@ -62,9 +62,11 @@ function load(id: string): Promise<THREE.Group | null> {
 /** Swap the static look of a built recipe for its GLB once it has loaded (no-op without one). */
 export function swapDecorVisual(id: string, group: THREE.Group, fx: Behavior[]): void {
   if (!enabled()) return;
-  void load(id).then((src) => {
-    if (src) apply(src, group, fx);
-  });
+  void load(id)
+    .then((src) => {
+      if (src) apply(src, group, fx);
+    })
+    .catch((e: unknown) => console.warn(`[decor] could not apply ${id}.glb, keeping the procedural model:`, e));
 }
 
 function apply(src: THREE.Group, group: THREE.Group, fx: Behavior[]): void {
