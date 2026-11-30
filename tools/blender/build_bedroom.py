@@ -612,6 +612,7 @@ def main():
     am = json.loads(mp.read_text()).get('assets', {}) if mp.exists() else {}
     for n in [n for n in ASSETS if not args.only or n in args.only.split(',')]:
         a = ASSETS[n]()
+        bpy.context.view_layer.update()  # pivoted parts (drawers) need fresh matrix_world before the AO bake copies them
         qa_res = a.finalize(OUT, None if args.no_qa else run_qa)
         tris = a.stats()
         info = a.export(OUT / f'{n}.glb')

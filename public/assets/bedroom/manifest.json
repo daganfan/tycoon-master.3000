@@ -2,7 +2,7 @@
  "generator": "tools/blender/build_bedroom.py (Blender bpy 5.3)",
  "coordinate_system": "glTF Y-up, metres. Origin and front per entry (usually base centre, front +Z).",
  "loader": "GLTFLoader + MeshoptDecoder (EXT_meshopt_compression), WebP textures. Baked AO in occlusionTexture on TEXCOORD_1.",
- "total_bytes": 1620632,
+ "total_bytes": 1620068,
  "assets": {
   "desk_riser": {
    "file": "desk_riser.glb",
@@ -148,7 +148,7 @@
   },
   "nightstand": {
    "file": "nightstand.glb",
-   "bytes": 68604,
+   "bytes": 67696,
    "triangles": 616,
    "triangles_by_node": {
     "Nightstand_Body": 232,
@@ -357,7 +357,7 @@
   },
   "dresser": {
    "file": "dresser.glb",
-   "bytes": 208780,
+   "bytes": 209124,
    "triangles": 1866,
    "triangles_by_node": {
     "Dresser_Body": 364,
