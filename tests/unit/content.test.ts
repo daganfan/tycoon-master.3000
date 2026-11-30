@@ -3,6 +3,7 @@ import { SKILL_NODES } from '@/content/skilltree';
 import { ITEMS } from '@/content/items';
 import { COSMETICS } from '@/content/cosmetics';
 import { QUESTS } from '@/content/quests';
+import { createInitialState } from '@/sim/state';
 import { TYCOONS } from '@/sim/tycoons';
 
 const unique = (ids: string[]) => new Set(ids).size === ids.length;
@@ -43,5 +44,15 @@ describe('content validation', () => {
 
   it('every tycoon has a primary action', () => {
     for (const t of TYCOONS) expect(t.actions.filter((a) => a.primary).length).toBe(1);
+  });
+});
+
+describe('mid-game stepping-stone quests', () => {
+  it('do not block a save that is already past them', () => {
+    const s = createInitialState(1, 0);
+    s.quests = ['q_couch'];
+    for (const id of ['q_gear', 'q_nodes']) expect(QUESTS.find((q) => q.id === id)!.done(s), id).toBe(true);
+    s.items.garage_key = 1;
+    expect(QUESTS.find((q) => q.id === 'q_decor')!.done(s)).toBe(true);
   });
 });
