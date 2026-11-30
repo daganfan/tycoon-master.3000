@@ -5,6 +5,7 @@ import { num, type Num } from '@/core/num';
 import type { PhysicsPatch } from '@/sim/types';
 import type { Physics } from './physics';
 import { bagAtlas, billAtlas, coinMaps } from './textures';
+import { cafeInstanced } from './assets/cafe';
 
 /** Coin: cylinder whose caps use the embossed face and whose edge uses the reeding strip. */
 function coinGeometry(): THREE.BufferGeometry {
@@ -131,6 +132,13 @@ export class Cash {
       new THREE.MeshStandardMaterial({ color: '#ffffff', metalness: 0, roughness: 0.92, map: bag.map, normalMap: bag.normal }),
     ];
     const geos = [coinGeometry(), billGeometry(), bagGeometry()];
+    // Blender coin / bill (public/assets/cafe) when loaded: same size as the colliders, still one InstancedMesh each.
+    (['coin', 'bill'] as const).forEach((n, i) => {
+      const glb = cafeInstanced(n);
+      if (!glb) return;
+      geos[i] = glb.geometry;
+      this.materials[i] = glb.material;
+    });
     this.meshes = geos.map((g, i) => {
       const m = new THREE.InstancedMesh(g, this.materials[i]!, CAPS[i as Kind]);
       m.count = 0;
