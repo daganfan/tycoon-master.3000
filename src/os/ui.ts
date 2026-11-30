@@ -42,7 +42,7 @@ export class Ui {
   private inButton = false;
 
   constructor(
-    readonly g: CanvasRenderingContext2D,
+    public readonly g: CanvasRenderingContext2D,
     public theme: OsTheme,
   ) {}
 
@@ -51,10 +51,45 @@ export class Ui {
     this.my = y;
   }
 
+  /** Touch: minimum logical size of a tap target; a tap near a smaller control snaps to it (0 = off). */
+  touchMin = 0;
+  private hitLast: { r: Rect; kind: BoundsKind }[] = [];
+  private hitCur: { r: Rect; kind: BoundsKind }[] = [];
+
+  /** The nearest small control (from the last frame) whose tap box, grown to touchMin, holds the point. */
+  private snap(x: number, y: number): { x: number; y: number } {
+    const m = this.touchMin;
+    const top = this.hitLast.some((h) => h.kind === 'dialog') ? 'dialog' : this.hitLast.some((h) => h.kind === 'menu') ? 'menu' : null;
+    let best: Rect | null = null;
+    let bd = Infinity;
+    for (const h of this.hitLast) {
+      if (top && h.kind !== top) continue;
+      const r = h.r;
+      const gx = Math.max(0, (m - r.w) / 2);
+      const gy = Math.max(0, (m - r.h) / 2);
+      if (x < r.x - gx || x > r.x + r.w + gx || y < r.y - gy || y > r.y + r.h + gy) continue;
+      if (this.inside(r, x, y)) return { x, y };
+      const d = Math.hypot(x - (r.x + r.w / 2), y - (r.y + r.h / 2));
+      if (d < bd) {
+        bd = d;
+        best = r;
+      }
+    }
+    return best ? { x: best.x + best.w / 2, y: best.y + best.h / 2 } : { x, y };
+  }
+
   pushClick(x: number, y: number): void {
+    if (this.touchMin) ({ x, y } = this.snap(x, y));
     this.click = { x, y };
     this.mx = x;
     this.my = y;
+  }
+
+  hasClick(): boolean {
+    return !!this.click;
+  }
+  clickPos(): { x: number; y: number } | null {
+    return this.click;
   }
 
   pushWheel(dy: number): void {
@@ -64,6 +99,7 @@ export class Ui {
   begin(time: number): void {
     this.time = time;
     this.hovering = false;
+    if (this.touchMin) [this.hitLast, this.hitCur] = [this.hitCur, []];
   }
 
   /** Drop any unconsumed click so it doesn't fire next frame. */
@@ -107,6 +143,7 @@ export class Ui {
 
   /** Consume a click inside `r` (used by clickable regions without visuals). */
   clicked(r: Rect): boolean {
+    if (this.touchMin && Math.min(r.w, r.h) < this.touchMin) this.hitCur.push({ r, kind: this.current().kind });
     if (this.inside(r)) this.hovering = true;
     if (this.click && this.inside(r, this.click.x, this.click.y)) {
       this.click = null;

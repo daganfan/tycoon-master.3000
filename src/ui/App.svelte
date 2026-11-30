@@ -569,6 +569,7 @@
   .click-to-play span { font-size: 13px; color: var(--muted); }
 
   /* ---- buttons ---- */
+  :global(body.phone-os) .buttons { display: none; }
   .buttons {
     position: fixed;
     bottom: 14px;

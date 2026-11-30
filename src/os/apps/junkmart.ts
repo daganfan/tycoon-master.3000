@@ -40,7 +40,7 @@ function header(ui: Ui, r: Rect, game: Game): void {
   ui.gradient(r, '#ff5f6d', '#ffc371', false);
   const narrow = r.w < 520;
   ui.emoji(d.icon, r.x + 32, r.y + r.h / 2, 34);
-  ui.text('🔥 DEAL OF THE DAY · 20% OFF', r.x + 62, r.y + 18, { size: narrow ? 11 : 13, bold: true, color: '#fff' });
+  ui.text('🔥 DEAL OF THE DAY · 20% OFF', r.x + 62, r.y + 18, { size: narrow ? 11 : 13, bold: true, color: '#fff', maxWidth: r.w - 62 - 132 });
   ui.text(d.name, r.x + 62, r.y + 42, { size: narrow ? 14 : 18, bold: true, color: '#fff', maxWidth: r.w - 62 - 132 });
   const owned = game.state.items[decorItemId(d.id)] ?? 0;
   const b = { x: r.x + r.w - 124, y: r.y + 12, w: 116, h: r.h - 24 };
