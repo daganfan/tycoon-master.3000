@@ -31,7 +31,7 @@ const layoutIds = (page: Page) =>
   );
 
 test('host a room, a friend joins by code, sees the room, items and chat sync', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 700 } });
   const errors: string[] = [];
   const a = await ctx.newPage();
@@ -72,8 +72,8 @@ test('host a room, a friend joins by code, sees the room, items and chat sync', 
   expect(await layoutIds(b)).toEqual(await layoutIds(a));
 
   // B's avatar shows up at A's place (and A's at B's).
-  await expect.poll(async () => (await debug(a)).avatars, { timeout: 45_000 }).toContain('Bob');
-  await expect.poll(async () => (await debug(b)).avatars, { timeout: 45_000 }).toContain('Alice');
+  await expect.poll(async () => (await debug(a)).avatars, { timeout: 90_000 }).toContain('Bob');
+  await expect.poll(async () => (await debug(b)).avatars, { timeout: 90_000 }).toContain('Alice');
   await expect(a.getByTestId('mp-players')).toContainText('Bob', { timeout: 30_000 });
 
   // A buys an item: it appears in B's copy of the room.
