@@ -14,6 +14,7 @@ import { ScrapRenderer, scrapBody, type Scrap } from './scrap';
 import { buildBelt, buildDecor, buildDropper, buildFurnace, buildRobot, buildSpeed, buildTank, buildUpgrader, type Piece } from './pieces';
 import { signTex } from './textures';
 import { GARAGE_LAYER, mergeStatic, toGarageLayer } from './perf';
+import { garageAsset, swapMaterial } from '../assets/garage';
 
 export interface FactoryHost {
   game: Game;
@@ -211,14 +212,26 @@ export class Factory3D {
   private makePad(id: string, role: PadRole, x: number, z: number): PadVis {
     const group = new THREE.Group();
     const r = role === 'buy' ? PAD_R : 0.5;
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.06, r + 0.09, 0.05, 32), mat('#2b2f33', 0.5, 0.6));
-    ring.position.y = 0.025;
-    ring.receiveShadow = true;
-    group.add(ring);
     const top = mat('#1f2a24', 0.35, 0, { emissive: COLORS.ok, emissiveIntensity: 1.2 });
-    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 32), top);
-    disc.position.y = 0.055;
-    group.add(disc);
+    const glb = garageAsset('pad');
+    if (glb) {
+      // Blender pad base (radius 0.4); its glowing disc takes the state material.
+      swapMaterial(glb, 'M_g_glow_pad', top);
+      glb.scale.set(r / 0.4, 1, r / 0.4);
+      glb.traverse((o) => {
+        o.receiveShadow = true;
+        o.castShadow = false;
+      });
+      group.add(glb);
+    } else {
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.06, r + 0.09, 0.05, 32), mat('#2b2f33', 0.5, 0.6));
+      ring.position.y = 0.025;
+      ring.receiveShadow = true;
+      group.add(ring);
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 32), top);
+      disc.position.y = 0.055;
+      group.add(disc);
+    }
     const beam = new THREE.MeshBasicMaterial({ color: COLORS.ok, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const cone = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r, 1.2, 24, 1, true), beam);
     cone.position.y = 0.65;

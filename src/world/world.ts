@@ -29,6 +29,7 @@ import { MotionProbe } from './perf';
 import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
+import { preloadGarageAssets } from './assets/garage';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -227,6 +228,7 @@ export class World {
    */
   static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
     const R = await initRapier();
+    const garageAssets = preloadGarageAssets();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     onProgress(1);
     const gfx = new Graphics(canvas, game.state.settings.quality ?? 'auto');
@@ -243,6 +245,7 @@ export class World {
     // move built content into the world's scene
     while (scene.children.length) w.scene.add(scene.children[0]!);
     w.setupLights();
+    await garageAssets;
     w.garage = new Garage(w);
     w.cafe = new CafeWorld(w);
     w.setupFixtures();
