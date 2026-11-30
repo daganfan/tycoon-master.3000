@@ -72,6 +72,9 @@ GM = {
     'glow_panel': dict(base=(0.9, 0.9, 0.9), rough=0.3, emit=(0.97, 0.98, 1.0), emit_strength=2.5),
     'glow_fridge': dict(base=(0.5, 0.6, 0.7), rough=0.4, emit=(0.45, 0.75, 1.0), emit_strength=0.4),
     'sky': dict(base=(0.6, 0.75, 0.9), rough=1.0, emit=(0.81, 0.91, 1.0), emit_strength=1.0),
+    'ceiling': dict(base=(0.6, 0.58, 0.54), rough=0.95),
+    'peg': dict(color_img='pegboard', tile=0.5, rough=0.85),
+    'scrap': dict(base=(1.0, 1.0, 1.0), rough=0.55, metal=0.1, vcol=True),
 }
 GM['paint_tint'] = dict(GM['paint'])  # same look, own material: the game recolours it per instance
 GM['plastic_tint'] = dict(GM['plastic'])
@@ -161,7 +164,7 @@ def make_textures(force=False):
     from PIL import Image, ImageDraw
     meta_path = TEX / 'meta.json'
     names = ['paint', 'steel', 'iron', 'concrete', 'cinder', 'gwood', 'cardboard']
-    if not force and meta_path.exists() and all((TEX / f'{k}_n.png').exists() for k in names) and (TEX / 'belt_c.png').exists():
+    if not force and meta_path.exists() and all((TEX / f'{k}_n.png').exists() for k in names) and (TEX / 'belt_c.png').exists() and (TEX / 'pegboard.png').exists():
         return json.loads(meta_path.read_text())
     meta = {}
     # worn enamel paint (linear albedo, tinted by vertex colour): grime, chips to dark primer/metal, scratches
@@ -285,6 +288,13 @@ def make_textures(force=False):
     col = _mix(col, (0.5, 0.42, 0.1), side * 0.8)  # painted yellow edge marks
     Image.fromarray((np.clip(col, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(TEX / 'belt_c.png')
     Image.fromarray(((_normal(cle * 1.0 + 0.1 * fine, 3.0) * 0.5 + 0.5) * 255 + 0.5).astype(np.uint8)).save(TEX / 'belt_n.png')
+    # pegboard (hardboard with 25 mm hole grid), 0.5 m tile
+    pb = np.zeros((256, 256, 3), np.float32) + np.array((0.45, 0.3, 0.17), np.float32)
+    pb *= (0.85 + 0.15 * _fbm(256, 1.0, 91))[..., None]
+    yy, xx = np.mgrid[0:256, 0:256].astype(np.float32)
+    hole = (np.hypot((xx % 12.8) - 6.4, (yy % 12.8) - 6.4) < 2.2).astype(np.float32)
+    pb = _mix(pb, (0.03, 0.025, 0.02), hole)
+    Image.fromarray((np.clip(pb, 0, 1) ** (1 / 2.2) * 255 + 0.5).astype(np.uint8)).save(TEX / 'pegboard.png')
     meta_path.write_text(json.dumps(meta, indent=1))
     return meta
 
@@ -674,6 +684,325 @@ def build_factory():
     return a
 
 
+# ================================================================== garage eBuy props (src/world/garage/garageProps.ts)
+def arc_tube(R, r, center, plane='xy', a0=0.0, a1=math.pi, segs=10, tsegs=6):
+    cx, cy, cz = center
+    pts = []
+    for k in range(segs + 1):
+        a = a0 + (a1 - a0) * k / segs
+        u, v = R * math.cos(a), R * math.sin(a)
+        pts.append((cx + u, cy + v, cz) if plane == 'xy' else (cx, cy + v, cz + u) if plane == 'zy' else (cx + u, cy, cz + v))
+    return tube(pts, r, tsegs)
+
+
+def p_power_strip(a):
+    it = 'g_power_strip'
+    a.item(it, 0.6, use='Power strip on the bench. Origin = base centre; long axis Z, switch at +Z.')
+    a.p(it, 'Body', paint(box(0.1, 0.05, 0.4, 0, 0.025, 0), P['white']), 'g_plastic', bevel=0.008, seg=2)
+    socks = [box(0.034, 0.006, 0.034, 0, 0.051, -0.15 + i * 0.06) for i in range(6)]
+    a.p(it, 'Sockets', paint(merge(*socks), P['black']), 'g_plastic', bevel=0.002, seg=1)
+    a.p(it, 'Switch', box(0.032, 0.012, 0.022, 0, 0.054, 0.175), 'g_glow_red', bevel=0.002, seg=1, ao=False)
+    a.p(it, 'Cable', tube([(0, 0.02, -0.19), (0, 0.012, -0.26), (0.05, 0.008, -0.31), (0.12, 0.008, -0.31), (0.16, 0.008, -0.27)], 0.006, 6), 'g_rubber', bevel=0)
+
+
+def p_shop_vac(a):
+    it = 'g_shop_vac'
+    a.item(it, 0.8, use='Shop vac with a magnet. Origin = floor centre.')
+    a.p(it, 'Drum', paint(cyl(0.17, 0.45, 0, 0.27, 0, r2=0.19, segs=24), P['yellow']), 'g_plastic', bevel=0.01, seg=2)
+    a.p(it, 'Lid', paint(merge(cyl(0.2, 0.12, 0, 0.545, 0, r2=0.17, segs=24), arc_tube(0.07, 0.012, (0, 0.585, 0), 'xy', 0.15, math.pi - 0.15, 10)), P['black']),
+        'g_plastic', bevel=0.006, seg=1)
+    a.p(it, 'Casters', merge(*[bm_sphere(0.03, 10, 6, center=B(math.cos(t_) * 0.12, 0.03, math.sin(t_) * 0.12)) for t_ in (0.8, 2.4, 3.9, 5.5)]), 'g_rubber', bevel=0)
+    hose = [(0.17, 0.42, 0.0), (0.24, 0.47, 0.05), (0.28, 0.42, 0.14), (0.26, 0.3, 0.2), (0.2, 0.22, 0.22), (0.12, 0.2, 0.2)]
+    a.p(it, 'Hose', tube(hose, 0.025, 8), 'g_rubber', bevel=0)
+    mag = rot(torus(0.06, 0.02, 0, 0, 0, axis='z', segs=10, tsegs=6, arc=math.pi), rz=math.pi)
+    bm_xf(mag, loc=B(0.2, 0.16, 0.12))
+    a.p(it, 'Magnet', paint(mag, P['red']), 'g_paint', bevel=0)
+
+
+def p_heater(a):
+    it = 'g_heater'
+    a.item(it, 0.6, use='Space heater, grille faces +Z. Origin = floor centre.')
+    a.p(it, 'Body', paint(box(0.3, 0.42, 0.18, 0, 0.235, 0), P['dark']), 'g_paint', bevel=0.02, seg=2)
+    a.p(it, 'Feet', paint(merge(*[box(0.05, 0.03, 0.24, s * 0.1, 0.015, 0) for s in (-1, 1)]), P['black']), 'g_plastic', bevel=0.006, seg=1)
+    a.p(it, 'Glow', box(0.22, 0.28, 0.01, 0, 0.25, 0.088), 'g_glow_heat', bevel=0, ao=False)
+    bars = [cyl(0.004, 0.24, 0, 0.13 + i * 0.03, 0.097, axis='x', segs=6) for i in range(9)]
+    a.p(it, 'Grille', merge(*bars, box(0.24, 0.02, 0.012, 0, 0.1, 0.095), box(0.24, 0.02, 0.012, 0, 0.4, 0.095)), 'g_steel', bevel=0)
+    a.p(it, 'Handle', paint(merge(arc_tube(0.08, 0.012, (0, 0.42, 0), 'xy', 0.25, math.pi - 0.25, 8), cyl(0.022, 0.03, 0.1, 0.45, 0.05, segs=12)), P['black']), 'g_plastic', bevel=0)
+
+
+def p_neon(a):
+    it = 'g_neon'
+    a.item(it, 1.6, use='Backboard for the OPEN 24/7 neon sign (the lit text stays procedural at z=0). Origin = sign centre; wall on -Z.', cam=(0.2, -1, 0.2))
+    a.p(it, 'Board', paint(box(1.46, 0.5, 0.014, 0, 0, -0.014), P['black']), 'g_paint', bevel=0.004, seg=1)
+    a.p(it, 'Standoffs', merge(*[cyl(0.012, 0.03, x, y, -0.034, axis='z', segs=8) for x in (-0.65, 0.65) for y in (-0.2, 0.2)]), 'g_steel', bevel=0)
+    a.p(it, 'Transformer', paint(box(0.14, 0.08, 0.05, 0.5, -0.29, -0.03), P['grey']), 'g_paint', bevel=0.004, seg=1)
+
+
+def p_tool_chest(a):
+    it = 'g_tool_chest'
+    a.item(it, 0.9, use='Rolling tool chest, drawers face +X. Origin = floor centre.', cam=(1, -0.6, 0.5))
+    a.p(it, 'Body', paint(box(0.5, 0.74, 0.66, 0, 0.45, 0), P['red']), 'g_paint', bevel=0.012, seg=2)
+    a.p(it, 'Top', paint(box(0.52, 0.03, 0.68, 0, 0.835, 0), P['black']), 'g_plastic', bevel=0.006, seg=1)
+    drw = [box(0.014, 0.12, 0.6, 0.252, 0.17 + i * 0.135, 0) for i in range(5)]
+    a.p(it, 'Drawers', paint(merge(*drw), P['red']), 'g_paint', bevel=0.004, seg=1)
+    a.p(it, 'Handles', merge(*[box(0.02, 0.016, 0.42, 0.265, 0.2 + i * 0.135, 0) for i in range(5)]), 'g_chrome', bevel=0.003, seg=1)
+    cas = []
+    for dx, dz in ((-0.2, -0.27), (0.2, -0.27), (-0.2, 0.27), (0.2, 0.27)):
+        cas.append(box(0.07, 0.012, 0.07, dx, 0.077, dz))
+    a.p(it, 'CasterPlates', merge(*cas), 'g_steel', bevel=0)
+    a.p(it, 'Wheels', merge(*[cyl(0.038, 0.03, dx, 0.04, dz, axis='x', segs=14) for dx, dz in ((-0.2, -0.27), (0.2, -0.27), (-0.2, 0.27), (0.2, 0.27))]), 'g_rubber', bevel=0.004, seg=1)
+
+
+def p_grease(a):
+    it = 'g_grease'
+    a.item(it, 0.6, use='Grease drum; label (procedural) on +Z. Origin = floor centre.')
+    a.p(it, 'Drum', paint(cyl(0.17, 0.54, 0, 0.27, 0, segs=24), P['blue']), 'g_paint', bevel=0.008, seg=2)
+    a.p(it, 'Hoops', merge(*[torus(0.171, 0.01, 0, y, 0, segs=24, tsegs=6) for y in (0.12, 0.42)], torus(0.162, 0.008, 0, 0.545, 0, segs=24, tsegs=6)), 'g_steel', bevel=0)
+    a.p(it, 'Bungs', merge(cyl(0.025, 0.02, 0.09, 0.545, 0.02, segs=10), cyl(0.015, 0.02, -0.08, 0.545, -0.05, segs=8)), 'g_steel', bevel=0.003, seg=1)
+
+
+def p_soda_fridge(a):
+    it = 'g_soda_fridge'
+    a.item(it, 0.8, use='Glass-door soda fridge, door faces -X. Origin = floor centre.', cam=(-1, -0.6, 0.4))
+    shell = [box(0.54, 0.9, 0.03, 0, 0.45, s * 0.225) for s in (-1, 1)]
+    shell += [box(0.03, 0.72, 0.416, 0.255, 0.48, 0), box(0.53, 0.06, 0.42, 0, 0.87, 0), box(0.53, 0.12, 0.42, 0, 0.06, 0)]
+    a.p(it, 'Cabinet', paint(merge(*shell), P['white']), 'g_paint', bevel=0.004, seg=1)
+    a.p(it, 'Back', box(0.006, 0.7, 0.4, 0.237, 0.48, 0), 'g_glow_fridge', bevel=0, ao=False)
+    a.p(it, 'Shelves', merge(*[box(0.44, 0.01, 0.41, 0.01, 0.135 + i * 0.22, 0) for i in range(3)]), 'g_steel', bevel=0)
+    cans = []
+    for i, c in enumerate(('#c92a2a', '#2b8a3e', '#e67700')):
+        for k in range(4):
+            cans.append(paint(cyl(0.03, 0.11, -0.12, 0.195 + i * 0.22, -0.15 + k * 0.1, segs=12), lin(c)))
+    a.p(it, 'Cans', merge(*cans), 'g_can', bevel=0.003, seg=1)
+    door = [box(0.03, 0.04, 0.47, -0.285, y, 0) for y in (0.14, 0.82)] + [box(0.03, 0.68, 0.04, -0.285, 0.48, s * 0.22) for s in (-1, 1)]
+    a.p(it, 'Door', paint(merge(*door), P['black']), 'g_plastic', bevel=0.004, seg=1)
+    a.p(it, 'Glass', box(0.006, 0.66, 0.41, -0.285, 0.48, 0), 'g_glass', bevel=0, ao=False)
+    a.p(it, 'Handle', box(0.02, 0.3, 0.02, -0.308, 0.5, 0.22), 'g_chrome', bevel=0.003, seg=1)
+    a.p(it, 'Header', paint(box(0.02, 0.07, 0.46, -0.278, 0.865, 0), P['red']), 'g_paint', bevel=0.003, seg=1)
+
+
+def p_camera(a):
+    it = 'g_camera'
+    a.item(it, 0.5, use='Security camera. Origin = arm end; wall plate on -Z. Node g_camera__rec is the blinking LED.', cam=(0.8, -1, 0.3))
+    a.p(it, 'Mount', paint(merge(box(0.1, 0.12, 0.012, 0, 0, -0.2), box(0.04, 0.04, 0.2, 0, 0, -0.1)), P['white']), 'g_plastic', bevel=0.004, seg=1)
+    about = (0, -0.04, 0.05)
+    a.p(it, 'Body', paint(rot(merge(box(0.12, 0.1, 0.24, 0, -0.04, 0.05), box(0.14, 0.012, 0.27, 0, 0.016, 0.06)), rx=0.4, about=about), P['white']), 'g_plastic', bevel=0.004, seg=1)
+    a.p(it, 'Lens', paint(rot(cyl(0.035, 0.03, 0, -0.04, 0.18, axis='z', segs=16), rx=0.4, about=about), P['black']), 'g_plastic', bevel=0.003, seg=1)
+    a.p(it, 'Glass', rot(cyl(0.026, 0.01, 0, -0.04, 0.196, axis='z', segs=16), rx=0.4, about=about), 'g_glow_cyan', bevel=0, ao=False)
+    a.p(it, 'rec', rot(bm_sphere(0.012, 8, 6, center=B(0.035, 0.005, 0.15)), rx=0.4, about=about), 'g_glow_red', bevel=0, ao=False)
+
+
+def p_dehumidifier(a):
+    it = 'g_dehumidifier'
+    a.item(it, 0.6, use='Dehumidifier, vents and tank window face -Z. Origin = floor centre.', cam=(0.5, 1, 0.4))
+    a.p(it, 'Body', paint(box(0.36, 0.58, 0.28, 0, 0.31, 0), P['white']), 'g_plastic', bevel=0.03, seg=3)
+    a.p(it, 'Vents', paint(merge(*[box(0.26, 0.012, 0.012, 0, 0.45 + i * 0.025, -0.142) for i in range(5)]), P['dark']), 'g_plastic', bevel=0)
+    a.p(it, 'Tank', box(0.28, 0.15, 0.012, 0, 0.14, -0.142), 'g_film', bevel=0.003, seg=1)
+    a.p(it, 'Panel', paint(box(0.2, 0.012, 0.08, 0, 0.6, -0.05), P['dark']), 'g_plastic', bevel=0.003, seg=1)
+    a.p(it, 'Led', box(0.02, 0.008, 0.012, 0.06, 0.607, -0.05), 'g_glow_green', bevel=0, ao=False)
+    a.p(it, 'Casters', merge(*[bm_sphere(0.022, 10, 6, center=B(sx * 0.13, 0.022, sz * 0.09)) for sx in (-1, 1) for sz in (-1, 1)]), 'g_rubber', bevel=0)
+
+
+def p_robo_battery(a):
+    it = 'g_robo_battery'
+    a.item(it, 0.4, use='Robot battery pack. Origin = floor centre; bolt sticker (procedural) on -Z.')
+    a.p(it, 'Body', paint(box(0.2, 0.26, 0.16, 0, 0.13, 0), P['green']), 'g_paint', bevel=0.012, seg=2)
+    a.p(it, 'Band', paint(box(0.205, 0.08, 0.165, 0, 0.15, 0), P['black']), 'g_plastic', bevel=0.003, seg=1)
+    a.p(it, 'TermRed', paint(cyl(0.02, 0.04, 0.05, 0.275, 0, segs=10), P['red']), 'g_plastic', bevel=0.003, seg=1)
+    a.p(it, 'TermBlack', paint(cyl(0.02, 0.04, -0.05, 0.275, 0, segs=10), P['black']), 'g_plastic', bevel=0.003, seg=1)
+    a.p(it, 'Handle', arc_tube(0.06, 0.008, (0, 0.24, 0), 'zy', 0.2, math.pi - 0.2, 8), 'g_steel', bevel=0)
+
+
+def p_disco_lamp(a):
+    it = 'g_disco_lamp'
+    a.item(it, 1.8, use='LED ceiling panel. Origin = panel centre (0.04 m thick).', cam=(0.3, -1, -0.6))
+    a.p(it, 'Frame', paint(box(1.6, 0.04, 0.6, 0, 0, 0), P['white']), 'g_paint', bevel=0.006, seg=1)
+    a.p(it, 'Diffuser', box(1.52, 0.006, 0.52, 0, -0.021, 0), 'g_glow_panel', bevel=0, ao=False)
+
+
+def build_props():
+    a = Multi('garage_props', ao_res=1024)
+    for fn in (p_power_strip, p_shop_vac, p_heater, p_neon, p_tool_chest, p_grease, p_soda_fridge, p_camera, p_dehumidifier, p_robo_battery, p_disco_lamp):
+        fn(a)
+    return a
+
+# ================================================================== garage building (WORLD space, src/world/garage/building.ts)
+def at(b, ox=0.0, oy=0.0, oz=0.0):
+    bm_xf(b, loc=B(ox, oy, oz))
+    return b
+
+
+def s_shell(a):
+    it = 'shell'
+    W, D, CX, CZ, h = GX1 - GX0, GZ1 - GZ0, (GX0 + GX1) / 2, (GZ0 + GZ1) / 2, GH
+    a.item(it, world=True, budget=5000, use='Garage floor, cinder-block walls, ceiling, joists, door jamb (world space). '
+           'shell__NorthWall is the wall shared with the bedroom (keep it on the default layer: it blocks bedroom light).')
+    a.p(it, 'Floor', box(W, 0.1, D, CX, -0.05, CZ), 'g_concrete', bevel=0)
+    dl, dr = DOOR['x'] - DOOR['w'] / 2, DOOR['x'] + DOOR['w'] / 2
+    t = 0.04
+    north = [box(dl - (GX0 - 0.05), h, t, (GX0 - 0.05 + dl) / 2, h / 2, GZ0 - t / 2), box(GX1 + 0.05 - dr, h, t, (dr + GX1 + 0.05) / 2, h / 2, GZ0 - t / 2),
+             box(dr - dl, h - DOOR['h'], t, DOOR['x'], (DOOR['h'] + h) / 2, GZ0 - t / 2)]
+    a.p(it, 'NorthWall', merge(*north), 'g_cinder', bevel=0)
+    walls = [box(GX1 + 0.05 - (GX0 - 0.05), h, t, CX, h / 2, GZ1 + t / 2), box(t, h, D, GX0 - t / 2, h / 2, CZ), box(t, h, D, GX1 + t / 2, h / 2, CZ)]
+    a.p(it, 'Walls', merge(*walls), 'g_cinder', bevel=0)
+    a.p(it, 'Ceiling', box(W, 0.06, D, CX, h + 0.03, CZ), 'g_ceiling', bevel=0)
+    joists = [box(0.06, 0.16, D - 0.002, x, h - 0.08, CZ) for x in np.arange(GX0 + 0.6, GX1, 1.2)]
+    a.p(it, 'Joists', merge(*joists), 'g_gwood', bevel=0.004, seg=1)
+    jz0, jz1 = ROOM_Z1 + 0.003, GZ0 - 0.005
+    jamb = [box(0.04, DOOR['h'] - 0.016, jz1 - jz0, dl - 0.01, (DOOR['h'] - 0.016) / 2 - 0.004, (jz0 + jz1) / 2), box(0.04, DOOR['h'] - 0.016, jz1 - jz0, dr + 0.01, (DOOR['h'] - 0.016) / 2 - 0.004, (jz0 + jz1) / 2),
+            box(DOOR['w'] + 0.05, 0.04, jz1 - jz0, DOOR['x'], DOOR['h'] - 0.01, (jz0 + jz1) / 2)]
+    jamb += [box(0.074, DOOR['h'] + 0.06, 0.02, dl - 0.035, (DOOR['h'] + 0.06) / 2, GZ0 + 0.008), box(0.074, DOOR['h'] + 0.06, 0.02, dr + 0.035, (DOOR['h'] + 0.06) / 2, GZ0 + 0.008),
+             box(DOOR['w'] + 0.21, 0.07, 0.02, DOOR['x'], DOOR['h'] + 0.035, GZ0 + 0.014)]
+    a.p(it, 'Jamb', paint(merge(*jamb), P['cream']), 'g_paint', bevel=0.003, seg=1)
+
+
+def s_rolldoor(a):
+    it = 'rolldoor'
+    a.item(it, world=True, budget=5000, use='Roll-up door on the south wall (world space).')
+    x, z = 1.6, GZ1 - 0.025
+    slats = [box(4.84, 0.2, 0.03, x, 0.13 + 0.2 * i, z) for i in range(12)]
+    a.p(it, 'Slats', paint(merge(*slats), P['white']), 'g_paint', bevel=0.012, seg=2)
+    a.p(it, 'Seal', box(4.84, 0.03, 0.05, x, 0.03, z), 'g_rubber', bevel=0.005, seg=1)
+    a.p(it, 'Handle', merge(box(0.3, 0.035, 0.03, x, 0.35, z - 0.04), box(0.03, 0.04, 0.03, x - 0.13, 0.35, z - 0.022), box(0.03, 0.04, 0.03, x + 0.13, 0.35, z - 0.022)), 'g_steel', bevel=0.004, seg=1)
+    rails = [box(0.08, 2.5, 0.08, x + s * 2.45, 1.25, GZ1 - 0.04) for s in (-1, 1)]
+    a.p(it, 'Rails', rails and merge(*rails), 'g_steel', bevel=0.006)
+    a.p(it, 'Housing', merge(cyl(0.22, 5.1, x, 2.72, GZ1 - 0.25, axis='x', segs=24), *[box(0.04, 0.5, 0.5, x + s * 2.565, 2.72, GZ1 - 0.25) for s in (-1, 1)]), 'g_steel', bevel=0.006)
+
+
+def s_windows(a):
+    it = 'windows'
+    a.item(it, world=True, use='East-wall window frames (world space); the sky panes stay procedural.')
+    fr = []
+    for z in (4.3, 9.2):
+        fr += [box(0.05, 0.05, 1.32, GX1 - 0.03, 2.05 + dy, z) for dy in (0.37, -0.37)]
+        fr += [box(0.05, 0.69, 0.05, GX1 - 0.03, 2.05, z + dz) for dz in (0.625, -0.625)]
+        fr += [box(0.03, 0.69, 0.03, GX1 - 0.025, 2.05, z), box(0.1, 0.03, 1.4, GX1 - 0.05, 2.05 - 0.41, z)]
+    a.p(it, 'Frames', paint(merge(*fr), P['white']), 'g_paint', bevel=0.004, seg=1)
+
+
+def s_fixtures(a):
+    it = 'fixtures'
+    a.item(it, world=True, use='Four fluorescent fixtures (world space). Tube material M_g_glow_tube is dimmed/boosted by the game.')
+    hs, tubes, chains = [], [], []
+    for x, z in ((-0.6, 4.6), (3.8, 4.6), (-0.6, 8.6), (3.8, 8.6)):
+        y = GH - 0.38
+        hs += [box(1.3, 0.05, 0.22, x, y, z)] + [box(0.03, 0.05, 0.18, x + s * 0.625, y - 0.04, z) for s in (-1, 1)]
+        tubes += [cyl(0.018, 1.22, x, y - 0.04, z + dz, axis='x', segs=10) for dz in (-0.05, 0.05)]
+        chains += [cyl(0.004, 0.35, x + dx, y + 0.18, z, segs=5) for dx in (-0.6, 0.6)]
+    a.p(it, 'Housings', paint(merge(*hs), P['white']), 'g_paint', bevel=0.006, seg=1)
+    a.p(it, 'Tubes', merge(*tubes), 'g_glow_tube', bevel=0, ao=False)
+    a.p(it, 'Chains', merge(*chains), 'g_steel', bevel=0)
+
+
+def s_workbench(a):
+    it = 'workbench'
+    bx, bz = GX0 + 0.4, 4.25
+    a.item(it, world=True, budget=5000, use='Workbench, vise, clutter and pegboard with tools (world space, west wall).')
+    top = [box(0.75, 0.06, 1.9, 0, 0.9, 0), box(0.68, 0.03, 1.8, 0, 0.25, 0)]
+    legs = [box(0.06, 0.87, 0.06, dx, 0.435, dz) for dx in (-0.32, 0.32) for dz in (-0.88, 0.88)]
+    a.p(it, 'Bench', at(merge(*top, *legs), bx, 0, bz), 'g_gwood', bevel=0.006, seg=1)
+    a.p(it, 'Vise', at(paint(merge(box(0.16, 0.1, 0.22, 0.25, 0.98, -0.7), box(0.1, 0.06, 0.06, 0.25, 1.05, -0.64)), P['blue']), bx, 0, bz), 'g_paint', bevel=0.008, seg=1)
+    a.p(it, 'ViseJaws', at(merge(box(0.18, 0.08, 0.04, 0.25, 1.1, -0.6), cyl(0.012, 0.2, 0.25, 1.08, -0.5, axis='z', segs=8)), bx, 0, bz), 'g_steel', bevel=0.003, seg=1)
+    cans = [paint(cyl(0.08, 0.16, -0.15, 1.01, 0.2 + i * 0.19, segs=18), lin(c)) for i, c in enumerate(('#c92a2a', '#2b8a3e', '#e8590c'))]
+    a.p(it, 'Cans', at(merge(*cans), bx, 0, bz), 'g_paint', bevel=0.005, seg=1)
+    a.p(it, 'Lids', at(merge(*[cyl(0.078, 0.012, -0.15, 1.094, 0.2 + i * 0.19, segs=18) for i in range(3)]), bx, 0, bz), 'g_steel', bevel=0)
+    a.p(it, 'Toolbox', at(paint(merge(box(0.22, 0.16, 0.45, 0.05, 1.005, -0.2), arc_tube(0.07, 0.012, (0.05, 1.07, -0.2), 'zy', 0.25, math.pi - 0.25, 8)), P['orange']), bx, 0, bz), 'g_paint', bevel=0.006, seg=1)
+    # pegboard + tools (board face at x0 + 0.021; tools sit 1 mm into it)
+    px = GX0 + 0.015
+    a.p(it, 'Pegboard', box(0.012, 0.9, 1.9, px, 1.65, bz), 'g_peg', bevel=0.002, seg=1)
+    fx = GX0 + 0.02
+    tools = []
+    tools.append(paint(merge(cyl(0.015, 0.3, fx + 0.015, 1.6, 3.55, segs=8)), lin('#9c7a52')))
+    tools.append(paint(box(0.04, 0.04, 0.12, fx + 0.02, 1.76, 3.55), P['dark']))
+    for zc, tilt in ((3.85, 0.0), (3.98, 0.2)):
+        w = merge(box(0.012, 0.26, 0.03, fx + 0.006, 1.6, zc), torus(0.03, 0.01, fx + 0.01, 1.74, zc, axis='x', segs=10, tsegs=5, arc=math.pi * 1.5))
+        tools.append(paint(rot(w, rx=tilt, about=(fx, 1.6, zc)), P['grey']))
+    tools.append(paint(box(0.006, 0.12, 0.45, fx + 0.003, 1.85, 4.45), P['grey']))
+    tools.append(paint(box(0.03, 0.1, 0.12, fx + 0.015, 1.85, 4.72), P['red']))
+    for i, c in enumerate(('#f59f00', '#1c7ed6', '#e03131', '#2f9e44')):
+        tools.append(paint(cyl(0.014, 0.09, fx + 0.014, 1.55, 4.85 + i * 0.07, segs=8), lin(c)))
+        tools.append(paint(cyl(0.004, 0.1, fx + 0.014, 1.46, 4.85 + i * 0.07, segs=6), P['grey']))
+    tools.append(paint(torus(0.13, 0.02, fx + 0.02, 1.88, 5.0, axis='x', segs=20, tsegs=6), P['orange']))
+    a.p(it, 'Tools', merge(*tools), 'g_paint', bevel=0)
+
+
+def s_shelving(a):
+    it = 'shelving'
+    sx, sz = GX1 - 0.3, 9.55
+    a.item(it, world=True, budget=5000, use='Steel shelving with cardboard boxes (world space, east wall).')
+    posts = [box(0.035, 2.0, 0.035, dx, 1.0, dz) for dx in (-0.22, 0.22) for dz in (-0.8, 0.8)]
+    shelves = [box(0.5, 0.025, 1.65, 0, 0.15 + i * 0.55, 0) for i in range(4)]
+    a.p(it, 'Rack', at(paint(merge(*posts, *shelves), P['grey']), sx, 0, sz), 'g_paint', bevel=0.003, seg=1)
+    bxs = []
+    for i in range(4):
+        y = 0.15 + i * 0.55
+        for k in range(3):
+            if (i + k) % 4 == 3:
+                continue
+            bw = 0.3 + ((i * 7 + k * 3) % 4) * 0.03
+            bh = 0.2 + ((i + k) % 3) * 0.08
+            bxs.append(box(0.4, bh, bw, 0, y + bh / 2 + 0.0115, -0.55 + k * 0.55))
+    a.p(it, 'Boxes', at(merge(*bxs), sx, 0, sz), 'g_cardboard', bevel=0.006, seg=1)
+
+
+def s_water_heater(a):
+    it = 'water_heater'
+    hx, hz = GX0 + 0.38, GZ1 - 0.4
+    a.item(it, world=True, use='Water heater in the south-west corner (world space).')
+    body = lathe([(0, 0.06), (0.28, 0.06), (0.28, 1.44), (0.24, 1.5), (0.06, 1.52), (0, 1.52)], 28)
+    a.p(it, 'Tank', at(paint(body, P['white']), hx, 0, hz), 'g_paint', bevel=0)
+    a.p(it, 'Legs', at(merge(*[cyl(0.03, 0.07, math.cos(t_) * 0.2, 0.035, math.sin(t_) * 0.2, segs=8) for t_ in (0.5, 2.6, 4.7)]), hx, 0, hz), 'g_steel', bevel=0)
+    pipes = [cyl(0.05, 1.5, 0, 2.26, 0, segs=12), cyl(0.016, 1.5, 0.12, 2.24, 0.08, segs=8), cyl(0.016, 1.5, -0.12, 2.24, 0.08, segs=8)]
+    a.p(it, 'Pipes', at(merge(*pipes), hx, 0, hz), 'g_steel', bevel=0)
+    a.p(it, 'Control', at(paint(merge(box(0.1, 0.12, 0.08, 0.29, 0.35, 0), cyl(0.02, 0.03, 0.34, 0.37, 0, axis='x', segs=10)), P['black']), hx, 0, hz), 'g_plastic', bevel=0.004, seg=1)
+
+
+def s_bike(a):
+    it = 'bike'
+    a.item(it, world=True, budget=5000, use='Bicycle leaning by the back wall (world space).')
+    parts_r, parts_m, parts_f = [], [], []
+    for dx in (-0.52, 0.52):
+        parts_r.append(torus(0.33, 0.025, dx, 0.355, 0, axis='z', segs=32, tsegs=6))
+        parts_m.append(torus(0.305, 0.01, dx, 0.355, 0, axis='z', segs=28, tsegs=5))
+        parts_m.append(cyl(0.03, 0.09, dx, 0.355, 0, axis='z', segs=10))
+        for k in range(8):
+            parts_m.append(rot(box(0.004, 0.3, 0.004, dx, 0.355 + 0.16, 0), rz=k * math.pi / 4, about=(dx, 0.355, 0)))
+    fr = [((-0.52, 0.355, 0), (-0.05, 0.355, 0)), ((-0.05, 0.355, 0), (-0.15, 0.8, 0)), ((-0.15, 0.8, 0), (0.38, 0.78, 0)),
+          ((-0.05, 0.355, 0), (0.38, 0.78, 0)), ((0.38, 0.78, 0), (0.52, 0.355, 0)), ((-0.52, 0.355, 0), (-0.15, 0.8, 0)), ((0.38, 0.78, 0), (0.4, 0.96, 0))]
+    for p0, p1 in fr:
+        parts_f.append(tube([p0, p1], 0.018, 8))
+    seat = paint(box(0.2, 0.05, 0.09, -0.16, 0.835, 0), P['black'])
+    bars = cyl(0.015, 0.45, 0.4, 0.96, 0, axis='z', segs=8)
+    crank = [cyl(0.05, 0.03, -0.05, 0.355, 0, axis='z', segs=14), box(0.02, 0.17, 0.012, -0.05, 0.3, 0.025), box(0.08, 0.02, 0.05, -0.05, 0.22, 0.05)]
+    xf = lambda b: at(rot(b, rx=-0.12), -2.0, 0, GZ1 - 0.2)  # noqa: E731
+    a.p(it, 'Tyres', xf(merge(*parts_r)), 'g_rubber', bevel=0)
+    a.p(it, 'Wheels', xf(merge(*parts_m, bars, *crank)), 'g_chrome', bevel=0)
+    a.p(it, 'Frame', xf(paint(merge(*parts_f), P['blue'])), 'g_paint', bevel=0)
+    a.p(it, 'Seat', xf(seat), 'g_plastic', bevel=0.01, seg=2)
+
+
+def s_trash(a):
+    it = 'trash'
+    a.item(it, world=True, use='Galvanised trash can (world space).')
+    prof = [(0, 0), (0.22, 0), (0.25, 0.75), (0.235, 0.75), (0.207, 0.02), (0, 0.02)]
+    a.p(it, 'Can', at(lathe(prof, 24), GX1 - 0.35, 0, 3.2), 'g_steel', bevel=0)
+    a.p(it, 'Ribs', at(merge(*[torus(0.22 + 0.03 * y / 0.75 + 0.002, 0.01, 0, y, 0, segs=24, tsegs=5) for y in (0.2, 0.5)]), GX1 - 0.35, 0, 3.2), 'g_steel', bevel=0)
+
+
+def s_broom(a):
+    it = 'broom'
+    a.item(it, world=True, use='Push broom leaning on the east wall (world space).')
+    b = merge(paint(cyl(0.014, 1.3, 0, 0.75, 0, segs=8), lin('#9c7a52')), paint(box(0.3, 0.05, 0.07, 0, 0.12, 0), P['dark']),
+              paint(box(0.28, 0.1, 0.05, 0, 0.05, 0), lin('#c9a227')))
+    a.p(it, 'Broom', at(rot(b, rz=0.12), GX1 - 0.12, 0, 5.4), 'g_paint', bevel=0)
+
+
+def build_shell():
+    a = Multi('garage_shell', ao_res=2048)
+    for fn in (s_shell, s_rolldoor, s_windows, s_fixtures, s_workbench, s_shelving, s_water_heater, s_bike, s_trash, s_broom):
+        fn(a)
+    return a
+
 # ================================================================== driver
 def run_qa(a):
     qdir = REPO / '.claude' / 'skills' / 'blender-asset-qa' / 'scripts'
@@ -795,6 +1124,8 @@ def main():
 
 
 BUILDERS.update(factory=lambda: build_factory())
+BUILDERS.update(shell=lambda: build_shell())
+BUILDERS.update(props=lambda: build_props())
 
 if __name__ == '__main__':
     main()

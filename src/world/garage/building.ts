@@ -3,6 +3,7 @@ import { GARAGE } from '@/content/garage';
 import type { Physics } from '../physics';
 import { DOOR, ROOM, mat, rbox, shadowed } from '../room';
 import { cinderBlock, concrete, hazard, oilStain, pegboard, rollUpDoor, signTex } from './textures';
+import { garageAsset, hasGarageAsset, ownMaterial } from '../assets/garage';
 import { GARAGE_LAYER, mergeStatic, toGarageLayer } from './perf';
 
 export interface GarageShell {
@@ -30,8 +31,16 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
   const root = new THREE.Group();
   root.name = 'garage';
   scene.add(root);
+  /** Procedural visuals that the Blender shell (garage_shell.glb) replaces; colliders, lights, signs and sky panes stay. */
+  const visual: THREE.Object3D[] = [];
   const add = <T extends THREE.Object3D>(o: T, shadow = true): T => {
     root.add(shadow ? shadowed(o) : o);
+    visual.push(o);
+    return o;
+  };
+  const addVisual = <T extends THREE.Object3D>(o: T): T => {
+    root.add(o);
+    visual.push(o);
     return o;
   };
 
@@ -41,7 +50,7 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(CX, 0, CZ);
   floor.receiveShadow = true;
-  root.add(floor);
+  addVisual(floor);
   phys.staticBox({ x: W / 2 + 0.6, y: 0.1, z: D / 2 + 0.6 }, { x: CX, y: -0.1, z: CZ });
 
   // Oil stains where the car used to live.
@@ -71,7 +80,7 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
     p.rotation.y = ry;
     p.receiveShadow = true;
     p.castShadow = true;
-    root.add(p);
+    addVisual(p);
     return p;
   };
   // North wall (shared with the bedroom) with the doorway. Faces +z.
@@ -120,13 +129,13 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat('#cfccc4', 0.95));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(CX, h, CZ);
-  root.add(ceil);
+  addVisual(ceil);
   // Exposed joists.
   const joistM = mat('#9c7a52', 0.8);
   for (let x = x0 + 0.6; x < x1; x += 1.2) {
     const j = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, D), joistM);
     j.position.set(x, h - 0.08, CZ);
-    root.add(j);
+    addVisual(j);
   }
 
   // Roll-up door on the south wall, with a sliver of daylight underneath.
@@ -153,7 +162,7 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
   add(housing);
   const handle = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.05), mat('#222', 0.4, 0.6));
   handle.position.set(1.6, 0.35, z1 - 0.05);
-  root.add(handle);
+  addVisual(handle);
 
   // Windows on the east wall (the afternoon sun comes in here).
   const frameM = mat('#f1f3f5', 0.4);
@@ -191,7 +200,7 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
       fx.add(chain);
     }
     fx.position.set(x, h - 0.38, z);
-    root.add(fx);
+    addVisual(fx);
   }
   const key = new THREE.SpotLight('#f2f7ff', 60, 11, 1.15, 0.6, 1.6);
   key.position.set(1.6, h - 0.1, 6.7);
@@ -409,9 +418,24 @@ export function buildGarageShell(scene: THREE.Scene, phys: Physics): GarageShell
 
   // Small clutter doesn't need to cast shadows.
   for (const o of [peg, hammer, wrench, saw, coil, broom, handle]) o.traverse((c) => (c.castShadow = false));
+  // The Blender shell (world space) replaces the procedural visuals; without it everything above stays.
+  const glb = hasGarageAsset('shell') ? ['shell', 'rolldoor', 'windows', 'fixtures', 'workbench', 'shelving', 'water_heater', 'bike', 'trash', 'broom'] : [];
+  if (glb.length) {
+    for (const o of visual) o.removeFromParent();
+    for (const name of glb) {
+      const g = garageAsset(name);
+      if (g) root.add(g);
+    }
+    const tube = ownMaterial(root, 'M_g_glow_tube');
+    if (tube) {
+      tubes.length = 0;
+      tubes.push(tube);
+    }
+  }
   mergeStatic(root);
   toGarageLayer(root);
-  for (const m of north) m.layers.set(0);
+  if (glb.length) root.traverse((o) => o.name.endsWith('__NorthWall') && o.layers.set(0));
+  else for (const m of north) m.layers.set(0);
   key.shadow.camera.layers.enable(GARAGE_LAYER);
   return { root, tubes, lights, plot, doorSign };
 }
