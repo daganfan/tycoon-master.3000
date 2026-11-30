@@ -1,0 +1,1380 @@
+{
+ "generator": "tools/blender/build_bedroom.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres. Origin and front per entry (usually base centre, front +Z).",
+ "loader": "GLTFLoader + MeshoptDecoder (EXT_meshopt_compression), WebP textures. Baked AO in occlusionTexture on TEXCOORD_1.",
+ "total_bytes": 1620632,
+ "assets": {
+  "desk_riser": {
+   "file": "desk_riser.glb",
+   "bytes": 143160,
+   "triangles": 168,
+   "triangles_by_node": {
+    "Riser_Top": 108,
+    "Riser_Legs": 60
+   },
+   "nodes": [
+    "Riser_Legs",
+    "Riser_Top",
+    "desk_riser"
+   ],
+   "materials": [
+    "M_walnut_ao"
+   ],
+   "images": 4,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.56,
+    0.14,
+    0.28
+   ],
+   "bounds_min": [
+    -0.28,
+    -0.0,
+    0.14
+   ],
+   "bounds_max": [
+    0.28,
+    0.14,
+    -0.14
+   ],
+   "colliders": [
+    {
+     "node": "Riser_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.1275,
+      -0.0
+     ],
+     "half": [
+      0.28,
+      0.0125,
+      0.14
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Monitor riser 0.56 x 0.28 x 0.14 m (walnut, matches desk.glb). Origin = bottom centre on the desk top, front +Z.",
+   "front": "+Z"
+  },
+  "bed": {
+   "file": "bed.glb",
+   "bytes": 359176,
+   "triangles": 3738,
+   "triangles_by_node": {
+    "Bed_Frame": 898,
+    "Bed_Mattress": 188,
+    "Bed_Blanket": 1664,
+    "Bed_Turndown": 108,
+    "Bed_Pillow": 440,
+    "Bed_Throw": 440
+   },
+   "nodes": [
+    "Bed_Blanket",
+    "Bed_Frame",
+    "Bed_Mattress",
+    "Bed_Pillow",
+    "Bed_Throw",
+    "Bed_Turndown",
+    "bed"
+   ],
+   "materials": [
+    "M_blanket",
+    "M_walnut_ao",
+    "M_sheet_ao",
+    "M_throw_ao"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.13,
+    0.955,
+    2.075
+   ],
+   "bounds_min": [
+    -0.565,
+    -0.005,
+    1.04
+   ],
+   "bounds_max": [
+    0.565,
+    0.95,
+    -1.035
+   ],
+   "colliders": [
+    {
+     "node": "Bed_Frame",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.4725,
+      0.0025
+     ],
+     "half": [
+      0.565,
+      0.4775,
+      1.0375
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Bed_Frame (6 pairs) - delete to save tris",
+      "asset lowest point z=-0.005 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.005,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Single bed 1.1 x 2.05 m: walnut frame with head/footboard, mattress, draped blanket, pillows. Origin = floor centre, headboard at -Z.",
+   "front": "+Z"
+  },
+  "nightstand": {
+   "file": "nightstand.glb",
+   "bytes": 68604,
+   "triangles": 616,
+   "triangles_by_node": {
+    "Nightstand_Body": 232,
+    "Nightstand_Drawer": 108,
+    "Nightstand_Knob": 168,
+    "Nightstand_Clock": 108
+   },
+   "nodes": [
+    "Nightstand_Body",
+    "Nightstand_Clock",
+    "Nightstand_Drawer",
+    "Nightstand_Knob",
+    "nightstand"
+   ],
+   "materials": [
+    "M_shelf_wood_ao",
+    "M_plastic_dark_ao",
+    "M_brass"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.42,
+    0.6,
+    0.409
+   ],
+   "bounds_min": [
+    -0.21,
+    0.02,
+    0.219
+   ],
+   "bounds_max": [
+    0.21,
+    0.62,
+    -0.19
+   ],
+   "colliders": [
+    {
+     "node": "Nightstand_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.285,
+      -0.0
+     ],
+     "half": [
+      0.21,
+      0.265,
+      0.19
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Nightstand_Body (4 pairs) - delete to save tris",
+      "hidden back-to-back faces: Nightstand_Body<->Nightstand_Clock (2 pairs) - delete to save tris",
+      "asset lowest point z=0.02 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.02,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Nightstand 0.42 x 0.55 x 0.38 m with one drawer (Nightstand_Drawer + _Knob share a pivot at the closed drawer front) and an alarm clock. Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "craft_table": {
+   "file": "craft_table.glb",
+   "bytes": 65816,
+   "triangles": 326,
+   "triangles_by_node": {
+    "Table_Top": 108,
+    "Table_Frame": 188,
+    "Table_Mat": 30
+   },
+   "nodes": [
+    "Table_Frame",
+    "Table_Mat",
+    "Table_Top",
+    "craft_table"
+   ],
+   "materials": [
+    "M_table_leg_ao",
+    "M_cutmat",
+    "M_shelf_wood_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.4,
+    0.764,
+    0.65
+   ],
+   "bounds_min": [
+    -0.7,
+    -0.0,
+    0.325
+   ],
+   "bounds_max": [
+    0.7,
+    0.764,
+    -0.325
+   ],
+   "colliders": [
+    {
+     "node": "Table_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.74,
+      -0.0
+     ],
+     "half": [
+      0.7,
+      0.02,
+      0.325
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Craft table 1.4 x 0.76 x 0.65 m: wood top, painted legs + stretchers, green cutting mat. Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "bookcase": {
+   "file": "bookcase.glb",
+   "bytes": 176140,
+   "triangles": 1658,
+   "triangles_by_node": {
+    "Bookcase_Body": 158,
+    "Bookcase_Books": 1500
+   },
+   "nodes": [
+    "Bookcase_Body",
+    "Bookcase_Books",
+    "bookcase"
+   ],
+   "materials": [
+    "M_shelf_wood_ao",
+    "M_books_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.95,
+    1.9,
+    0.34
+   ],
+   "bounds_min": [
+    -0.475,
+    -0.0,
+    0.17
+   ],
+   "bounds_max": [
+    0.475,
+    1.9,
+    -0.17
+   ],
+   "colliders": [
+    {
+     "node": "Bookcase_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.95,
+      -0.0
+     ],
+     "half": [
+      0.475,
+      0.95,
+      0.17
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Bookcase_Body<->Bookcase_Books (67 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Bookcase 0.95 x 1.9 x 0.34 m, plinth + 4 shelves, books on shelves 1-4 (same runs as src/world/furniture.ts). Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "dresser": {
+   "file": "dresser.glb",
+   "bytes": 208780,
+   "triangles": 1866,
+   "triangles_by_node": {
+    "Dresser_Body": 364,
+    "Dresser_Drawer_1": 108,
+    "Dresser_Knobs_1": 336,
+    "Dresser_Drawer_2": 108,
+    "Dresser_Knobs_2": 336,
+    "Dresser_Drawer_3": 108,
+    "Dresser_Knobs_3": 336,
+    "Dresser_Photo_Frame": 168,
+    "Dresser_Photo": 2
+   },
+   "nodes": [
+    "Dresser_Body",
+    "Dresser_Drawer_1",
+    "Dresser_Drawer_2",
+    "Dresser_Drawer_3",
+    "Dresser_Knobs_1",
+    "Dresser_Knobs_2",
+    "Dresser_Knobs_3",
+    "Dresser_Photo",
+    "Dresser_Photo_Frame",
+    "dresser"
+   ],
+   "materials": [
+    "M_paint_white_ao",
+    "M_brass",
+    "M_photo",
+    "M_walnut"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.13,
+    1.06,
+    0.522
+   ],
+   "bounds_min": [
+    -0.565,
+    -0.0,
+    0.277
+   ],
+   "bounds_max": [
+    0.565,
+    1.0598,
+    -0.245
+   ],
+   "colliders": [
+    {
+     "node": "Dresser_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.43,
+      0.005
+     ],
+     "half": [
+      0.565,
+      0.43,
+      0.25
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Dresser_Body (40 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Dresser 1.13 x 0.86 x 0.5 m, three drawers (Dresser_Drawer_N + Dresser_Knobs_N share a pivot at the closed front, N=1 bottom), framed photo on top. Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "pc_tower": {
+   "file": "pc_tower.glb",
+   "bytes": 31524,
+   "triangles": 562,
+   "triangles_by_node": {
+    "PC_Case": 174,
+    "PC_Bays": 90,
+    "PC_Vents": 182,
+    "PC_Power": 60,
+    "PC_LED_Power": 28,
+    "PC_LED_HDD": 28
+   },
+   "nodes": [
+    "PC_Bays",
+    "PC_Case",
+    "PC_LED_HDD",
+    "PC_LED_Power",
+    "PC_Power",
+    "PC_Vents",
+    "pc_tower"
+   ],
+   "materials": [
+    "M_crusty_light_ao",
+    "M_crusty_ao",
+    "M_led_amber",
+    "M_led_green",
+    "M_crusty_light",
+    "M_plastic_dark"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.2,
+    0.42,
+    0.472
+   ],
+   "bounds_min": [
+    -0.1,
+    -0.0,
+    0.248
+   ],
+   "bounds_max": [
+    0.1,
+    0.42,
+    -0.224
+   ],
+   "colliders": [
+    {
+     "node": "PC_Case",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.21,
+      0.0095
+     ],
+     "half": [
+      0.1,
+      0.21,
+      0.2295
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: PC_Case<->PC_Vents (22 pairs) - delete to save tris",
+      "hidden back-to-back faces: PC_Case<->PC_Power (19 pairs) - delete to save tris",
+      "hidden back-to-back faces: PC_Case<->PC_LED_Power (6 pairs) - delete to save tris",
+      "hidden back-to-back faces: PC_Case<->PC_LED_HDD (6 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Beige 90s PC tower 0.2 x 0.42 x 0.44 m. PC_Power (button, pivot at its centre), PC_LED_Power / PC_LED_HDD are separate nodes. Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "monitor_flat": {
+   "file": "monitor_flat.glb",
+   "bytes": 24048,
+   "triangles": 354,
+   "triangles_by_node": {
+    "Monitor_Bezel": 108,
+    "Monitor_Back": 66,
+    "Monitor_Stand": 152,
+    "Monitor_LED": 28
+   },
+   "nodes": [
+    "Monitor_Back",
+    "Monitor_Bezel",
+    "Monitor_LED",
+    "Monitor_Stand",
+    "monitor_flat"
+   ],
+   "materials": [
+    "M_plastic_dark_ao",
+    "M_led_blue",
+    "M_black_metal_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.47,
+    0.45,
+    0.184
+   ],
+   "bounds_min": [
+    -0.235,
+    -0.0001,
+    0.052
+   ],
+   "bounds_max": [
+    0.235,
+    0.45,
+    -0.132
+   ],
+   "colliders": [
+    {
+     "node": "Monitor_Bezel",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.2975,
+      -0.0
+     ],
+     "half": [
+      0.235,
+      0.1525,
+      0.025
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Monitor_Bezel<->Monitor_LED (4 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0001,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Flat 4:3-ish monitor body, panel 0.44 x 0.275 m, panel centre y=0.2975; the game keeps its own screen plane at z=+0.027. Scale x by w/0.44, y by h/0.275 for other sizes. Origin = foot centre, front +Z.",
+   "front": "+Z"
+  },
+  "radiator": {
+   "file": "radiator.glb",
+   "bytes": 82488,
+   "triangles": 1904,
+   "triangles_by_node": {
+    "Radiator": 1816,
+    "Radiator_Valve": 88
+   },
+   "nodes": [
+    "Radiator",
+    "Radiator_Valve",
+    "radiator"
+   ],
+   "materials": [
+    "M_radiator_ao",
+    "M_chrome"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.155,
+    0.67,
+    0.065
+   ],
+   "bounds_min": [
+    -0.565,
+    -0.0,
+    0.0325
+   ],
+   "bounds_max": [
+    0.59,
+    0.67,
+    -0.0325
+   ],
+   "colliders": [
+    {
+     "node": "Radiator",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.42,
+      -0.0
+     ],
+     "half": [
+      0.565,
+      0.25,
+      0.0325
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Column radiator 1.13 x 0.6 x 0.065 m (16 sections, top/bottom manifolds, valve). Origin = floor point under its centre, sections along X, front +Z.",
+   "front": "+Z"
+  },
+  "door": {
+   "file": "door.glb",
+   "bytes": 47548,
+   "triangles": 1556,
+   "triangles_by_node": {
+    "Door_Leaf": 108,
+    "Door_Panels": 864,
+    "Door_Knobs": 584
+   },
+   "nodes": [
+    "Door_Knobs",
+    "Door_Leaf",
+    "Door_Panels",
+    "door"
+   ],
+   "materials": [
+    "M_brass",
+    "M_paint_cream_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.9,
+    2.05,
+    0.185
+   ],
+   "bounds_min": [
+    0.0,
+    -0.0,
+    0.0924
+   ],
+   "bounds_max": [
+    0.9,
+    2.05,
+    -0.0924
+   ],
+   "colliders": [
+    {
+     "node": "Door_Leaf",
+     "shape": "box",
+     "center": [
+      0.45,
+      1.025,
+      -0.0
+     ],
+     "half": [
+      0.45,
+      1.025,
+      0.025
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Door_Leaf<->Door_Knobs (28 pairs) - delete to save tris",
+      "hidden back-to-back faces: Door_Knobs (23 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Four-panel door leaf 0.9 x 2.05 x 0.05 m with brass knobs both sides. Origin = bottom of the hinge edge; the leaf extends +X; the room side is -Z.",
+   "front": "-Z"
+  },
+  "ceiling_lamp": {
+   "file": "ceiling_lamp.glb",
+   "bytes": 21280,
+   "triangles": 1168,
+   "triangles_by_node": {
+    "Lamp_Canopy": 240,
+    "Lamp_Diffuser": 760,
+    "Lamp_Finial": 168
+   },
+   "nodes": [
+    "Lamp_Canopy",
+    "Lamp_Diffuser",
+    "Lamp_Finial",
+    "ceiling_lamp"
+   ],
+   "materials": [
+    "M_brass",
+    "M_frosted"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    0.38,
+    0.148,
+    0.38
+   ],
+   "bounds_min": [
+    -0.19,
+    -0.148,
+    0.19
+   ],
+   "bounds_max": [
+    0.19,
+    0.0,
+    -0.19
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.148 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.148,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Flush ceiling dome lamp, 0.38 m wide. Origin = mounting point on the ceiling; it hangs down (-Y). Lamp_Diffuser is the glowing shade (the game swaps in its light-switch material).",
+   "front": "+Z"
+  },
+  "curtains": {
+   "file": "curtains.glb",
+   "bytes": 89872,
+   "triangles": 3436,
+   "triangles_by_node": {
+    "Curtain_L": 1440,
+    "Curtain_R": 1440,
+    "Curtain_Rod": 556
+   },
+   "nodes": [
+    "Curtain_L",
+    "Curtain_R",
+    "Curtain_Rod",
+    "curtains"
+   ],
+   "materials": [
+    "M_curtain",
+    "M_black_metal"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    2.164,
+    1.44,
+    0.192
+   ],
+   "bounds_min": [
+    -1.082,
+    -0.72,
+    0.101
+   ],
+   "bounds_max": [
+    1.082,
+    0.72,
+    -0.091
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.72 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.72,
+     "uv1_ao_overlap_pct_max": 0
+    },
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.72 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.72,
+     "uv1_ao_overlap_pct_max": 0
+    },
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.03 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.03,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Window curtains: Curtain_L / Curtain_R are 0.46 x 1.440 m pleated panels, origin = panel centre (hang them from a pivot at the rod, y offset -0.7200); Curtain_Rod is centred on the rod. Window-local: +X along the wall, +Z into the room.",
+   "front": "+Z"
+  },
+  "sill_plant": {
+   "file": "sill_plant.glb",
+   "bytes": 28912,
+   "triangles": 1000,
+   "triangles_by_node": {
+    "Sill_Pot": 200,
+    "Sill_Leaves": 800
+   },
+   "nodes": [
+    "Sill_Leaves",
+    "Sill_Pot",
+    "sill_plant"
+   ],
+   "materials": [
+    "M_plant_leaf",
+    "M_terracotta"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.169,
+    0.188,
+    0.159
+   ],
+   "bounds_min": [
+    -0.0756,
+    -0.0,
+    0.0819
+   ],
+   "bounds_max": [
+    0.093,
+    0.1877,
+    -0.0774
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Small potted succulent for the window sill, 0.11 m pot. Origin = pot base centre.",
+   "front": "+Z"
+  },
+  "beanbag": {
+   "file": "beanbag.glb",
+   "bytes": 53344,
+   "triangles": 952,
+   "triangles_by_node": {
+    "Beanbag": 952
+   },
+   "nodes": [
+    "Beanbag",
+    "beanbag"
+   ],
+   "materials": [
+    "M_beanbag"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.84,
+    0.412,
+    0.849
+   ],
+   "bounds_min": [
+    -0.4097,
+    -0.1659,
+    0.4223
+   ],
+   "bounds_max": [
+    0.4303,
+    0.2465,
+    -0.4271
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.1659 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.1659,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Bean bag ~0.86 m wide, origin = body centre (0.26 m above the floor, like the game ball collider); fabric is white, tint material colour per instance.",
+   "front": "+Z"
+  },
+  "box": {
+   "file": "box.glb",
+   "bytes": 47068,
+   "triangles": 130,
+   "triangles_by_node": {
+    "Box": 108,
+    "Box_Tape": 22
+   },
+   "nodes": [
+    "Box",
+    "Box_Tape",
+    "box"
+   ],
+   "materials": [
+    "M_cardboard_ao",
+    "M_tape"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.4,
+    0.402,
+    0.403
+   ],
+   "bounds_min": [
+    -0.2,
+    -0.2,
+    0.2016
+   ],
+   "bounds_max": [
+    0.2,
+    0.2017,
+    -0.2017
+   ],
+   "colliders": [
+    {
+     "node": "Box",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "half": [
+      0.2,
+      0.2,
+      0.2
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.2 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.2,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Taped cardboard box 0.4 m cube, origin = centre (like the game body).",
+   "front": "+Z"
+  },
+  "fan": {
+   "file": "fan.glb",
+   "bytes": 45920,
+   "triangles": 1808,
+   "triangles_by_node": {
+    "Fan_Base": 168,
+    "Fan_Pole": 240,
+    "Fan_Cage": 1216,
+    "Fan_Blades": 184
+   },
+   "nodes": [
+    "Fan_Base",
+    "Fan_Blades",
+    "Fan_Cage",
+    "Fan_Pole",
+    "fan"
+   ],
+   "materials": [
+    "M_white_plastic",
+    "M_fan_blade",
+    "M_chrome"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.244,
+    0.418,
+    0.2
+   ],
+   "bounds_min": [
+    -0.1185,
+    -0.015,
+    0.1
+   ],
+   "bounds_max": [
+    0.1252,
+    0.4033,
+    -0.1
+   ],
+   "colliders": [
+    {
+     "node": "Fan_Base",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.01,
+      -0.0
+     ],
+     "radius": 0.1,
+     "halfHeight": 0.025
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Fan_Base (18 pairs) - delete to save tris",
+      "asset lowest point z=-0.015 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.015,
+     "uv1_ao_overlap_pct_max": 0
+    },
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=0.1567 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.1567,
+     "uv1_ao_overlap_pct_max": 0
+    },
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=0.1813 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.1813,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Desk fan 0.42 m. Origin = body origin (0.015 m above the base underside, like the game). Fan_Blades spin about Z through its pivot (0, 0.28, 0.02).",
+   "front": "+Z"
+  },
+  "lava_lamp": {
+   "file": "lava_lamp.glb",
+   "bytes": 14020,
+   "triangles": 480,
+   "triangles_by_node": {
+    "Lava_Base": 192,
+    "Lava_Glass": 192,
+    "Lava_Cap": 96
+   },
+   "nodes": [
+    "Lava_Base",
+    "Lava_Cap",
+    "Lava_Glass",
+    "lava_lamp"
+   ],
+   "materials": [
+    "M_chrome",
+    "M_lava_glass"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.14,
+    0.362,
+    0.14
+   ],
+   "bounds_min": [
+    -0.07,
+    -0.0,
+    0.07
+   ],
+   "bounds_max": [
+    0.07,
+    0.362,
+    -0.07
+   ],
+   "colliders": [
+    {
+     "node": "Lava_Base",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.04,
+      -0.0
+     ],
+     "radius": 0.07,
+     "halfHeight": 0.04
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Lava_Base<->Lava_Glass (24 pairs) - delete to save tris",
+      "hidden back-to-back faces: Lava_Glass<->Lava_Cap (24 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Lava lamp 0.36 m. Origin = base underside centre. Lava_Glass material is white: tint colour + emissive per instance.",
+   "front": "+Z"
+  },
+  "piggy": {
+   "file": "piggy.glb",
+   "bytes": 38196,
+   "triangles": 1080,
+   "triangles_by_node": {
+    "Piggy_Body": 572,
+    "Piggy_Parts": 248,
+    "Piggy_Slot": 44,
+    "Piggy_Nostrils": 56,
+    "Piggy_Eyes": 160
+   },
+   "nodes": [
+    "Piggy_Body",
+    "Piggy_Eyes",
+    "Piggy_Nostrils",
+    "Piggy_Parts",
+    "Piggy_Slot",
+    "piggy"
+   ],
+   "materials": [
+    "M_piggy_ao",
+    "M_black_gloss",
+    "M_plastic_dark",
+    "M_piggy"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.295,
+    0.198,
+    0.18
+   ],
+   "bounds_min": [
+    -0.1436,
+    -0.0,
+    0.09
+   ],
+   "bounds_max": [
+    0.1515,
+    0.1976,
+    -0.09
+   ],
+   "colliders": [
+    {
+     "node": "Piggy_Body",
+     "shape": "box",
+     "center": [
+      -0.0,
+      0.1,
+      -0.0
+     ],
+     "half": [
+      0.1158,
+      0.09,
+      0.09
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Ceramic piggy bank, ~0.27 m long, snout toward +X (like the game). Origin = floor centre between the legs.",
+   "front": "+X"
+  },
+  "plant_snake": {
+   "file": "plant_snake.glb",
+   "bytes": 42696,
+   "triangles": 1196,
+   "triangles_by_node": {
+    "Snake_Pot": 336,
+    "Snake_Soil": 92,
+    "Snake_Leaves": 768
+   },
+   "nodes": [
+    "Snake_Leaves",
+    "Snake_Pot",
+    "Snake_Soil",
+    "plant_snake"
+   ],
+   "materials": [
+    "M_snake_leaf",
+    "M_ceramic_cream_ao",
+    "M_soil"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.326,
+    1.07,
+    0.326
+   ],
+   "bounds_min": [
+    -0.163,
+    -0.0,
+    0.163
+   ],
+   "bounds_max": [
+    0.163,
+    1.0704,
+    -0.163
+   ],
+   "colliders": [
+    {
+     "node": "Snake_Pot",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.15,
+      -0.0
+     ],
+     "radius": 0.163,
+     "halfHeight": 0.15
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Snake plant in a cream ceramic pot, 0.9 m tall, 0.32 m pot. Origin = floor centre.",
+   "front": "+Z"
+  },
+  "side_table": {
+   "file": "side_table.glb",
+   "bytes": 32040,
+   "triangles": 268,
+   "triangles_by_node": {
+    "Side_Top": 108,
+    "Side_Legs": 160
+   },
+   "nodes": [
+    "Side_Legs",
+    "Side_Top",
+    "side_table"
+   ],
+   "materials": [
+    "M_paint_white_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.6,
+    0.74,
+    0.9
+   ],
+   "bounds_min": [
+    -0.3,
+    -0.0,
+    0.45
+   ],
+   "bounds_max": [
+    0.3,
+    0.74,
+    -0.45
+   ],
+   "colliders": [
+    {
+     "node": "Side_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.72,
+      -0.0
+     ],
+     "half": [
+      0.3,
+      0.02,
+      0.45
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Painted side table 0.6 x 0.74 x 0.9 m (for the \"pc\" prop). Origin = floor centre, long side along Z.",
+   "front": "+Z"
+  }
+ }
+}
