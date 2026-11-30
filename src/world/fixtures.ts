@@ -6,6 +6,23 @@ import type { RoomRefs } from './room';
 import type { Drawer } from './furniture';
 import type { Sfx } from './audio';
 import { ROOM, WINDOW } from './room';
+import { bedroomAsset } from './assets/bedroom';
+import { findMesh, mergeStatic } from './roomAssets';
+
+/** Give the ceiling fixture (built by lighting.ts) its GLB body; the glowing diffuser keeps the lamp's own bulb material. */
+function dressCeilingLamp(lamp: THREE.Object3D | undefined): void {
+  const glb = lamp && bedroomAsset('ceiling_lamp');
+  if (!lamp || !glb) return;
+  let bulb: THREE.Material | null = null;
+  lamp.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (!bulb && m?.isMeshStandardMaterial && m.emissiveIntensity > 1) bulb = m;
+  });
+  const diffuser = findMesh(glb, 'Lamp_Diffuser');
+  if (diffuser && bulb) diffuser.material = bulb;
+  for (const c of [...lamp.children]) if ((c as THREE.Mesh).isMesh) c.removeFromParent();
+  lamp.add(mergeStatic(glb));
+}
 
 /** What the fixtures need from the world. */
 export interface FixtureHost {
@@ -66,9 +83,11 @@ export class Fixtures {
     const r = w.room;
     const pos = (o: THREE.Object3D) => () => o.getWorldPosition(new THREE.Vector3());
     const lamp = w.scene.getObjectByName('ceiling-lamp');
+    dressCeilingLamp(lamp);
     lamp?.traverse((o) => {
       const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-      if (!this.bulb && m?.isMeshStandardMaterial && m.emissiveIntensity > 1) this.bulb = { mat: m, emissive: m.emissive.clone() };
+      if (!this.bulb && m?.isMeshStandardMaterial && m.emissiveIntensity > 1)
+        this.bulb = { mat: m, emissive: m.emissive.clone() };
     });
     this.list.push({
       target: r.lightToggle,
@@ -123,7 +142,8 @@ export class Fixtures {
     this.lightsOn = !this.lightsOn;
     const lamp = this.w.ceilingLamp();
     if (lamp) lamp.visible = this.lightsOn;
-    if (this.bulb) this.bulb.mat.emissive.copy(this.lightsOn ? this.bulb.emissive : new THREE.Color(0x000000));
+    if (this.bulb)
+      this.bulb.mat.emissive.copy(this.lightsOn ? this.bulb.emissive : new THREE.Color(0x000000));
     this.w.room.lightToggle.rotation.x = this.lightsOn ? 0.25 : -0.25;
     this.w.sfx.snap();
     this.w.game.bus.emit('world', { kind: 'lightSwitch', value: this.lightsOn ? 1 : 0 });
