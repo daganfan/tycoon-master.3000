@@ -3,7 +3,7 @@
  "coordinate_system": "glTF Y-up, metres. Each item is a top-level node under the file root; its translation is only the build layout (reset it to 0). Inside an item: origin at the base centre in game axes, unless `use` says otherwise. garage_shell items are in WORLD space (translation 0).",
  "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression), WebP textures. Baked AO in occlusionTexture on TEXCOORD_1.",
  "tint_note": "M_g_paint_tint*/M_g_plastic_tint* are white enamel/plastic meant to be recoloured per instance (material.color).",
- "total_bytes": 3662904,
+ "total_bytes": 3729200,
  "files": {
   "garage_factory": {
    "file": "garage_factory.glb",
@@ -1503,6 +1503,222 @@
       "uv1_ao_overlap_pct_max": 0.0
      },
      "use": "Push broom leaning on the east wall (world space)."
+    }
+   }
+  },
+  "garage_scrap": {
+   "file": "garage_scrap.glb",
+   "bytes": 66296,
+   "triangles": 1048,
+   "materials": [
+    "M_g_scrap"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "items": {
+    "scrap_cap": {
+     "node": "scrap_cap",
+     "triangles": 188,
+     "parts": [
+      "scrap_cap__Cap",
+      "scrap_cap__Liner"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.126,
+      0.024,
+      0.128
+     ],
+     "bounds_min": [
+      -0.063,
+      -0.011,
+      0.064
+     ],
+     "bounds_max": [
+      0.063,
+      0.0125,
+      -0.064
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: scrap_cap__Cap<->scrap_cap__Liner (19 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0
+     },
+     "budget": 300,
+     "use": "Bottle cap, r 0.062, 0.022 high. Origin = centre."
+    },
+    "scrap_duck": {
+     "node": "scrap_duck",
+     "triangles": 228,
+     "parts": [
+      "scrap_duck__Body",
+      "scrap_duck__Beak",
+      "scrap_duck__Eyes"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.23,
+      0.175,
+      0.14
+     ],
+     "bounds_min": [
+      -0.105,
+      -0.0595,
+      0.07
+     ],
+     "bounds_max": [
+      0.125,
+      0.115,
+      -0.07
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0
+     },
+     "budget": 300,
+     "use": "Rubber duck, ~0.15 m. Origin = body centre, beak toward +X."
+    },
+    "scrap_phone": {
+     "node": "scrap_phone",
+     "triangles": 96,
+     "parts": [
+      "scrap_phone__Body",
+      "scrap_phone__Screen",
+      "scrap_phone__Crack",
+      "scrap_phone__Lens"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.085,
+      0.023,
+      0.16
+     ],
+     "bounds_min": [
+      -0.0425,
+      -0.011,
+      0.08
+     ],
+     "bounds_max": [
+      0.0425,
+      0.0117,
+      -0.08
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: scrap_phone__Body<->scrap_phone__Screen (4 pairs) - delete to save tris",
+       "hidden back-to-back faces: scrap_phone__Screen<->scrap_phone__Crack (2 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0
+     },
+     "budget": 300,
+     "use": "Cracked phone 0.085 x 0.016 x 0.16. Origin = centre."
+    },
+    "scrap_sock": {
+     "node": "scrap_sock",
+     "triangles": 220,
+     "parts": [
+      "scrap_sock__Body",
+      "scrap_sock__Stripe"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.191,
+      0.118,
+      0.11
+     ],
+     "bounds_min": [
+      -0.09,
+      -0.063,
+      0.0552
+     ],
+     "bounds_max": [
+      0.1014,
+      0.055,
+      -0.0552
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0
+     },
+     "budget": 300,
+     "use": "Striped sock, 0.2 m long. Origin = centre, leg along X."
+    },
+    "scrap_gear": {
+     "node": "scrap_gear",
+     "triangles": 208,
+     "parts": [
+      "scrap_gear__Body",
+      "scrap_gear__Hub"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.19,
+      0.034,
+      0.189
+     ],
+     "bounds_min": [
+      -0.095,
+      -0.017,
+      0.0944
+     ],
+     "bounds_max": [
+      0.095,
+      0.017,
+      -0.0944
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0
+     },
+     "budget": 300,
+     "use": "Cog, r 0.09 over the teeth, 0.03 thick. Origin = centre, axis Y."
+    },
+    "scrap_crate": {
+     "node": "scrap_crate",
+     "triangles": 108,
+     "parts": [
+      "scrap_crate__Body",
+      "scrap_crate__Slats",
+      "scrap_crate__Posts",
+      "scrap_crate__Label"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.272,
+      0.264,
+      0.274
+     ],
+     "bounds_min": [
+      -0.136,
+      -0.132,
+      0.137
+     ],
+     "bounds_max": [
+      0.136,
+      0.132,
+      -0.137
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0
+     },
+     "budget": 300,
+     "use": "Wooden crate 0.26 m cube. Origin = centre."
     }
    }
   }

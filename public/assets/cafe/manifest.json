@@ -15,7 +15,7 @@
   }
  },
  "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression), WebP textures. See src/world/assets/cafe.ts.",
- "total_bytes": 1916376,
+ "total_bytes": 1916408,
  "assets": {
   "cafe_shell": {
    "file": "cafe_shell.glb",
@@ -1344,7 +1344,7 @@
   },
   "bill": {
    "file": "bill.glb",
-   "bytes": 11144,
+   "bytes": 11176,
    "triangles": 24,
    "triangles_by_node": {
     "Bill": 24

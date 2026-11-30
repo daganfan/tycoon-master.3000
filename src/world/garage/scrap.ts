@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { MAX_SCRAP, type LineId, type ScrapKind } from '@/content/garage';
 import type { Physics } from '../physics';
 import { GARAGE_LAYER } from './perf';
+import { garageGeometry } from '../assets/garage';
 
 /** One physical piece of scrap riding the factory. */
 export interface Scrap {
@@ -151,7 +152,7 @@ export class ScrapRenderer {
     const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.55, metalness: 0.1, vertexColors: true });
     const matG = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.22, metalness: 1, vertexColors: true, emissive: '#3a2600', emissiveIntensity: 0.4 });
     for (const k of KINDS) {
-      const geo = SCRAP[k].geo();
+      const geo = garageGeometry(`scrap_${k}`) ?? SCRAP[k].geo();
       for (const [map, mat] of [[this.normal, matN], [this.golden, matG]] as const) {
         const im = new THREE.InstancedMesh(geo, mat, MAX_SCRAP);
         im.count = 0;

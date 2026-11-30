@@ -1003,6 +1003,71 @@ def build_shell():
         fn(a)
     return a
 
+# ================================================================== conveyor scrap (src/world/garage/scrap.ts SCRAP[kind].geo())
+# Same size/origin as the procedural geometry (origin = collider centre). Base colours are near white / light so the
+# per-instance colour (instanceColor) tints them; accents stay darker. <= 300 tris each: instanced MAX_SCRAP times.
+def sc_cap(a, it='scrap_cap'):
+    a.item(it, 0.3, budget=300, use='Bottle cap, r 0.062, 0.022 high. Origin = centre.')
+    top = merge(cyl(0.06, 0.022, 0, 0, 0, segs=18, r2=0.058), cyl(0.064, 0.008, 0, -0.0055, 0, segs=18, r2=0.0615))
+    a.p(it, 'Cap', paint(top, WHITE), 'g_scrap', bevel=0)
+    a.p(it, 'Liner', paint(cyl(0.05, 0.002, 0, 0.0115, 0, segs=14), lin('#dddddd')), 'g_scrap', bevel=0)
+
+
+def sc_duck(a, it='scrap_duck'):
+    a.item(it, 0.4, budget=300, use='Rubber duck, ~0.15 m. Origin = body centre, beak toward +X.')
+    body = merge(bm_sphere(0.07, 10, 6, scale=(1.15, 1.0, 0.85), center=B(0, 0, 0)),
+                 bm_sphere(0.045, 8, 5, center=B(0.055, 0.07, 0)),
+                 cyl(0.02, 0.05, -0.08, 0.025, 0, axis='x', segs=6, r2=0.003))  # tail tip
+    a.p(it, 'Body', paint(body, WHITE), 'g_scrap', bevel=0)
+    a.p(it, 'Beak', paint(cyl(0.018, 0.04, 0.105, 0.065, 0, axis='x', segs=6, r2=0.008), lin('#ff8c1a')), 'g_scrap', bevel=0)
+    a.p(it, 'Eyes', paint(merge(box(0.014, 0.014, 0.008, 0.088, 0.088, 0.026), box(0.014, 0.014, 0.008, 0.088, 0.088, -0.026)), lin('#111111')), 'g_scrap', bevel=0)
+
+
+def sc_phone(a, it='scrap_phone'):
+    a.item(it, 0.3, budget=300, use='Cracked phone 0.085 x 0.016 x 0.16. Origin = centre.')
+    a.p(it, 'Body', paint(box(0.085, 0.016, 0.16), WHITE), 'g_scrap', bevel=0.004, seg=1)
+    a.p(it, 'Screen', paint(box(0.074, 0.002, 0.135, 0, 0.009, 0), lin('#1b2a3a')), 'g_scrap', bevel=0)
+    crack = box(0.004, 0.0025, 0.1, 0.01, 0.0105, 0)
+    rot(crack, ry=0.6, about=(0.01, 0, 0))
+    a.p(it, 'Crack', paint(crack, lin('#c5d3e0')), 'g_scrap', bevel=0)
+    a.p(it, 'Lens', paint(cyl(0.011, 0.004, 0.024, -0.009, 0.058, segs=8), lin('#333333')), 'g_scrap', bevel=0)
+
+
+def sc_sock(a, it='scrap_sock'):
+    a.item(it, 0.4, budget=300, use='Striped sock, 0.2 m long. Origin = centre, leg along X.')
+    body = merge(bm_sphere(0.035, 12, 6, scale=(0.09 / 0.035, 1.0, 1.0), center=B(0, 0.02, 0)),
+                 bm_sphere(0.033, 8, 5, scale=(1.0, 0.058 / 0.033, 1.0), center=B(0.07, -0.03, 0)))
+    a.p(it, 'Body', paint(body, WHITE), 'g_scrap', bevel=0)
+    a.p(it, 'Stripe', paint(cyl(0.0345, 0.016, -0.07, 0.02, 0, axis='x', segs=10), lin('#d6336c')), 'g_scrap', bevel=0)
+
+
+def sc_gear(a, it='scrap_gear'):
+    a.item(it, 0.4, budget=300, use='Cog, r 0.09 over the teeth, 0.03 thick. Origin = centre, axis Y.')
+    parts = [cyl(0.07, 0.03, 0, 0, 0, segs=16)]
+    for i in range(10):
+        ang = i / 10 * math.tau
+        parts.append(rot(box(0.03, 0.024, 0.026, 0.08, 0, 0), ry=-ang))
+    a.p(it, 'Body', paint(merge(*parts), WHITE), 'g_scrap', bevel=0)
+    a.p(it, 'Hub', paint(cyl(0.02, 0.034, 0, 0, 0, segs=8), lin('#555555')), 'g_scrap', bevel=0)
+
+
+def sc_crate(a, it='scrap_crate'):
+    a.item(it, 0.5, budget=300, use='Wooden crate 0.26 m cube. Origin = centre.')
+    a.p(it, 'Body', paint(box(0.26, 0.26, 0.26), WHITE), 'g_scrap', bevel=0)
+    slats = merge(*[box(0.272, 0.012, 0.272, 0, y, 0) for y in (-0.08, 0, 0.08)])
+    a.p(it, 'Slats', paint(slats, lin('#b3875a')), 'g_scrap', bevel=0)
+    posts = merge(*[box(0.02, 0.264, 0.02, sx * 0.125, 0, sz * 0.125) for sx in (-1, 1) for sz in (-1, 1)])
+    a.p(it, 'Posts', paint(posts, lin('#e0c8a0')), 'g_scrap', bevel=0)
+    a.p(it, 'Label', paint(box(0.06, 0.06, 0.274), lin('#ffd43b')), 'g_scrap', bevel=0)
+
+
+def build_scrap():
+    a = Multi('garage_scrap', ao_res=0)
+    for fn in (sc_cap, sc_duck, sc_phone, sc_sock, sc_gear, sc_crate):
+        fn(a)
+    return a
+
+
 # ================================================================== driver
 def run_qa(a):
     qdir = REPO / '.claude' / 'skills' / 'blender-asset-qa' / 'scripts'
@@ -1126,6 +1191,7 @@ def main():
 BUILDERS.update(factory=lambda: build_factory())
 BUILDERS.update(shell=lambda: build_shell())
 BUILDERS.update(props=lambda: build_props())
+BUILDERS.update(scrap=lambda: build_scrap())
 
 if __name__ == '__main__':
     main()

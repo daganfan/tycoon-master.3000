@@ -875,6 +875,8 @@ def build_bill():
                 c = l.vert.co
                 if ax == 2:
                     u, v = c.x / sx + 0.5, c.y / sy + 0.5
+                    if n.z < 0:  # underside: mirror U so the print reads correctly from below too
+                        u = 1 - u
                 elif ax == 1:
                     u, v = c.x / sx + 0.5, c.z / sz + 0.5
                 else:
