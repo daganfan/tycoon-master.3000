@@ -119,6 +119,7 @@ async function boot(): Promise<void> {
       ui.aimHint = world.aimHint;
       ui.locked = world.controls.locked;
       ui.lockable = world.controls.lockable;
+      ui.joy ??= (f, r) => (world.controls.touchAxes = { f, r });
     },
   );
   loop.start();

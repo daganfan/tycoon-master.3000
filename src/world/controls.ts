@@ -91,6 +91,8 @@ const isTyping = (t: EventTarget | null): boolean => {
  */
 export class Controls {
   readonly keys = new Set<string>();
+  /** On-screen joystick axes (touch), added to WASD. */
+  touchAxes = { f: 0, r: 0 };
   /** Pointer lock can be used here (desktop browser, not refused). */
   lockable: boolean;
   private drag: { x: number; y: number; moved: boolean; button: number; look: boolean } | null = null;
@@ -142,9 +144,11 @@ export class Controls {
   /** Movement axes from WASD / arrows: forward (+1 = W) and right (+1 = D). */
   axes(): { f: number; r: number } {
     const k = this.keys;
+    const t = this.touchAxes;
+    const clamp = (v: number): number => Math.max(-1, Math.min(1, v));
     return {
-      f: (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0),
-      r: (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
+      f: clamp((k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) + t.f),
+      r: clamp((k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) + t.r),
     };
   }
 

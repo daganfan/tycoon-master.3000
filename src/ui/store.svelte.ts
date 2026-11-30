@@ -37,4 +37,6 @@ export const ui = $state<{
   /** Capture / free the mouse. */
   capture?: () => void;
   releasePointer?: () => void;
+  /** On-screen joystick (touch): forward / right axes in -1..1. */
+  joy?: (f: number, r: number) => void;
 }>({ loading: 'Booting up…', loadProgress: -1, menu: wantMenu(), hint: '', focused: false, tree: false, modal: null, aimHint: '', locked: false, lockable: false });

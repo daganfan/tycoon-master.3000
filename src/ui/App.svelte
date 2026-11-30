@@ -22,6 +22,27 @@
   let bump = $state(false);
   let bumpTok = $state<string>('');
   let pressed = $state('');
+  const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  let joyPad: HTMLElement | undefined = $state();
+  let joyKnob = $state({ x: 0, y: 0 });
+  function joyMove(e: PointerEvent): void {
+    if (!joyPad) return;
+    const b = joyPad.getBoundingClientRect();
+    const R = b.width / 2;
+    let x = e.clientX - (b.left + R);
+    let y = e.clientY - (b.top + R);
+    const m = Math.hypot(x, y);
+    if (m > R) {
+      x = (x / m) * R;
+      y = (y / m) * R;
+    }
+    joyKnob = { x, y };
+    ui.joy?.(Math.abs(y) < R * 0.2 ? 0 : -y / R, Math.abs(x) < R * 0.2 ? 0 : x / R);
+  }
+  function joyEnd(): void {
+    joyKnob = { x: 0, y: 0 };
+    ui.joy?.(0, 0);
+  }
   let buy = $state<{ n: number; name: string; icon: string; price: string; count: number } | null>(null);
   let tidied = $state<{ n: number; items: number } | null>(null);
   let cashText = $state('$0');
@@ -291,6 +312,20 @@
     <button onclick={() => (mpOpen = !mpOpen)} data-testid="mp-button" title="Play with friends" aria-label="Multiplayer"><Icon name="users" /><span class="lbl">Multiplayer</span></button>
   </div>
 
+  {#if coarse && !ui.focused && !ui.tree && !ui.modal && !mpOpen}
+    <div
+      class="joy"
+      data-testid="joystick"
+      role="application"
+      bind:this={joyPad}
+      aria-label="Move"
+      onpointerdown={(e) => ((e.currentTarget as HTMLElement).setPointerCapture(e.pointerId), joyMove(e))}
+      onpointermove={(e) => (e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId) && joyMove(e)}
+      onpointerup={joyEnd}
+      onpointercancel={joyEnd}
+    ><i style:translate="{joyKnob.x}px {joyKnob.y}px"></i></div>
+  {/if}
+
   <Multiplayer bind:open={mpOpen} />
 
   {#if buy}
@@ -526,6 +561,26 @@
     z-index: 10;
   }
 
+  .joy {
+    position: fixed;
+    left: max(18px, env(safe-area-inset-left));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: rgba(13, 12, 17, 0.45);
+    border: 1px solid var(--line);
+    touch-action: none;
+    z-index: 10;
+  }
+  .joy i {
+    position: absolute;
+    inset: 36px;
+    border-radius: 50%;
+    background: var(--text);
+    opacity: 0.55;
+  }
+
   /* ---- purchase + tidy feedback ---- */
   .buy {
     position: fixed;
@@ -700,14 +755,22 @@
     .tl { top: 10px; left: 10px; }
     .wallet b { font-size: 20px; }
     .tok small { display: none; }
-    .goal { top: auto; bottom: 66px; right: 10px; left: 10px; width: auto; padding: 8px 12px; gap: 4px; }
+    .goal { top: auto; bottom: 140px; right: 10px; left: 10px; width: auto; padding: 8px 12px; gap: 4px; }
     .goal p { display: none; }
     .keybar, .hint { display: none; }
     .lbl, .buttons :global(kbd) { display: none; }
     .buttons { right: 10px; bottom: 10px; }
-    .buttons :global(button) { padding: 0; width: 44px; min-height: 44px; }
+    .buttons :global(button) { padding: 0; width: 44px; height: 44px; min-height: 44px; }
     .toasts { top: 126px; }
     .buy { top: 38%; }
     .tidied { top: 52%; }
+  }
+
+  /* ---- touch landscape (short screens): icon-only buttons so the joystick has room ---- */
+  @media (pointer: coarse) and (max-height: 500px) and (min-width: 641px) {
+    .keybar, .hint { display: none; }
+    .lbl, .buttons :global(kbd) { display: none; }
+    .buttons { right: 14px; bottom: 14px; }
+    .buttons :global(button) { padding: 0; width: 44px; height: 44px; min-height: 44px; }
   }
 </style>
