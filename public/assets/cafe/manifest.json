@@ -1,0 +1,1601 @@
+{
+ "generator": "tools/blender/build_cafe.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres. Props: origin at the base centre, front +Z unless the entry says otherwise. cafe_shell and casino_area are in WORLD space. Toys, coin and bill have their origin at the physics collider centre.",
+ "cafe": {
+  "x0": -3.4,
+  "x1": 6.6,
+  "z0": 11.4,
+  "z1": 20.4,
+  "h": 3.2,
+  "casino": {
+   "x0": 2.2,
+   "x1": 6.2,
+   "z0": 11.8,
+   "z1": 14.0
+  }
+ },
+ "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression), WebP textures. See src/world/assets/cafe.ts.",
+ "total_bytes": 1916376,
+ "assets": {
+  "cafe_shell": {
+   "file": "cafe_shell.glb",
+   "bytes": 94684,
+   "triangles": 464,
+   "triangles_by_node": {
+    "Cafe_Floor": 12,
+    "Cafe_Ceiling": 12,
+    "Cafe_Walls": 48,
+    "Cafe_Wainscot": 40,
+    "Cafe_LED_Wainscot": 48,
+    "Cafe_Cove": 40,
+    "Cafe_LED_Cove": 48,
+    "Cafe_LightFrames": 168,
+    "Cafe_LightPanels": 48
+   },
+   "nodes": [
+    "Cafe_Ceiling",
+    "Cafe_Cove",
+    "Cafe_Floor",
+    "Cafe_LED_Cove",
+    "Cafe_LED_Wainscot",
+    "Cafe_LightFrames",
+    "Cafe_LightPanels",
+    "Cafe_Wainscot",
+    "Cafe_Walls",
+    "cafe_shell"
+   ],
+   "materials": [
+    "M_ceiling_dark_ao",
+    "M_vinyl_ao",
+    "M_rgb_magenta",
+    "M_rgb_cyan",
+    "M_black_metal_ao",
+    "M_panel_light",
+    "M_felt_ao",
+    "M_wall_paint_ao"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    10.2,
+    3.4,
+    9.2
+   ],
+   "bounds_min": [
+    -3.5,
+    -0.1,
+    20.5
+   ],
+   "bounds_max": [
+    6.7,
+    3.3,
+    11.3
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "Cafe_Wainscot: duplicate verts=8 loose verts=0",
+      "Cafe_LED_Wainscot: duplicate verts=8 loose verts=0",
+      "Cafe_Cove: duplicate verts=8 loose verts=0",
+      "Cafe_LED_Cove: duplicate verts=8 loose verts=0",
+      "hidden back-to-back faces: Cafe_Walls<->Cafe_Wainscot (24 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_Walls<->Cafe_Cove (18 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_LED_Cove (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_Ceiling<->Cafe_Walls (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_Wainscot (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_Cove (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_Floor<->Cafe_Walls (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_Walls (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Cafe_LED_Wainscot (8 pairs) - delete to save tris",
+      "asset lowest point z=-0.1 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.1,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "LAN Caf\u00e9 room in WORLD space (origin = game origin): floor, walls (0.2 m, centred on the CAFE bounds like the old boxes), ceiling, felt wainscot, RGB LED strips (wainscot + ceiling cove), four ceiling light panels. Physics stays in cafe.ts.",
+   "placed": "world"
+  },
+  "pc_station": {
+   "file": "pc_station.glb",
+   "bytes": 200956,
+   "triangles": 3404,
+   "triangles_by_node": {
+    "Desk_Top": 108,
+    "Desk_Frame": 220,
+    "Desk_RGB": 12,
+    "Monitor_Foot": 44,
+    "Monitor_Neck": 44,
+    "Monitor_Body": 108,
+    "Monitor_Glow": 12,
+    "Station_Screen": 2,
+    "Tower_Case": 108,
+    "Tower_Fans": 384,
+    "Tower_Strip": 12,
+    "Keyboard": 44,
+    "Keyboard_Keys": 44,
+    "Keyboard_Glow": 12,
+    "Mouse": 126,
+    "Mousepad": 12,
+    "Chair_Base": 340,
+    "Chair_Casters": 500,
+    "Chair_Pole": 52,
+    "Chair_Seat": 188,
+    "Chair_SeatBolsters": 216,
+    "Chair_Back": 188,
+    "Chair_Accents": 324,
+    "Chair_Arms": 304
+   },
+   "nodes": [
+    "Chair_Accents",
+    "Chair_Arms",
+    "Chair_Back",
+    "Chair_Base",
+    "Chair_Casters",
+    "Chair_Pole",
+    "Chair_Seat",
+    "Chair_SeatBolsters",
+    "Chair_Swivel",
+    "Desk_Frame",
+    "Desk_RGB",
+    "Desk_Top",
+    "Keyboard",
+    "Keyboard_Glow",
+    "Keyboard_Keys",
+    "Monitor_Body",
+    "Monitor_Foot",
+    "Monitor_Glow",
+    "Monitor_Neck",
+    "Mouse",
+    "Mousepad",
+    "Station_Screen",
+    "Tower_Case",
+    "Tower_Fans",
+    "Tower_Strip",
+    "pc_station"
+   ],
+   "materials": [
+    "M_accent",
+    "M_plastic_dark",
+    "M_leather",
+    "M_black_gloss",
+    "M_chrome",
+    "M_black_metal_ao",
+    "M_rgb_cyan",
+    "M_desk_black_ao",
+    "M_plastic_dark_ao",
+    "M_rgb_magenta",
+    "M_plastic_key",
+    "M_rgb_purple",
+    "M_deskmat",
+    "M_station_screen",
+    "M_black_gloss_ao"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.94,
+    1.328,
+    1.278
+   ],
+   "bounds_min": [
+    -0.47,
+    0.0,
+    0.9527
+   ],
+   "bounds_max": [
+    0.47,
+    1.3283,
+    -0.325
+   ],
+   "colliders": [
+    {
+     "node": "Desk_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.74,
+      -0.0
+     ],
+     "half": [
+      0.45,
+      0.015,
+      0.325
+     ]
+    },
+    {
+     "node": "Monitor_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      1.03,
+      -0.16
+     ],
+     "half": [
+      0.32,
+      0.19,
+      0.015
+     ]
+    },
+    {
+     "node": "Tower_Case",
+     "shape": "box",
+     "center": [
+      0.25,
+      0.225,
+      -0.0
+     ],
+     "half": [
+      0.1,
+      0.225,
+      0.21
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Mouse<->Mousepad (18 pairs) - delete to save tris",
+      "hidden back-to-back faces: Desk_Top<->Mousepad (4 pairs) - delete to save tris",
+      "hidden back-to-back faces: Desk_Frame<->Tower_Case (2 pairs) - delete to save tris",
+      "hidden back-to-back faces: Desk_Top<->Monitor_Foot (2 pairs) - delete to save tris",
+      "hidden back-to-back faces: Keyboard<->Mousepad (2 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "One rentable gaming station: desk 0.9 x 0.65 m (top at 0.755), 27\" monitor, RGB tower under the desk, keyboard, mouse and a racing chair. Origin = floor centre of the desk; the player sits at +Z (chair) facing the monitor at -Z.",
+   "front": "+Z",
+   "screen": "Station_Screen"
+  },
+  "counter": {
+   "file": "counter.glb",
+   "bytes": 244512,
+   "triangles": 1698,
+   "triangles_by_node": {
+    "Counter_Body": 12,
+    "Counter_Slats": 1056,
+    "Counter_Top": 108,
+    "Counter_RGB_Top": 12,
+    "Counter_RGB_Kick": 12,
+    "Till_Base": 88,
+    "Till_Tablet": 44,
+    "Till_Screen": 2,
+    "Till_Reader": 108,
+    "Coffee_Body": 108,
+    "Coffee_Front": 44,
+    "Coffee_Cups": 104
+   },
+   "nodes": [
+    "Coffee_Body",
+    "Coffee_Cups",
+    "Coffee_Front",
+    "Counter_Body",
+    "Counter_RGB_Kick",
+    "Counter_RGB_Top",
+    "Counter_Slats",
+    "Counter_Top",
+    "Till_Base",
+    "Till_Reader",
+    "Till_Screen",
+    "Till_Tablet",
+    "counter"
+   ],
+   "materials": [
+    "M_chrome_ao",
+    "M_ceramic_cream",
+    "M_black_gloss_ao",
+    "M_desk_black_ao",
+    "M_rgb_magenta",
+    "M_rgb_cyan",
+    "M_walnut_ao",
+    "M_quartz_ao",
+    "M_plastic_dark_ao",
+    "M_till_screen"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    2.44,
+    1.415,
+    0.72
+   ],
+   "bounds_min": [
+    -1.22,
+    0.0,
+    0.36
+   ],
+   "bounds_max": [
+    1.22,
+    1.415,
+    -0.36
+   ],
+   "colliders": [
+    {
+     "node": "Counter_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.4825,
+      -0.0
+     ],
+     "half": [
+      1.18,
+      0.4825,
+      0.31
+     ]
+    },
+    {
+     "node": "Counter_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.98,
+      -0.0
+     ],
+     "half": [
+      1.22,
+      0.02,
+      0.36
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Counter_Top<->Coffee_Cups (24 pairs) - delete to save tris",
+      "hidden back-to-back faces: Counter_Top<->Counter_RGB_Top (2 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Service counter 2.4 x 0.7 x 1.0 m with walnut slat front, quartz top, RGB strips, POS till and coffee machine. Origin = floor centre; customer side faces +Z (rotate by PI to face into the caf\u00e9 from the south wall). Till at local x = +0.6.",
+   "front": "+Z"
+  },
+  "snack_shelf": {
+   "file": "snack_shelf.glb",
+   "bytes": 140048,
+   "triangles": 2324,
+   "triangles_by_node": {
+    "Shelf_Frame": 396,
+    "Shelf_LEDs": 48,
+    "Shelf_Header": 12,
+    "Shelf_Products": 1868
+   },
+   "nodes": [
+    "Shelf_Frame",
+    "Shelf_Header",
+    "Shelf_LEDs",
+    "Shelf_Products",
+    "snack_shelf"
+   ],
+   "materials": [
+    "M_black_metal_ao",
+    "M_rgb_magenta",
+    "M_rgb_cyan",
+    "M_snack_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.2,
+    1.8,
+    0.459
+   ],
+   "bounds_min": [
+    -0.6,
+    0.0,
+    0.232
+   ],
+   "bounds_max": [
+    0.6,
+    1.8,
+    -0.2275
+   ],
+   "colliders": [
+    {
+     "node": "Shelf_Frame",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.9,
+      -0.0
+     ],
+     "half": [
+      0.6,
+      0.9,
+      0.2275
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Shelf_Frame<->Shelf_Products (75 pairs) - delete to save tris",
+      "hidden back-to-back faces: Shelf_Frame<->Shelf_LEDs (16 pairs) - delete to save tris",
+      "hidden back-to-back faces: Shelf_Frame (6 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Snack shelf 1.2 x 0.45 x 1.8 m with chips, cans and cup noodles, LED shelf edges. Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "casino_area": {
+   "file": "casino_area.glb",
+   "bytes": 190244,
+   "triangles": 4444,
+   "triangles_by_node": {
+    "Casino_Carpet": 44,
+    "Casino_Stanchions": 3220,
+    "Casino_Ropes": 1180
+   },
+   "nodes": [
+    "Casino_Carpet",
+    "Casino_Ropes",
+    "Casino_Stanchions",
+    "casino_area"
+   ],
+   "materials": [
+    "M_carpet_ao",
+    "M_velvet_ao",
+    "M_brass_ao"
+   ],
+   "images": 4,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    4.3,
+    0.984,
+    2.5
+   ],
+   "bounds_min": [
+    2.05,
+    0.0,
+    14.15
+   ],
+   "bounds_max": [
+    6.35,
+    0.984,
+    11.65
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "Casino_Ropes: duplicate verts=6 loose verts=0"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Casino placeholder in WORLD space: red carpet over CASINO_ROOM, brass stanchions and sagging velvet ropes along the south (z1) and west (x0) edges. Physics (the two rope colliders) stays in cafe.ts.",
+   "placed": "world"
+  },
+  "sign_casino": {
+   "file": "sign_casino.glb",
+   "bytes": 37876,
+   "triangles": 2128,
+   "triangles_by_node": {
+    "Sign_Board": 108,
+    "Sign_Frame": 48,
+    "Sign_Legs": 176,
+    "Sign_Casino": 632,
+    "Sign_Soon": 1164
+   },
+   "nodes": [
+    "Sign_Board",
+    "Sign_Casino",
+    "Sign_Frame",
+    "Sign_Legs",
+    "Sign_Soon",
+    "sign_casino"
+   ],
+   "materials": [
+    "M_black_gloss",
+    "M_glow_gold",
+    "M_black_metal",
+    "M_rgb_cyan"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    1.625,
+    2.303,
+    0.36
+   ],
+   "bounds_min": [
+    -0.8125,
+    0.0,
+    0.18
+   ],
+   "bounds_max": [
+    0.8125,
+    2.3025,
+    -0.18
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Free-standing CASINO / COMING SOON sign, 1.6 x 0.8 m board centred 1.9 m up. Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "sign_lan": {
+   "file": "sign_lan.glb",
+   "bytes": 16856,
+   "triangles": 788,
+   "triangles_by_node": {
+    "Sign_Board": 108,
+    "Sign_Frame": 48,
+    "Sign_Text": 632
+   },
+   "nodes": [
+    "Sign_Board",
+    "Sign_Frame",
+    "Sign_Text",
+    "sign_lan"
+   ],
+   "materials": [
+    "M_black_gloss",
+    "M_rgb_cyan",
+    "M_rgb_magenta"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    2.4,
+    0.6,
+    0.05
+   ],
+   "bounds_min": [
+    -1.2,
+    -0.3,
+    0.0503
+   ],
+   "bounds_max": [
+    1.2,
+    0.3,
+    -0.0
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Sign_Board<->Sign_Text (77 pairs) - delete to save tris",
+      "hidden back-to-back faces: Sign_Frame (8 pairs) - delete to save tris",
+      "asset lowest point z=-0.3 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.3,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Wall-mounted neon sign \"LAN CAF\u00c9\" (2.4 x 0.6 m). Origin = centre of the BACK face (put it on the wall), front +Z.",
+   "front": "+Z"
+  },
+  "sign_garage": {
+   "file": "sign_garage.glb",
+   "bytes": 21124,
+   "triangles": 984,
+   "triangles_by_node": {
+    "Sign_Board": 108,
+    "Sign_Frame": 48,
+    "Sign_Arrow": 24,
+    "Sign_Text": 804
+   },
+   "nodes": [
+    "Sign_Arrow",
+    "Sign_Board",
+    "Sign_Frame",
+    "Sign_Text",
+    "sign_garage"
+   ],
+   "materials": [
+    "M_rgb_cyan",
+    "M_black_gloss",
+    "M_rgb_magenta"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    1.4,
+    0.4,
+    0.051
+   ],
+   "bounds_min": [
+    -0.7,
+    -0.2,
+    0.051
+   ],
+   "bounds_max": [
+    0.7,
+    0.2,
+    -0.0
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Sign_Board<->Sign_Text (112 pairs) - delete to save tris",
+      "hidden back-to-back faces: Sign_Frame (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: Sign_Board<->Sign_Arrow (5 pairs) - delete to save tris",
+      "asset lowest point z=-0.2 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.2,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Wall-mounted neon sign \"GARAGE\" (1.4 x 0.4 m). Origin = centre of the BACK face (put it on the wall), front +Z.",
+   "front": "+Z"
+  },
+  "hatch_pad": {
+   "file": "hatch_pad.glb",
+   "bytes": 18660,
+   "triangles": 572,
+   "triangles_by_node": {
+    "Pad_Base": 192,
+    "Pad_Ring": 192,
+    "Pad_Grate": 128,
+    "Pad_Chevrons": 60
+   },
+   "nodes": [
+    "Pad_Base",
+    "Pad_Chevrons",
+    "Pad_Grate",
+    "Pad_Ring",
+    "hatch_pad"
+   ],
+   "materials": [
+    "M_black_metal",
+    "M_pad_glow",
+    "M_black_gloss"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    1.1,
+    0.036,
+    1.1
+   ],
+   "bounds_min": [
+    -0.55,
+    0.0,
+    0.55
+   ],
+   "bounds_max": [
+    0.55,
+    0.036,
+    -0.55
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Glowing teleport pad (service hatch / way back), radius 0.55 m, 4 cm tall. Origin = floor centre.",
+   "front": "+Z"
+  },
+  "furn_sofa": {
+   "file": "furn_sofa.glb",
+   "bytes": 122252,
+   "triangles": 2052,
+   "triangles_by_node": {
+    "Sofa_Base": 108,
+    "Sofa_Legs": 144,
+    "Sofa_Arms": 376,
+    "Sofa_Back": 188,
+    "Sofa_Seats": 564,
+    "Sofa_BackCushions": 564,
+    "Sofa_Pillow": 108
+   },
+   "nodes": [
+    "Sofa_Arms",
+    "Sofa_Back",
+    "Sofa_BackCushions",
+    "Sofa_Base",
+    "Sofa_Legs",
+    "Sofa_Pillow",
+    "Sofa_Seats",
+    "furn_sofa"
+   ],
+   "materials": [
+    "M_sofa_ao",
+    "M_brass",
+    "M_accent_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.96,
+    0.8,
+    0.96
+   ],
+   "bounds_min": [
+    -0.98,
+    0.0,
+    0.48
+   ],
+   "bounds_max": [
+    0.98,
+    0.8003,
+    -0.48
+   ],
+   "colliders": [
+    {
+     "node": "Sofa_Base",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.17,
+      -0.0
+     ],
+     "half": [
+      0.96,
+      0.1,
+      0.45
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Sofa_Legs<->Sofa_Arms (46 pairs) - delete to save tris",
+      "hidden back-to-back faces: Sofa_Base<->Sofa_Back (2 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Build-mode Sofa (1.96 x 0.96 x 0.8 m). Origin = floor centre, front +Z.",
+   "front": "+Z"
+  },
+  "furn_table": {
+   "file": "furn_table.glb",
+   "bytes": 170272,
+   "triangles": 328,
+   "triangles_by_node": {
+    "Table_Top": 140,
+    "Table_Legs": 144,
+    "Table_Shelf": 44
+   },
+   "nodes": [
+    "Table_Legs",
+    "Table_Shelf",
+    "Table_Top",
+    "furn_table"
+   ],
+   "materials": [
+    "M_black_metal_ao",
+    "M_walnut_ao"
+   ],
+   "images": 4,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.96,
+    0.455,
+    0.96
+   ],
+   "bounds_min": [
+    -0.48,
+    -0.005,
+    0.48
+   ],
+   "bounds_max": [
+    0.48,
+    0.45,
+    -0.48
+   ],
+   "colliders": [
+    {
+     "node": "Table_Top",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.43,
+      -0.0
+     ],
+     "half": [
+      0.48,
+      0.02,
+      0.48
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.005 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.005,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Build-mode Coffee Table (0.96 x 0.96 x 0.45 m). Origin = floor centre.",
+   "front": "+Z"
+  },
+  "furn_bookshelf": {
+   "file": "furn_bookshelf.glb",
+   "bytes": 133244,
+   "triangles": 1474,
+   "triangles_by_node": {
+    "Bookshelf_Frame": 352,
+    "Bookshelf_Books": 910,
+    "Bookshelf_Deco": 212
+   },
+   "nodes": [
+    "Bookshelf_Books",
+    "Bookshelf_Deco",
+    "Bookshelf_Frame",
+    "furn_bookshelf"
+   ],
+   "materials": [
+    "M_books_ao",
+    "M_ceramic_black",
+    "M_shelf_wood_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.46,
+    1.8,
+    0.46
+   ],
+   "bounds_min": [
+    -0.73,
+    0.0,
+    0.23
+   ],
+   "bounds_max": [
+    0.73,
+    1.8,
+    -0.23
+   ],
+   "colliders": [
+    {
+     "node": "Bookshelf_Frame",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.9,
+      -0.0
+     ],
+     "half": [
+      0.73,
+      0.9,
+      0.23
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Bookshelf_Frame<->Bookshelf_Deco (10 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Build-mode Bookshelf (1.46 x 0.46 x 1.8 m). Origin = floor centre, open side +Z.",
+   "front": "+Z"
+  },
+  "furn_rug": {
+   "file": "furn_rug.glb",
+   "bytes": 78764,
+   "triangles": 140,
+   "triangles_by_node": {
+    "Rug": 140
+   },
+   "nodes": [
+    "Rug",
+    "furn_rug"
+   ],
+   "materials": [
+    "M_rug_cafe"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.96,
+    0.015,
+    1.46
+   ],
+   "bounds_min": [
+    -0.98,
+    0.0,
+    0.73
+   ],
+   "bounds_max": [
+    0.98,
+    0.015,
+    -0.73
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Build-mode Rug (1.96 x 1.46 m, 15 mm). Origin = floor centre.",
+   "front": "+Z"
+  },
+  "furn_plant": {
+   "file": "furn_plant.glb",
+   "bytes": 33184,
+   "triangles": 936,
+   "triangles_by_node": {
+    "Plant_Pot": 288,
+    "Plant_Soil": 76,
+    "Plant_Blades": 572
+   },
+   "nodes": [
+    "Plant_Blades",
+    "Plant_Pot",
+    "Plant_Soil",
+    "furn_plant"
+   ],
+   "materials": [
+    "M_books",
+    "M_ceramic_black",
+    "M_soil"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.41,
+    1.238,
+    0.41
+   ],
+   "bounds_min": [
+    -0.205,
+    0.0,
+    0.205
+   ],
+   "bounds_max": [
+    0.205,
+    1.2375,
+    -0.205
+   ],
+   "colliders": [
+    {
+     "node": "Plant_Pot",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.215,
+      -0.0
+     ],
+     "radius": 0.205,
+     "halfHeight": 0.215
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Build-mode Big Plant: snake plant in a black ceramic pot, 1.3 m. Origin = floor centre.",
+   "front": "+Z"
+  },
+  "furn_bed": {
+   "file": "furn_bed.glb",
+   "bytes": 221996,
+   "triangles": 984,
+   "triangles_by_node": {
+    "Bed_Frame": 108,
+    "Bed_Legs": 176,
+    "Bed_Headboard": 188,
+    "Bed_Mattress": 188,
+    "Bed_Duvet": 108,
+    "Bed_Pillows": 216
+   },
+   "nodes": [
+    "Bed_Duvet",
+    "Bed_Frame",
+    "Bed_Headboard",
+    "Bed_Legs",
+    "Bed_Mattress",
+    "Bed_Pillows",
+    "furn_bed"
+   ],
+   "materials": [
+    "M_duvet_ao",
+    "M_walnut_ao",
+    "M_sofa_ao",
+    "M_black_metal",
+    "M_sheet_ao"
+   ],
+   "images": 5,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.96,
+    0.95,
+    1.46
+   ],
+   "bounds_min": [
+    -0.98,
+    0.0,
+    0.73
+   ],
+   "bounds_max": [
+    0.98,
+    0.95,
+    -0.73
+   ],
+   "colliders": [
+    {
+     "node": "Bed_Frame",
+     "shape": "box",
+     "center": [
+      0.03,
+      0.17,
+      -0.0
+     ],
+     "half": [
+      0.95,
+      0.13,
+      0.73
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Build-mode Bed (1.96 long (X) x 1.46 wide x 0.6 m, headboard 0.95 m at -X). Origin = floor centre.",
+   "front": "+Z"
+  },
+  "furn_arcade": {
+   "file": "furn_arcade.glb",
+   "bytes": 44728,
+   "triangles": 452,
+   "triangles_by_node": {
+    "Arcade_Sides": 72,
+    "Arcade_Core": 36,
+    "Arcade_Screen": 2,
+    "Arcade_Marquee": 2,
+    "Arcade_Buttons": 176,
+    "Arcade_Stick": 128,
+    "Arcade_RGB": 24,
+    "Arcade_Coin": 12
+   },
+   "nodes": [
+    "Arcade_Buttons",
+    "Arcade_Coin",
+    "Arcade_Core",
+    "Arcade_Marquee",
+    "Arcade_RGB",
+    "Arcade_Screen",
+    "Arcade_Sides",
+    "Arcade_Stick",
+    "furn_arcade"
+   ],
+   "materials": [
+    "M_btn_red",
+    "M_glow_gold",
+    "M_desk_black_ao",
+    "M_marquee",
+    "M_rgb_magenta",
+    "M_arcade_screen",
+    "M_arcade_blue_ao",
+    "M_black_gloss"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.724,
+    1.7,
+    0.73
+   ],
+   "bounds_min": [
+    -0.362,
+    0.0,
+    0.38
+   ],
+   "bounds_max": [
+    0.362,
+    1.7,
+    -0.35
+   ],
+   "colliders": [
+    {
+     "node": "Arcade_Sides",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.85,
+      0.015
+     ],
+     "half": [
+      0.36,
+      0.85,
+      0.365
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Arcade_Sides<->Arcade_Core (16 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Build-mode Arcade Cabinet (0.72 wide, 0.75 deep, 1.7 m). Origin = floor centre, screen faces +Z.",
+   "front": "+Z"
+  },
+  "furn_lamp": {
+   "file": "furn_lamp.glb",
+   "bytes": 17188,
+   "triangles": 496,
+   "triangles_by_node": {
+    "Lamp_Base": 144,
+    "Lamp_Pole": 36,
+    "Lamp_Shade": 224,
+    "Lamp_Diffuser": 92
+   },
+   "nodes": [
+    "Lamp_Base",
+    "Lamp_Diffuser",
+    "Lamp_Pole",
+    "Lamp_Shade",
+    "furn_lamp"
+   ],
+   "materials": [
+    "M_black_metal",
+    "M_glow_warm",
+    "M_brass",
+    "M_shade_cream"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    0.4,
+    1.6,
+    0.4
+   ],
+   "bounds_min": [
+    -0.2,
+    0.0,
+    0.2
+   ],
+   "bounds_max": [
+    0.2,
+    1.6,
+    -0.2
+   ],
+   "colliders": [
+    {
+     "node": "Lamp_Base",
+     "shape": "cylinder",
+     "center": [
+      0.0,
+      0.015,
+      -0.0
+     ],
+     "radius": 0.17,
+     "halfHeight": 0.015
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Build-mode Floor Lamp, 1.6 m, warm glowing drum shade. Origin = floor centre.",
+   "front": "+Z"
+  },
+  "coin": {
+   "file": "coin.glb",
+   "bytes": 19476,
+   "triangles": 320,
+   "triangles_by_node": {
+    "Coin": 320
+   },
+   "nodes": [
+    "Coin",
+    "coin"
+   ],
+   "materials": [
+    "M_coin"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.07,
+    0.009,
+    0.07
+   ],
+   "bounds_min": [
+    -0.035,
+    -0.0045,
+    0.035
+   ],
+   "bounds_max": [
+    0.035,
+    0.0045,
+    -0.035
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.0045 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0045,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Coin r 35 mm x 9 mm (Rapier cylinder 0.0045 / 0.035). ONE mesh, ONE material: use with InstancedMesh. Origin = centre.",
+   "front": "+Y faces"
+  },
+  "bill": {
+   "file": "bill.glb",
+   "bytes": 11144,
+   "triangles": 24,
+   "triangles_by_node": {
+    "Bill": 24
+   },
+   "nodes": [
+    "Bill",
+    "bill"
+   ],
+   "materials": [
+    "M_bill"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.15,
+    0.028,
+    0.073
+   ],
+   "bounds_min": [
+    -0.075,
+    -0.0141,
+    0.0366
+   ],
+   "bounds_max": [
+    0.075,
+    0.0141,
+    -0.0366
+   ],
+   "colliders": [],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.0141 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0141,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Bill bundle 0.15 x 0.025 x 0.07 m with a paper band (Rapier cuboid 0.075/0.0125/0.035). ONE mesh, ONE material (atlas): use with InstancedMesh. Origin = centre.",
+   "front": "n/a"
+  },
+  "toy_duck": {
+   "file": "toy_duck.glb",
+   "bytes": 19300,
+   "triangles": 918,
+   "triangles_by_node": {
+    "Duck_Body": 746,
+    "Duck_Beak": 44,
+    "Duck_Eyes": 128
+   },
+   "nodes": [
+    "Duck_Beak",
+    "Duck_Body",
+    "Duck_Eyes",
+    "toy_duck"
+   ],
+   "materials": [
+    "M_duck_orange",
+    "M_duck_yellow",
+    "M_black_gloss"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.112,
+    0.15,
+    0.199
+   ],
+   "bounds_min": [
+    -0.0558,
+    -0.0684,
+    0.108
+   ],
+   "bounds_max": [
+    0.0558,
+    0.082,
+    -0.091
+   ],
+   "colliders": [
+    {
+     "node": "Duck_Body",
+     "shape": "box",
+     "center": [
+      -0.0,
+      0.0068,
+      -0.002
+     ],
+     "half": [
+      0.0558,
+      0.0752,
+      0.089
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.0684 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0684,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Escaped rubber duck ~15 cm, fits a Rapier ball r 0.07. Origin = ball centre (NOT the base), beak toward +Z.",
+   "front": "+Z"
+  },
+  "toy_sock": {
+   "file": "toy_sock.glb",
+   "bytes": 50624,
+   "triangles": 396,
+   "triangles_by_node": {
+    "Sock": 396
+   },
+   "nodes": [
+    "Sock",
+    "toy_sock"
+   ],
+   "materials": [
+    "M_sock"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.232,
+    0.096,
+    0.037
+   ],
+   "bounds_min": [
+    -0.115,
+    -0.0643,
+    0.0187
+   ],
+   "bounds_max": [
+    0.1174,
+    0.0314,
+    -0.0187
+   ],
+   "colliders": [
+    {
+     "node": "Sock",
+     "shape": "box",
+     "center": [
+      0.0012,
+      -0.0164,
+      -0.0
+     ],
+     "half": [
+      0.1162,
+      0.0478,
+      0.0187
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.0643 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0643,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Escaped striped sock ~23 cm along X, fits a Rapier capsule (half 0.08, r 0.035) along X. Origin = capsule centre.",
+   "front": "+Z"
+  },
+  "toy_remote": {
+   "file": "toy_remote.glb",
+   "bytes": 29244,
+   "triangles": 1032,
+   "triangles_by_node": {
+    "Remote_Body": 188,
+    "Remote_Power": 44,
+    "Remote_Buttons": 788,
+    "Remote_IR": 12
+   },
+   "nodes": [
+    "Remote_Body",
+    "Remote_Buttons",
+    "Remote_IR",
+    "Remote_Power",
+    "toy_remote"
+   ],
+   "materials": [
+    "M_plastic_dark",
+    "M_rubber_grey",
+    "M_black_gloss",
+    "M_btn_red"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.055,
+    0.029,
+    0.197
+   ],
+   "bounds_min": [
+    -0.0275,
+    -0.013,
+    0.0995
+   ],
+   "bounds_max": [
+    0.0275,
+    0.0162,
+    -0.0975
+   ],
+   "colliders": [
+    {
+     "node": "Remote_Body",
+     "shape": "box",
+     "center": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "half": [
+      0.0275,
+      0.013,
+      0.0975
+     ]
+    }
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Remote_Body<->Remote_Buttons (32 pairs) - delete to save tris",
+      "asset lowest point z=-0.013 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.013,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Escaped TV remote 0.055 x 0.026 x 0.195 m (Rapier cuboid 0.03/0.015/0.1). Origin = centre, IR end toward +Z.",
+   "front": "+Z"
+  }
+ }
+}

@@ -30,6 +30,7 @@ import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
 import { preloadCharacters } from './assets/characters';
+import { preloadCafeAssets } from './assets/cafe';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -230,6 +231,7 @@ export class World {
     void preloadCharacters();
     const R = await initRapier();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
+    await preloadCafeAssets();
     onProgress(1);
     const gfx = new Graphics(canvas, game.state.settings.quality ?? 'auto');
     const renderer = gfx.renderer;
