@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mat, rbox, shadowed } from '../room';
 import { signTex } from './textures';
+import { garageAsset } from '../assets/garage';
 
 /** How a garage eBuy item shows up in the world. */
 export interface GaragePropSpec {
@@ -80,6 +81,7 @@ export const GARAGE_PROPS: Record<string, GaragePropSpec> = {
         new THREE.PlaneGeometry(1.4, 0.45),
         new THREE.MeshBasicMaterial({ map: signTex([{ text: 'OPEN 24/7', size: 110, color: '#ff4fd8' }], 'rgba(10,0,20,0.6)', '#3bf0ff', 640), transparent: true, toneMapped: false }),
       );
+      sign.name = 'decal';
       g.add(sign);
       return g;
     },
@@ -123,6 +125,7 @@ export const GARAGE_PROPS: Record<string, GaragePropSpec> = {
       }
       const label = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.14), new THREE.MeshBasicMaterial({ map: signTex([{ text: 'GREASE', size: 80, color: '#fff' }], '#1864ab', '#fff', 320) }));
       label.position.set(0, 0.28, 0.172);
+      label.name = 'decal';
       g.add(label);
       return g;
     },
@@ -199,6 +202,7 @@ export const GARAGE_PROPS: Record<string, GaragePropSpec> = {
       const bolt = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.1), new THREE.MeshBasicMaterial({ map: signTex([{ text: '⚡', size: 160, color: '#ffd43b' }], 'rgba(0,0,0,0)', 'rgba(0,0,0,0)', 256), transparent: true }));
       bolt.position.set(0, 0.14, -0.081);
       bolt.rotation.y = Math.PI;
+      bolt.name = 'decal';
       g.add(bolt);
       return g;
     },
@@ -215,10 +219,30 @@ export const GARAGE_PROPS: Record<string, GaragePropSpec> = {
   },
 };
 
+/** How far the procedural decals (labels, stickers) move out along their normal to clear the Blender model. */
+const DECAL_OUT: Record<string, number> = { g_grease: 0.006, g_robo_battery: 0.008 };
+
+/** The Blender model of a prop with the procedural decals (labels, the neon text) moved onto it. */
+function glbProp(id: string, spec: GaragePropSpec): THREE.Group | null {
+  const glb = garageAsset(id);
+  if (!glb) return null;
+  const decals: THREE.Object3D[] = [];
+  spec.build().traverse((o) => o.name === 'decal' && decals.push(o));
+  const n = new THREE.Vector3();
+  for (const d of decals) {
+    d.position.add(n.set(0, 0, 1).applyQuaternion(d.quaternion).multiplyScalar(DECAL_OUT[id] ?? 0));
+    glb.add(d);
+  }
+  const led = glb.getObjectByName('g_camera__rec');
+  if (led) led.name = 'rec';
+  if (id === 'g_disco_lamp') glb.traverse((o) => (o.name = 'noshadow'));
+  return glb;
+}
+
 export function buildGarageProp(id: string): THREE.Group | null {
   const spec = GARAGE_PROPS[id];
   if (!spec) return null;
-  const g = shadowed(spec.build());
-  g.traverse((o) => o.name === 'noshadow' && (o.castShadow = false));
+  const g = shadowed(glbProp(id, spec) ?? spec.build());
+  g.traverse((o) => (o.name === 'noshadow' || o.name === 'decal') && (o.castShadow = false));
   return g;
 }

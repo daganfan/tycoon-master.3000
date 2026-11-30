@@ -32,6 +32,7 @@ import { loadRoomAssets } from './roomAssets';
 import { preloadBedroomAssets } from './assets/bedroom';
 import { preloadCharacters } from './assets/characters';
 import { preloadCafeAssets } from './assets/cafe';
+import { preloadGarageAssets } from './assets/garage';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -231,6 +232,7 @@ export class World {
   static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
     void preloadCharacters();
     const R = await initRapier();
+    const garageAssets = preloadGarageAssets();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     await preloadBedroomAssets();
     await preloadCafeAssets();
@@ -250,6 +252,7 @@ export class World {
     // move built content into the world's scene
     while (scene.children.length) w.scene.add(scene.children[0]!);
     w.setupLights();
+    await garageAssets;
     w.garage = new Garage(w);
     w.cafe = new CafeWorld(w);
     w.setupFixtures();

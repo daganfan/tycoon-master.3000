@@ -1,0 +1,1510 @@
+{
+ "generator": "tools/blender/build_garage.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres. Each item is a top-level node under the file root; its translation is only the build layout (reset it to 0). Inside an item: origin at the base centre in game axes, unless `use` says otherwise. garage_shell items are in WORLD space (translation 0).",
+ "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression), WebP textures. Baked AO in occlusionTexture on TEXCOORD_1.",
+ "tint_note": "M_g_paint_tint*/M_g_plastic_tint* are white enamel/plastic meant to be recoloured per instance (material.color).",
+ "total_bytes": 3662904,
+ "files": {
+  "garage_factory": {
+   "file": "garage_factory.glb",
+   "bytes": 1565644,
+   "triangles": 31058,
+   "materials": [
+    "M_g_paint_ao",
+    "M_g_steel_ao",
+    "M_g_rubber_ao",
+    "M_g_belt_ao",
+    "M_g_mirror",
+    "M_g_glow_green",
+    "M_g_paint_tint_ao",
+    "M_g_hazard_ao",
+    "M_g_iron_ao",
+    "M_g_glow_fire",
+    "M_g_plastic_ao",
+    "M_g_glow_neon",
+    "M_g_glow_pad",
+    "M_g_glow_red",
+    "M_g_glow_cyan",
+    "M_g_gold_ao",
+    "M_g_film_ao"
+   ],
+   "images": 13,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "items": {
+    "belt": {
+     "node": "belt",
+     "triangles": 4438,
+     "parts": [
+      "belt__Channel",
+      "belt__Guard",
+      "belt__Bolts",
+      "belt__Bed",
+      "belt__Rollers",
+      "belt__Bearings",
+      "belt__Return",
+      "belt__Legs",
+      "belt__Surface"
+     ],
+     "pivots": [],
+     "size_m": [
+      6.05,
+      0.555,
+      0.78
+     ],
+     "bounds_min": [
+      -3.025,
+      0.0,
+      0.39
+     ],
+     "bounds_max": [
+      3.025,
+      0.555,
+      -0.39
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: belt__Channel<->belt__Bearings (8 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Conveyor belt, one per line. Origin = floor under the belt centre; runs along X.",
+     "animated": {
+      "belt__Surface": "scroll material map (+normalMap) offset.x like the procedural belt texture; UV u = x / 0.5 m"
+     },
+     "budget": 5000
+    },
+    "dropper": {
+     "node": "dropper",
+     "triangles": 2472,
+     "parts": [
+      "dropper__Frame",
+      "dropper__FootBolts",
+      "dropper__Bin",
+      "dropper__Rim",
+      "dropper__Funnel",
+      "dropper__BeaconBase",
+      "dropper__Beacon"
+     ],
+     "pivots": [
+      "dropper__Hopper"
+     ],
+     "size_m": [
+      0.512,
+      1.97,
+      1.14
+     ],
+     "bounds_min": [
+      -0.256,
+      0.0,
+      0.57
+     ],
+     "bounds_max": [
+      0.256,
+      1.97,
+      -0.57
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Scrap dropper gantry. Origin = floor centre (the drop point). Hopper node bobs on a drop; its bin material (M_g_paint_tint*) is recoloured per dropper.",
+     "animated": {
+      "dropper__Hopper": "pivot at y=1.5"
+     },
+     "icon": {
+      "y": 0.22,
+      "z": 0.26,
+      "size": 0.3
+     },
+     "budget": 5000
+    },
+    "dropper_mega": {
+     "node": "dropper_mega",
+     "triangles": 2516,
+     "parts": [
+      "dropper_mega__Frame",
+      "dropper_mega__FootBolts",
+      "dropper_mega__Bin",
+      "dropper_mega__Rim",
+      "dropper_mega__Funnel",
+      "dropper_mega__BeaconBase",
+      "dropper_mega__Beacon",
+      "dropper_mega__Hazard"
+     ],
+     "pivots": [
+      "dropper_mega__Hopper"
+     ],
+     "size_m": [
+      0.732,
+      2.32,
+      1.14
+     ],
+     "bounds_min": [
+      -0.366,
+      0.0,
+      0.57
+     ],
+     "bounds_max": [
+      0.366,
+      2.32,
+      -0.57
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: dropper_mega__Bin<->dropper_mega__Funnel (14 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Scrap dropper gantry. Origin = floor centre (the drop point). Hopper node bobs on a drop; its bin material (M_g_paint_tint*) is recoloured per dropper.",
+     "animated": {
+      "dropper_mega__Hopper": "pivot at y=1.7"
+     },
+     "icon": {
+      "y": 0.3,
+      "z": 0.37,
+      "size": 0.42
+     },
+     "budget": 5000
+    },
+    "up_paint": {
+     "node": "up_paint",
+     "triangles": 1620,
+     "parts": [
+      "up_paint__Frame",
+      "up_paint__Stripes",
+      "up_paint__Emitters",
+      "up_paint__JBox",
+      "up_paint__Nozzles",
+      "up_paint__Cans"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.24,
+      1.32,
+      1.02
+     ],
+     "bounds_min": [
+      -0.12,
+      0.0,
+      0.51
+     ],
+     "bounds_max": [
+      0.12,
+      1.32,
+      -0.51
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: up_paint__Frame<->up_paint__Nozzles (23 pairs) - delete to save tris",
+       "hidden back-to-back faces: up_paint__Frame<->up_paint__JBox (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Upgrader gate (paint). Origin = floor centre; items pass along X between the posts. The curtain and the signs stay procedural."
+    },
+    "up_gold": {
+     "node": "up_gold",
+     "triangles": 1700,
+     "parts": [
+      "up_gold__Frame",
+      "up_gold__Stripes",
+      "up_gold__Emitters",
+      "up_gold__JBox",
+      "up_gold__Coils"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.24,
+      1.29,
+      1.02
+     ],
+     "bounds_min": [
+      -0.12,
+      0.0,
+      0.51
+     ],
+     "bounds_max": [
+      0.12,
+      1.29,
+      -0.51
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: up_gold__Frame<->up_gold__JBox (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Upgrader gate (gold). Origin = floor centre; items pass along X between the posts. The curtain and the signs stay procedural."
+    },
+    "up_wrap": {
+     "node": "up_wrap",
+     "triangles": 1548,
+     "parts": [
+      "up_wrap__Frame",
+      "up_wrap__Stripes",
+      "up_wrap__Emitters",
+      "up_wrap__JBox",
+      "up_wrap__Roll",
+      "up_wrap__Core",
+      "up_wrap__Brackets"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.39,
+      1.38,
+      1.02
+     ],
+     "bounds_min": [
+      -0.12,
+      0.0,
+      0.51
+     ],
+     "bounds_max": [
+      0.27,
+      1.38,
+      -0.51
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: up_wrap__Frame<->up_wrap__JBox (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Upgrader gate (wrap). Origin = floor centre; items pass along X between the posts. The curtain and the signs stay procedural."
+    },
+    "up_hat": {
+     "node": "up_hat",
+     "triangles": 1960,
+     "parts": [
+      "up_hat__Frame",
+      "up_hat__Stripes",
+      "up_hat__Emitters",
+      "up_hat__JBox",
+      "up_hat__Hat"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.597,
+      1.602,
+      1.02
+     ],
+     "bounds_min": [
+      -0.2983,
+      0.0,
+      0.51
+     ],
+     "bounds_max": [
+      0.2983,
+      1.6021,
+      -0.51
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: up_hat__Frame<->up_hat__JBox (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Upgrader gate (hat). Origin = floor centre; items pass along X between the posts. The curtain and the signs stay procedural."
+    },
+    "furnace": {
+     "node": "furnace",
+     "triangles": 3924,
+     "parts": [
+      "furnace__Body",
+      "furnace__Seams",
+      "furnace__Bands",
+      "furnace__Rivets",
+      "furnace__Feet",
+      "furnace__MouthFrames",
+      "furnace__Mouths",
+      "furnace__Hoods",
+      "furnace__Chimney",
+      "furnace__Hatch",
+      "furnace__Dial",
+      "furnace__DialFace"
+     ],
+     "pivots": [],
+     "size_m": [
+      1.553,
+      3.1,
+      3.14
+     ],
+     "bounds_min": [
+      -0.8726,
+      0.0,
+      1.57
+     ],
+     "bounds_max": [
+      0.68,
+      3.1,
+      -1.57
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Scrap furnace. Origin = floor centre at FURNACE (x, z); mouths face -X at the belt lines. Mouth glow material M_g_glow_fire is animated (emissiveIntensity).",
+     "animated": {
+      "furnace__Mouths": "emissive flicker"
+     },
+     "label": {
+      "x": -0.65,
+      "y": 1.32
+     },
+     "budget": 5000
+    },
+    "tank": {
+     "node": "tank",
+     "triangles": 1688,
+     "parts": [
+      "tank__Base",
+      "tank__Struts",
+      "tank__CapBolts",
+      "tank__Pipe",
+      "tank__Valve"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.969,
+      1.892,
+      0.878
+     ],
+     "bounds_min": [
+      -0.53,
+      0.0,
+      0.439
+     ],
+     "bounds_max": [
+      0.439,
+      1.892,
+      -0.439
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Melt tank frame. Origin = floor centre at TANK (x, z). Glass and liquid stay procedural (animated fill)."
+    },
+    "robot": {
+     "node": "robot",
+     "triangles": 2652,
+     "parts": [
+      "robot__Body",
+      "robot__Head",
+      "robot__Trim",
+      "robot__Visor",
+      "robot__Chest",
+      "robot__Bulb",
+      "robot__Wheels",
+      "robot__Hubs",
+      "robot__ArmL.001",
+      "robot__ArmR.001"
+     ],
+     "pivots": [
+      "robot__ArmL",
+      "robot__ArmR"
+     ],
+     "size_m": [
+      0.47,
+      0.9,
+      0.293
+     ],
+     "bounds_min": [
+      -0.235,
+      0.0,
+      0.14
+     ],
+     "bounds_max": [
+      0.235,
+      0.9,
+      -0.153
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: robot__Body<->robot__Trim (15 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Helper robot. Origin = floor centre; faces -Z (visor). Arms are pivots at the shoulders.",
+     "animated": {
+      "robot__ArmL": "pivot (-0.2, 0.44, 0), rotation.x",
+      "robot__ArmR": "pivot (0.2, 0.44, 0), rotation.x"
+     },
+     "budget": 5000
+    },
+    "speed": {
+     "node": "speed",
+     "triangles": 1148,
+     "parts": [
+      "speed__Housing",
+      "speed__Fins",
+      "speed__Guard",
+      "speed__Box",
+      "speed__Fan.001"
+     ],
+     "pivots": [
+      "speed__Fan"
+     ],
+     "size_m": [
+      0.397,
+      0.355,
+      0.455
+     ],
+     "bounds_min": [
+      -0.2267,
+      0.0,
+      0.255
+     ],
+     "bounds_max": [
+      0.17,
+      0.355,
+      -0.2
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: speed__Housing<->speed__Fan.001 (12 pairs) - delete to save tris",
+       "hidden back-to-back faces: speed__Housing<->speed__Fins (6 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Belt speed motor (one per line). Origin = floor centre; fan on -X spins about X. Housing material M_g_paint_tint* is recoloured per level.",
+     "animated": {
+      "speed__Fan": "pivot (-0.17, 0.18, 0), rotation.x"
+     }
+    },
+    "pad": {
+     "node": "pad",
+     "triangles": 916,
+     "parts": [
+      "pad__Ring",
+      "pad__Bolts",
+      "pad__Disc"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.98,
+      0.065,
+      0.98
+     ],
+     "bounds_min": [
+      -0.49,
+      0.0,
+      0.49
+     ],
+     "bounds_max": [
+      0.49,
+      0.065,
+      -0.49
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Purchase/collect/rebirth pad base, radius 0.4 (scale XZ by 1.25 for the 0.5 m pads). pad__Disc gets the game's glowing top material.",
+     "animated": {
+      "pad__Disc": "material swapped for the pad state"
+     }
+    },
+    "deco_rails": {
+     "node": "deco_rails",
+     "triangles": 2416,
+     "parts": [
+      "deco_rails__Posts",
+      "deco_rails__Rails",
+      "deco_rails__Flanges",
+      "deco_rails__Bolts"
+     ],
+     "pivots": [],
+     "size_m": [
+      6.39,
+      0.915,
+      0.14
+     ],
+     "bounds_min": [
+      -3.195,
+      0.0,
+      0.07
+     ],
+     "bounds_max": [
+      3.195,
+      0.915,
+      -0.07
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Safety rails (deco_rails). Origin = floor at the rail centre ((plot.x0 + 4.2) / 2, plot.z1 + 0.12).",
+     "budget": 5000
+    },
+    "neon_32": {
+     "node": "neon_32",
+     "triangles": 708,
+     "parts": [
+      "neon_32__Tube",
+      "neon_32__Clips"
+     ],
+     "pivots": [],
+     "size_m": [
+      3.18,
+      0.08,
+      0.094
+     ],
+     "bounds_min": [
+      -1.59,
+      -0.04,
+      0.0311
+     ],
+     "bounds_max": [
+      1.59,
+      0.04,
+      -0.063
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: neon_32__Clips (20 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "3.2 m neon tube on wall clips (deco_neon). Origin = tube centre; runs along X, wall on -Z. Tube material M_g_glow_neon: the game sets its emissive colour."
+    },
+    "neon_36": {
+     "node": "neon_36",
+     "triangles": 708,
+     "parts": [
+      "neon_36__Tube",
+      "neon_36__Clips"
+     ],
+     "pivots": [],
+     "size_m": [
+      3.58,
+      0.08,
+      0.094
+     ],
+     "bounds_min": [
+      -1.79,
+      -0.04,
+      0.0311
+     ],
+     "bounds_max": [
+      1.79,
+      0.04,
+      -0.063
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: neon_36__Clips (20 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "3.6 m neon tube on wall clips (deco_neon). Origin = tube centre; runs along X, wall on -Z. Tube material M_g_glow_neon: the game sets its emissive colour."
+    },
+    "neon_20": {
+     "node": "neon_20",
+     "triangles": 532,
+     "parts": [
+      "neon_20__Tube",
+      "neon_20__Clips"
+     ],
+     "pivots": [],
+     "size_m": [
+      1.98,
+      0.08,
+      0.094
+     ],
+     "bounds_min": [
+      -0.99,
+      -0.04,
+      0.0311
+     ],
+     "bounds_max": [
+      0.99,
+      0.04,
+      -0.063
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: neon_20__Clips (12 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "2.0 m neon tube on wall clips (deco_neon). Origin = tube centre; runs along X, wall on -Z. Tube material M_g_glow_neon: the game sets its emissive colour."
+    },
+    "disco": {
+     "node": "disco",
+     "triangles": 112,
+     "parts": [
+      "disco__Ball.001",
+      "disco__Hanger"
+     ],
+     "pivots": [
+      "disco__Ball"
+     ],
+     "size_m": [
+      0.418,
+      0.765,
+      0.44
+     ],
+     "bounds_min": [
+      -0.2092,
+      -0.22,
+      0.22
+     ],
+     "bounds_max": [
+      0.2092,
+      0.545,
+      -0.22
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Disco ball (deco_neon). Origin = ball centre; Ball node spins about Y; hanger reaches 0.545 m up.",
+     "animated": {
+      "disco__Ball": "rotation.y; mirror material emissive is animated"
+     }
+    }
+   }
+  },
+  "garage_props": {
+   "file": "garage_props.glb",
+   "bytes": 668120,
+   "triangles": 8416,
+   "materials": [
+    "M_g_plastic_ao",
+    "M_g_glow_cyan",
+    "M_g_glow_red",
+    "M_g_rubber_ao",
+    "M_g_glow_green",
+    "M_g_film_ao",
+    "M_g_glow_panel",
+    "M_g_paint_ao",
+    "M_g_steel_ao",
+    "M_g_glow_heat",
+    "M_g_glow_fridge",
+    "M_g_can_ao",
+    "M_g_glass",
+    "M_g_chrome_ao"
+   ],
+   "images": 7,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "items": {
+    "g_power_strip": {
+     "node": "g_power_strip",
+     "triangles": 472,
+     "parts": [
+      "g_power_strip__Body",
+      "g_power_strip__Sockets",
+      "g_power_strip__Switch",
+      "g_power_strip__Cable"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.214,
+      0.06,
+      0.516
+     ],
+     "bounds_min": [
+      -0.05,
+      0.0,
+      0.2
+     ],
+     "bounds_max": [
+      0.1642,
+      0.06,
+      -0.3156
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Power strip on the bench. Origin = base centre; long axis Z, switch at +Z."
+    },
+    "g_shop_vac": {
+     "node": "g_shop_vac",
+     "triangles": 1376,
+     "parts": [
+      "g_shop_vac__Drum",
+      "g_shop_vac__Lid",
+      "g_shop_vac__Casters",
+      "g_shop_vac__Hose",
+      "g_shop_vac__Magnet"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.503,
+      0.665,
+      0.442
+     ],
+     "bounds_min": [
+      -0.1986,
+      0.0,
+      0.2431
+     ],
+     "bounds_max": [
+      0.304,
+      0.6654,
+      -0.1986
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "g_shop_vac__Lid: duplicate verts=28 loose verts=0"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Shop vac with a magnet. Origin = floor centre."
+    },
+    "g_heater": {
+     "node": "g_heater",
+     "triangles": 560,
+     "parts": [
+      "g_heater__Body",
+      "g_heater__Feet",
+      "g_heater__Glow",
+      "g_heater__Grille",
+      "g_heater__Handle"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.3,
+      0.51,
+      0.24
+     ],
+     "bounds_min": [
+      -0.15,
+      0.0,
+      0.12
+     ],
+     "bounds_max": [
+      0.15,
+      0.5104,
+      -0.12
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: g_heater__Glow<->g_heater__Grille (6 pairs) - delete to save tris",
+       "hidden back-to-back faces: g_heater__Body<->g_heater__Grille (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Space heater, grille faces +Z. Origin = floor centre."
+    },
+    "g_neon": {
+     "node": "g_neon",
+     "triangles": 200,
+     "parts": [
+      "g_neon__Board",
+      "g_neon__Standoffs",
+      "g_neon__Transformer"
+     ],
+     "pivots": [],
+     "size_m": [
+      1.46,
+      0.58,
+      0.05
+     ],
+     "bounds_min": [
+      -0.73,
+      -0.33,
+      -0.005
+     ],
+     "bounds_max": [
+      0.73,
+      0.25,
+      -0.055
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: g_neon__Board<->g_neon__Transformer (1 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Backboard for the OPEN 24/7 neon sign (the lit text stays procedural at z=0). Origin = sign centre; wall on -Z."
+    },
+    "g_tool_chest": {
+     "node": "g_tool_chest",
+     "triangles": 1072,
+     "parts": [
+      "g_tool_chest__Body",
+      "g_tool_chest__Top",
+      "g_tool_chest__Drawers",
+      "g_tool_chest__Handles",
+      "g_tool_chest__CasterPlates",
+      "g_tool_chest__Wheels"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.535,
+      0.847,
+      0.68
+     ],
+     "bounds_min": [
+      -0.26,
+      0.003,
+      0.34
+     ],
+     "bounds_max": [
+      0.275,
+      0.85,
+      -0.34
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: g_tool_chest__Body<->g_tool_chest__Top (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Rolling tool chest, drawers face +X. Origin = floor centre."
+    },
+    "g_grease": {
+     "node": "g_grease",
+     "triangles": 1356,
+     "parts": [
+      "g_grease__Drum",
+      "g_grease__Hoops",
+      "g_grease__Bungs"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.362,
+      0.555,
+      0.362
+     ],
+     "bounds_min": [
+      -0.181,
+      0.0,
+      0.181
+     ],
+     "bounds_max": [
+      0.1809,
+      0.555,
+      -0.181
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Grease drum; label (procedural) on +Z. Origin = floor centre."
+    },
+    "g_soda_fridge": {
+     "node": "g_soda_fridge",
+     "triangles": 1648,
+     "parts": [
+      "g_soda_fridge__Cabinet",
+      "g_soda_fridge__Back",
+      "g_soda_fridge__Shelves",
+      "g_soda_fridge__Cans",
+      "g_soda_fridge__Door",
+      "g_soda_fridge__Glass",
+      "g_soda_fridge__Handle",
+      "g_soda_fridge__Header"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.588,
+      0.9,
+      0.48
+     ],
+     "bounds_min": [
+      -0.318,
+      0.0,
+      0.24
+     ],
+     "bounds_max": [
+      0.27,
+      0.9,
+      -0.24
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: g_soda_fridge__Shelves<->g_soda_fridge__Cans (126 pairs) - delete to save tris",
+       "hidden back-to-back faces: g_soda_fridge__Cabinet (12 pairs) - delete to save tris",
+       "hidden back-to-back faces: g_soda_fridge__Cabinet<->g_soda_fridge__Door (8 pairs) - delete to save tris",
+       "hidden back-to-back faces: g_soda_fridge__Cabinet<->g_soda_fridge__Back (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Glass-door soda fridge, door faces -X. Origin = floor centre."
+    },
+    "g_camera": {
+     "node": "g_camera",
+     "triangles": 440,
+     "parts": [
+      "g_camera__Mount",
+      "g_camera__Body",
+      "g_camera__Lens",
+      "g_camera__Glass",
+      "g_camera__rec"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.14,
+      0.195,
+      0.412
+     ],
+     "bounds_min": [
+      -0.07,
+      -0.1312,
+      0.2061
+     ],
+     "bounds_max": [
+      0.07,
+      0.0642,
+      -0.206
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: g_camera__Body (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Security camera. Origin = arm end; wall plate on -Z. Node g_camera__rec is the blinking LED."
+    },
+    "g_dehumidifier": {
+     "node": "g_dehumidifier",
+     "triangles": 748,
+     "parts": [
+      "g_dehumidifier__Body",
+      "g_dehumidifier__Vents",
+      "g_dehumidifier__Tank",
+      "g_dehumidifier__Panel",
+      "g_dehumidifier__Led",
+      "g_dehumidifier__Casters"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.36,
+      0.611,
+      0.288
+     ],
+     "bounds_min": [
+      -0.18,
+      0.0,
+      0.14
+     ],
+     "bounds_max": [
+      0.18,
+      0.611,
+      -0.148
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Dehumidifier, vents and tank window face -Z. Origin = floor centre."
+    },
+    "g_robo_battery": {
+     "node": "g_robo_battery",
+     "triangles": 488,
+     "parts": [
+      "g_robo_battery__Body",
+      "g_robo_battery__Band",
+      "g_robo_battery__TermRed",
+      "g_robo_battery__TermBlack",
+      "g_robo_battery__Handle"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.205,
+      0.308,
+      0.165
+     ],
+     "bounds_min": [
+      -0.1025,
+      0.0,
+      0.0825
+     ],
+     "bounds_max": [
+      0.1025,
+      0.308,
+      -0.0825
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Robot battery pack. Origin = floor centre; bolt sticker (procedural) on -Z."
+    },
+    "g_disco_lamp": {
+     "node": "g_disco_lamp",
+     "triangles": 56,
+     "parts": [
+      "g_disco_lamp__Frame",
+      "g_disco_lamp__Diffuser"
+     ],
+     "pivots": [],
+     "size_m": [
+      1.6,
+      0.044,
+      0.6
+     ],
+     "bounds_min": [
+      -0.8,
+      -0.024,
+      0.3
+     ],
+     "bounds_max": [
+      0.8,
+      0.02,
+      -0.3
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "LED ceiling panel. Origin = panel centre (0.04 m thick)."
+    }
+   }
+  },
+  "garage_shell": {
+   "file": "garage_shell.glb",
+   "bytes": 1429140,
+   "triangles": 10580,
+   "materials": [
+    "M_g_paint_ao",
+    "M_g_plastic_ao",
+    "M_g_rubber_ao",
+    "M_g_chrome_ao",
+    "M_g_steel_ao",
+    "M_g_glow_tube",
+    "M_g_ceiling_ao",
+    "M_g_concrete_ao",
+    "M_g_gwood_ao",
+    "M_g_cinder_ao",
+    "M_g_cardboard_ao",
+    "M_g_peg_ao"
+   ],
+   "images": 18,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "items": {
+    "shell": {
+     "node": "shell",
+     "triangles": 712,
+     "parts": [
+      "shell__Floor",
+      "shell__NorthWall",
+      "shell__Walls",
+      "shell__Ceiling",
+      "shell__Joists",
+      "shell__Jamb"
+     ],
+     "pivots": [],
+     "size_m": [
+      10.1,
+      3.16,
+      8.237
+     ],
+     "bounds_min": [
+      -3.45,
+      -0.1,
+      10.74
+     ],
+     "bounds_max": [
+      6.65,
+      3.06,
+      2.503
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "shell__NorthWall: duplicate verts=4 loose verts=0",
+       "hidden back-to-back faces: shell__Ceiling<->shell__Joists (26 pairs) - delete to save tris",
+       "hidden back-to-back faces: shell__NorthWall<->shell__Joists (18 pairs) - delete to save tris",
+       "hidden back-to-back faces: shell__Walls<->shell__Joists (16 pairs) - delete to save tris",
+       "hidden back-to-back faces: shell__NorthWall (8 pairs) - delete to save tris",
+       "hidden back-to-back faces: shell__Floor<->shell__Jamb (4 pairs) - delete to save tris",
+       "hidden back-to-back faces: shell__Walls (4 pairs) - delete to save tris",
+       "hidden back-to-back faces: shell__NorthWall<->shell__Walls (4 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "budget": 5000,
+     "use": "Garage floor, cinder-block walls, ceiling, joists, door jamb (world space). shell__NorthWall is the wall shared with the bedroom (keep it on the default layer: it blocks bedroom light)."
+    },
+    "rolldoor": {
+     "node": "rolldoor",
+     "triangles": 2188,
+     "parts": [
+      "rolldoor__Slats",
+      "rolldoor__Seal",
+      "rolldoor__Handle",
+      "rolldoor__Rails",
+      "rolldoor__Housing"
+     ],
+     "pivots": [],
+     "size_m": [
+      5.17,
+      2.97,
+      0.5
+     ],
+     "bounds_min": [
+      -0.985,
+      0.0,
+      10.7
+     ],
+     "bounds_max": [
+      4.185,
+      2.97,
+      10.2
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "rolldoor__Slats: duplicate verts=44 loose verts=0",
+       "hidden back-to-back faces: rolldoor__Slats (44 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "budget": 5000,
+     "use": "Roll-up door on the south wall (world space)."
+    },
+    "windows": {
+     "node": "windows",
+     "triangles": 528,
+     "parts": [
+      "windows__Frames"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.1,
+      0.82,
+      6.3
+     ],
+     "bounds_min": [
+      6.5,
+      1.625,
+      9.9
+     ],
+     "bounds_max": [
+      6.6,
+      2.445,
+      3.6
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: windows__Frames (40 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "East-wall window frames (world space); the sky panes stay procedural."
+    },
+    "fixtures": {
+     "node": "fixtures",
+     "triangles": 944,
+     "parts": [
+      "fixtures__Housings",
+      "fixtures__Tubes",
+      "fixtures__Chains"
+     ],
+     "pivots": [],
+     "size_m": [
+      5.7,
+      0.42,
+      4.22
+     ],
+     "bounds_min": [
+      -1.25,
+      2.555,
+      8.71
+     ],
+     "bounds_max": [
+      4.45,
+      2.975,
+      4.49
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: fixtures__Housings<->fixtures__Tubes (170 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Four fluorescent fixtures (world space). Tube material M_g_glow_tube is dimmed/boosted by the game."
+    },
+    "workbench": {
+     "node": "workbench",
+     "triangles": 2168,
+     "parts": [
+      "workbench__Bench",
+      "workbench__Vise",
+      "workbench__ViseJaws",
+      "workbench__Cans",
+      "workbench__Lids",
+      "workbench__Toolbox",
+      "workbench__Pegboard",
+      "workbench__Tools"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.766,
+      2.1,
+      1.9
+     ],
+     "bounds_min": [
+      -3.391,
+      0.0,
+      5.2
+     ],
+     "bounds_max": [
+      -2.625,
+      2.1,
+      3.3
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "workbench__Toolbox: duplicate verts=14 loose verts=0",
+       "hidden back-to-back faces: workbench__Bench<->workbench__Cans (48 pairs) - delete to save tris",
+       "hidden back-to-back faces: workbench__Bench (8 pairs) - delete to save tris",
+       "hidden back-to-back faces: workbench__Pegboard<->workbench__Tools (3 pairs) - delete to save tris",
+       "hidden back-to-back faces: workbench__Bench<->workbench__Vise (2 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "budget": 5000,
+     "use": "Workbench, vise, clutter and pegboard with tools (world space, west wall)."
+    },
+    "shelving": {
+     "node": "shelving",
+     "triangles": 748,
+     "parts": [
+      "shelving__Rack",
+      "shelving__Boxes"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.5,
+      2.171,
+      1.65
+     ],
+     "bounds_min": [
+      6.05,
+      0.0,
+      10.375
+     ],
+     "bounds_max": [
+      6.55,
+      2.1715,
+      8.725
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: shelving__Rack<->shelving__Boxes (16 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "budget": 5000,
+     "use": "Steel shelving with cardboard boxes (world space, east wall)."
+    },
+    "water_heater": {
+     "node": "water_heater",
+     "triangles": 568,
+     "parts": [
+      "water_heater__Tank",
+      "water_heater__Legs",
+      "water_heater__Pipes",
+      "water_heater__Control"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.635,
+      3.01,
+      0.56
+     ],
+     "bounds_min": [
+      -3.3,
+      0.0,
+      10.58
+     ],
+     "bounds_max": [
+      -2.665,
+      3.01,
+      10.02
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Water heater in the south-west corner (world space)."
+    },
+    "bike": {
+     "node": "bike",
+     "triangles": 2000,
+     "parts": [
+      "bike__Tyres",
+      "bike__Wheels",
+      "bike__Frame",
+      "bike__Seat"
+     ],
+     "pivots": [],
+     "size_m": [
+      1.75,
+      0.995,
+      0.45
+     ],
+     "bounds_min": [
+      -2.875,
+      -0.0,
+      10.6103
+     ],
+     "bounds_max": [
+      -1.1251,
+      0.9949,
+      10.1599
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "bike__Frame: duplicate verts=12 loose verts=0"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "budget": 5000,
+     "use": "Bicycle leaning by the back wall (world space)."
+    },
+    "trash": {
+     "node": "trash",
+     "triangles": 672,
+     "parts": [
+      "trash__Can",
+      "trash__Ribs"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.504,
+      0.75,
+      0.504
+     ],
+     "bounds_min": [
+      5.998,
+      0.0,
+      3.452
+     ],
+     "bounds_max": [
+      6.5019,
+      0.75,
+      2.948
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Galvanised trash can (world space)."
+    },
+    "broom": {
+     "node": "broom",
+     "triangles": 52,
+     "parts": [
+      "broom__Broom"
+     ],
+     "pivots": [],
+     "size_m": [
+      0.32,
+      1.408,
+      0.07
+     ],
+     "bounds_min": [
+      6.2985,
+      -0.0168,
+      5.435
+     ],
+     "bounds_max": [
+      6.619,
+      1.3916,
+      5.365
+     ],
+     "qa": {
+      "passed": true,
+      "errors": [],
+      "warnings": [
+       "hidden back-to-back faces: broom__Broom (10 pairs) - delete to save tris"
+      ],
+      "uv1_ao_overlap_pct_max": 0.0
+     },
+     "use": "Push broom leaning on the east wall (world space)."
+    }
+   }
+  }
+ }
+}
