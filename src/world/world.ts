@@ -29,6 +29,7 @@ import { MotionProbe } from './perf';
 import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
+import { preloadDecorAssets } from './assets/decor';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -227,6 +228,7 @@ export class World {
    */
   static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
     const R = await initRapier();
+    preloadDecorAssets();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     onProgress(1);
     const gfx = new Graphics(canvas, game.state.settings.quality ?? 'auto');

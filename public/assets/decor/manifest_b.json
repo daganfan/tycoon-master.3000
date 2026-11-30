@@ -1,0 +1,2372 @@
+{
+ "generator": "tools/blender/build_decor_b.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres, recipe frame of src/world/decor/recipes.ts: origin at the base centre, front +Z.",
+ "loader": "src/world/assets/decor.ts (GLTFLoader + MeshoptDecoder). Static look only; fx<i> empties replace the meshes of the recipe fx[i].node.",
+ "total_bytes": 2600604,
+ "assets": {
+  "velvet_rope": {
+   "file": "velvet_rope.glb",
+   "bytes": 68200,
+   "triangles": 2400,
+   "nodes": [
+    "VelvetRope_Brass",
+    "VelvetRope_VelvetRed",
+    "velvet_rope"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_brass_ao",
+    "M_db_velvet_red_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_sheen"
+   ],
+   "size_m": [
+    0.96,
+    0.94,
+    0.26
+   ],
+   "bounds_min": [
+    -0.48,
+    -0.0,
+    0.13
+   ],
+   "bounds_max": [
+    0.48,
+    0.94,
+    -0.13
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Velvet rope barrier: two brass stanchions with a sagging velvet rope, 0.94 m wide.",
+   "front": "+Z"
+  },
+  "tiny_podium": {
+   "file": "tiny_podium.glb",
+   "bytes": 32096,
+   "triangles": 828,
+   "nodes": [
+    "TinyPodium_BronzePlate",
+    "TinyPodium_GoldPlate",
+    "TinyPodium_SilverPlate",
+    "TinyPodium_WhitePlastic",
+    "tiny_podium"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bronze_plate_ao",
+    "M_db_gold_plate_ao",
+    "M_db_silver_plate_ao",
+    "M_db_white_plastic_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.182,
+    0.086,
+    0.062
+   ],
+   "bounds_min": [
+    -0.091,
+    0.0,
+    0.0315
+   ],
+   "bounds_max": [
+    0.091,
+    0.0855,
+    -0.031
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: TinyPodium_WhitePlastic<->TinyPodium_BronzePlate (23 pairs) - delete to save tris",
+      "hidden back-to-back faces: TinyPodium_WhitePlastic<->TinyPodium_GoldPlate (21 pairs) - delete to save tris",
+      "hidden back-to-back faces: TinyPodium_WhitePlastic<->TinyPodium_SilverPlate (20 pairs) - delete to save tris",
+      "hidden back-to-back faces: TinyPodium_WhitePlastic (8 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Winner podium (1st/2nd/3rd blocks) with metal plates, 0.18 m wide.",
+   "front": "+Z"
+  },
+  "lava_ocean": {
+   "file": "lava_ocean.glb",
+   "bytes": 28740,
+   "triangles": 828,
+   "nodes": [
+    "LavaOcean_Chrome",
+    "LavaOcean_GlassBlue",
+    "lava_ocean"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_chrome_ao",
+    "M_db_glass_blue"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.224,
+    0.79,
+    0.224
+   ],
+   "bounds_min": [
+    -0.112,
+    -0.0,
+    0.112
+   ],
+   "bounds_max": [
+    0.112,
+    0.79,
+    -0.112
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: LavaOcean_Chrome<->LavaOcean_GlassBlue (36 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Ocean lava lamp, 0.79 m: chrome base and cap, glass globe. Blobs (glow) stay procedural.",
+   "front": "+Z"
+  },
+  "lava_cosmic": {
+   "file": "lava_cosmic.glb",
+   "bytes": 20920,
+   "triangles": 608,
+   "nodes": [
+    "LavaCosmic_GlassViolet",
+    "LavaCosmic_Gunmetal",
+    "lava_cosmic"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_glass_violet",
+    "M_db_gunmetal_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.112,
+    0.355,
+    0.112
+   ],
+   "bounds_min": [
+    -0.056,
+    -0.0,
+    0.056
+   ],
+   "bounds_max": [
+    0.056,
+    0.355,
+    -0.056
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Cosmic lava lamp, 0.36 m: gunmetal base and cap, glass. Blobs stay procedural.",
+   "front": "+Z"
+  },
+  "disco_ball": {
+   "file": "disco_ball.glb",
+   "bytes": 47748,
+   "triangles": 880,
+   "nodes": [
+    "DiscoBall_Rubber",
+    "DiscoBall_StandBlack",
+    "DiscoBall_Chrome_fx0",
+    "DiscoBall_Mirror_fx0",
+    "fx0",
+    "disco_ball"
+   ],
+   "fx_nodes": [
+    "fx0"
+   ],
+   "materials": [
+    "M_db_rubber_ao",
+    "M_db_stand_black_ao",
+    "M_db_chrome_ao",
+    "M_db_mirror_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.369,
+    1.122,
+    0.362
+   ],
+   "bounds_min": [
+    -0.16,
+    -0.0117,
+    0.1811
+   ],
+   "bounds_max": [
+    0.2089,
+    1.11,
+    -0.1811
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.0117 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0117,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Disco ball on a black tripod stand, 1.1 m. fx0 = the spinning mirror ball (fx[0] spin node).",
+   "front": "+Z"
+  },
+  "plasma_orb": {
+   "file": "plasma_orb.glb",
+   "bytes": 36836,
+   "triangles": 1432,
+   "nodes": [
+    "PlasmaOrb_Chrome",
+    "PlasmaOrb_GlassLilac",
+    "PlasmaOrb_OrbBase",
+    "plasma_orb"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_chrome_ao",
+    "M_db_glass_lilac",
+    "M_db_orb_base_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.15,
+    0.21,
+    0.15
+   ],
+   "bounds_min": [
+    -0.075,
+    -0.0,
+    0.075
+   ],
+   "bounds_max": [
+    0.075,
+    0.21,
+    -0.075
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Plasma orb, 0.21 m: black base, glass globe. Core and arcs stay procedural.",
+   "front": "+Z"
+  },
+  "retro_console": {
+   "file": "retro_console.glb",
+   "bytes": 62808,
+   "triangles": 1544,
+   "nodes": [
+    "RetroConsole_BlackPlastic",
+    "RetroConsole_BtnBlue",
+    "RetroConsole_BtnRed",
+    "RetroConsole_Cartridge",
+    "RetroConsole_ConsoleDark",
+    "RetroConsole_ConsoleGrey",
+    "RetroConsole_LedRed",
+    "RetroConsole_Pad",
+    "retro_console"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_black_plastic_ao",
+    "M_db_btn_blue_ao",
+    "M_db_btn_red_ao",
+    "M_db_cartridge_ao",
+    "M_db_console_dark_ao",
+    "M_db_console_grey_ao",
+    "M_db_led_red",
+    "M_db_pad_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.224,
+    0.097,
+    0.249
+   ],
+   "bounds_min": [
+    -0.1121,
+    0.0,
+    0.1739
+   ],
+   "bounds_max": [
+    0.1121,
+    0.097,
+    -0.075
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: RetroConsole_Pad<->RetroConsole_BlackPlastic (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: RetroConsole_ConsoleGrey<->RetroConsole_ConsoleDark (4 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Retro games console with two corded pads, 0.2 x 0.2 m. Red power LED.",
+   "front": "+Z"
+  },
+  "robo_vac": {
+   "file": "robo_vac.glb",
+   "bytes": 84336,
+   "triangles": 2592,
+   "nodes": [
+    "RoboVac_BlackPlastic",
+    "RoboVac_LedGreen",
+    "RoboVac_Rubber",
+    "RoboVac_VacBody",
+    "RoboVac_VacBumper",
+    "RoboVac_VacLid",
+    "RoboVac_WhitePlastic",
+    "robo_vac"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_black_plastic_ao",
+    "M_db_led_green",
+    "M_db_rubber_ao",
+    "M_db_vac_body_ao",
+    "M_db_vac_bumper_ao",
+    "M_db_vac_lid_ao",
+    "M_db_white_plastic_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.344,
+    0.084,
+    0.344
+   ],
+   "bounds_min": [
+    -0.172,
+    -0.0,
+    0.172
+   ],
+   "bounds_max": [
+    0.172,
+    0.084,
+    -0.172
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Robot vacuum with googly eyes, 0.34 m disc (drives around: whole body moves).",
+   "front": "+Z"
+  },
+  "walkie_talkies": {
+   "file": "walkie_talkies.glb",
+   "bytes": 37364,
+   "triangles": 872,
+   "nodes": [
+    "WalkieTalkies_BlackPlastic",
+    "WalkieTalkies_LcdGreen",
+    "WalkieTalkies_Rubber",
+    "WalkieTalkies_Wt2C2C30",
+    "WalkieTalkies_WtF2C21B",
+    "walkie_talkies"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_black_plastic_ao",
+    "M_db_lcd_green",
+    "M_db_rubber_ao",
+    "M_db_wt_2c2c30_ao",
+    "M_db_wt_f2c21b_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.12,
+    0.226,
+    0.032
+   ],
+   "bounds_min": [
+    -0.06,
+    0.0,
+    0.0175
+   ],
+   "bounds_max": [
+    0.06,
+    0.2255,
+    -0.015
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: WalkieTalkies_WtF2C21B<->WalkieTalkies_Rubber (6 pairs) - delete to save tris",
+      "hidden back-to-back faces: WalkieTalkies_Rubber<->WalkieTalkies_Wt2C2C30 (6 pairs) - delete to save tris",
+      "hidden back-to-back faces: WalkieTalkies_LcdGreen<->WalkieTalkies_Wt2C2C30 (4 pairs) - delete to save tris",
+      "hidden back-to-back faces: WalkieTalkies_WtF2C21B<->WalkieTalkies_LcdGreen (4 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Pair of walkie-talkies (yellow, black), 0.22 m tall with antennae and lit displays.",
+   "front": "+Z"
+  },
+  "mood_cube": {
+   "file": "mood_cube.glb",
+   "bytes": 8768,
+   "triangles": 252,
+   "nodes": [
+    "MoodCube_CubeBase",
+    "MoodCube_Rubber",
+    "mood_cube"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_cube_base",
+    "M_db_rubber"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression"
+   ],
+   "size_m": [
+    0.08,
+    0.015,
+    0.08
+   ],
+   "bounds_min": [
+    -0.04,
+    -0.0,
+    0.04
+   ],
+   "bounds_max": [
+    0.04,
+    0.015,
+    -0.04
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: MoodCube_CubeBase<->MoodCube_Rubber (39 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Mood light cube base (the glowing cube stays procedural, hue cycling).",
+   "front": "+Z"
+  },
+  "typewriter": {
+   "file": "typewriter.glb",
+   "bytes": 130576,
+   "triangles": 3772,
+   "nodes": [
+    "Typewriter_Chrome",
+    "Typewriter_Paper",
+    "Typewriter_Rubber",
+    "Typewriter_TwBody",
+    "Typewriter_TwKey",
+    "Typewriter_TwKeyring",
+    "typewriter"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_chrome_ao",
+    "M_db_paper_ao",
+    "M_db_rubber_ao",
+    "M_db_tw_body_ao",
+    "M_db_tw_key_ao",
+    "M_db_tw_keyring_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.406,
+    0.278,
+    0.221
+   ],
+   "bounds_min": [
+    -0.2306,
+    0.0,
+    0.11
+   ],
+   "bounds_max": [
+    0.175,
+    0.2778,
+    -0.1108
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: Typewriter_TwKey<->Typewriter_TwKeyring (706 pairs) - delete to save tris",
+      "hidden back-to-back faces: Typewriter_Rubber<->Typewriter_Chrome (13 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Vintage green typewriter with paper, 0.34 m wide.",
+   "front": "+Z"
+  },
+  "landline": {
+   "file": "landline.glb",
+   "bytes": 52152,
+   "triangles": 1174,
+   "nodes": [
+    "Landline_PhoneBeige",
+    "Landline_PhoneCord",
+    "Landline_PhoneKeys",
+    "landline"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_phone_beige_ao",
+    "M_db_phone_cord_ao",
+    "M_db_phone_keys_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.287,
+    0.095,
+    0.181
+   ],
+   "bounds_min": [
+    -0.1819,
+    -0.0088,
+    0.0905
+   ],
+   "bounds_max": [
+    0.105,
+    0.086,
+    -0.0905
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "UV1 (AO) overlap: {'Landline_PhoneCord': 11.07}"
+     ],
+     "warnings": [
+      "asset lowest point z=-0.0088 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0088,
+     "uv1_ao_overlap_pct_max": 11.07
+    }
+   ],
+   "use": "Beige 80s desk phone with handset and coiled cord, 0.2 m.",
+   "front": "+Z"
+  },
+  "bonsai": {
+   "file": "bonsai.glb",
+   "bytes": 78340,
+   "triangles": 1890,
+   "nodes": [
+    "Bonsai_Bark",
+    "Bonsai_BonsaiLeaf",
+    "Bonsai_BonsaiPot",
+    "Bonsai_Pebble",
+    "Bonsai_Soil",
+    "bonsai"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bark_ao",
+    "M_db_bonsai_leaf_ao",
+    "M_db_bonsai_pot_ao",
+    "M_db_pebble_ao",
+    "M_db_soil_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.245,
+    0.253,
+    0.14
+   ],
+   "bounds_min": [
+    -0.11,
+    0.0,
+    0.07
+   ],
+   "bounds_max": [
+    0.1351,
+    0.2535,
+    -0.07
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.06
+    }
+   ],
+   "use": "Bonsai in a blue glazed tray, 0.22 m.",
+   "front": "+Z"
+  },
+  "fish_tank": {
+   "file": "fish_tank.glb",
+   "bytes": 95376,
+   "triangles": 2050,
+   "nodes": [
+    "FishTank_CabDoor",
+    "FishTank_Cabinet",
+    "FishTank_Chrome",
+    "FishTank_Glass",
+    "FishTank_Sand",
+    "FishTank_TankRock",
+    "FishTank_TankTrim",
+    "FishTank_Water",
+    "FishTank_Weed",
+    "FishTank_BlackPlastic_fx0",
+    "FishTank_Fish0_fx0",
+    "fx0",
+    "FishTank_BlackPlastic_fx2",
+    "FishTank_Fish1_fx2",
+    "fx2",
+    "FishTank_BlackPlastic_fx4",
+    "FishTank_Fish2_fx4",
+    "fx4",
+    "fish_tank"
+   ],
+   "fx_nodes": [
+    "fx0",
+    "fx2",
+    "fx4"
+   ],
+   "materials": [
+    "M_db_cab_door_ao",
+    "M_db_cabinet_ao",
+    "M_db_chrome_ao",
+    "M_db_glass",
+    "M_db_sand_ao",
+    "M_db_tank_rock_ao",
+    "M_db_tank_trim_ao",
+    "M_db_water",
+    "M_db_weed_ao",
+    "M_db_black_plastic_ao",
+    "M_db_fish0_ao",
+    "M_db_fish1_ao",
+    "M_db_fish2_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.7,
+    0.925,
+    0.354
+   ],
+   "bounds_min": [
+    -0.35,
+    0.0,
+    0.184
+   ],
+   "bounds_max": [
+    0.35,
+    0.925,
+    -0.17
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: FishTank_Water<->FishTank_Sand (4 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Aquarium on a dark wood cabinet, 0.7 x 0.93 m. fx0/fx2/fx4 = the three fish (swim nodes).",
+   "front": "+Z"
+  },
+  "pet_rock": {
+   "file": "pet_rock.glb",
+   "bytes": 37652,
+   "triangles": 912,
+   "nodes": [
+    "PetRock_BlackPlastic",
+    "PetRock_Rock",
+    "PetRock_WhitePlastic",
+    "pet_rock"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_black_plastic_ao",
+    "M_db_rock_ao",
+    "M_db_white_plastic_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.091,
+    0.057,
+    0.071
+   ],
+   "bounds_min": [
+    -0.0491,
+    -0.0,
+    0.0355
+   ],
+   "bounds_max": [
+    0.0419,
+    0.0574,
+    -0.0354
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Pet rock with googly eyes, 9 cm.",
+   "front": "+Z"
+  },
+  "flytrap": {
+   "file": "flytrap.glb",
+   "bytes": 76348,
+   "triangles": 1718,
+   "nodes": [
+    "Flytrap_Pot5B7C99",
+    "Flytrap_Soil",
+    "Flytrap_Stem",
+    "Flytrap_TrapGreen_fx0",
+    "Flytrap_TrapRed_fx0",
+    "fx0",
+    "Flytrap_TrapGreen_fx1",
+    "Flytrap_TrapRed_fx1",
+    "fx1",
+    "Flytrap_TrapGreen_fx2",
+    "Flytrap_TrapRed_fx2",
+    "fx2",
+    "flytrap"
+   ],
+   "fx_nodes": [
+    "fx0",
+    "fx1",
+    "fx2"
+   ],
+   "materials": [
+    "M_db_pot_5b7c99_ao",
+    "M_db_soil_ao",
+    "M_db_stem_ao",
+    "M_db_trap_green_ao",
+    "M_db_trap_red_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.127,
+    0.186,
+    0.115
+   ],
+   "bounds_min": [
+    -0.0514,
+    -0.0,
+    0.0576
+   ],
+   "bounds_max": [
+    0.076,
+    0.186,
+    -0.0576
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Venus flytrap in a glazed pot, 0.2 m. fx0..fx2 = the three trap heads (sway nodes).",
+   "front": "+Z"
+  },
+  "sunflower": {
+   "file": "sunflower.glb",
+   "bytes": 68024,
+   "triangles": 1844,
+   "nodes": [
+    "Sunflower_Leaf",
+    "Sunflower_Petal",
+    "Sunflower_Seed",
+    "Sunflower_Stem",
+    "Sunflower_Tin",
+    "Sunflower_TinLabel",
+    "sunflower"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_leaf_ao",
+    "M_db_petal_ao",
+    "M_db_seed_ao",
+    "M_db_stem_ao",
+    "M_db_tin_ao",
+    "M_db_tin_label_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.111,
+    0.33,
+    0.078
+   ],
+   "bounds_min": [
+    -0.0556,
+    -0.0,
+    0.0418
+   ],
+   "bounds_max": [
+    0.0556,
+    0.3302,
+    -0.0358
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: Sunflower_Tin<->Sunflower_TinLabel (112 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Sunflower in a soup tin, 0.33 m.",
+   "front": "+Z"
+  },
+  "goldfish_bowl": {
+   "file": "goldfish_bowl.glb",
+   "bytes": 38292,
+   "triangles": 1122,
+   "nodes": [
+    "GoldfishBowl_BlackPlastic_fx0",
+    "GoldfishBowl_Goldfish_fx0",
+    "fx0",
+    "GoldfishBowl_BowlGlass",
+    "GoldfishBowl_BowlWater",
+    "GoldfishBowl_Gravel",
+    "goldfish_bowl"
+   ],
+   "fx_nodes": [
+    "fx0"
+   ],
+   "materials": [
+    "M_db_black_plastic",
+    "M_db_goldfish",
+    "M_db_bowl_glass",
+    "M_db_bowl_water",
+    "M_db_gravel"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.16,
+    0.155,
+    0.16
+   ],
+   "bounds_min": [
+    -0.08,
+    -0.0,
+    0.08
+   ],
+   "bounds_max": [
+    0.08,
+    0.155,
+    -0.08
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: GoldfishBowl_BowlWater<->GoldfishBowl_Gravel (51 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Goldfish bowl, 0.16 m. fx0 = the goldfish (swim node).",
+   "front": "+Z"
+  },
+  "office_palm": {
+   "file": "office_palm.glb",
+   "bytes": 112660,
+   "triangles": 2272,
+   "nodes": [
+    "OfficePalm_Bark",
+    "OfficePalm_FrondStem",
+    "OfficePalm_Leaf",
+    "OfficePalm_PotE8E4Dc",
+    "OfficePalm_Soil",
+    "office_palm"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bark_ao",
+    "M_db_frond_stem_ao",
+    "M_db_leaf_ao",
+    "M_db_pot_e8e4dc_ao",
+    "M_db_soil_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.806,
+    0.963,
+    0.806
+   ],
+   "bounds_min": [
+    -0.403,
+    -0.0,
+    0.403
+   ],
+   "bounds_max": [
+    0.403,
+    0.9632,
+    -0.403
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.153, 0.01, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.207, 0.015, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.26, 0.018, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.313, 0.022, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.366, 0.025, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.1, 0.116, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.136, 0.157, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.172, 0.197, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.209, 0.237, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.246, 0.276, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.01, 0.153, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.015, 0.207, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.018, 0.26, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.022, 0.313, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.025, 0.366, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.116, 0.1, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.157, 0.136, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.197, 0.172, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.237, 0.209, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.276, 0.246, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.153, -0.01, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.207, -0.015, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.26, -0.018, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.313, -0.022, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.366, -0.025, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.1, -0.116, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.136, -0.157, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.172, -0.197, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.209, -0.237, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.246, -0.276, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.01, -0.153, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.015, -0.207, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.018, -0.26, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.022, -0.313, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.025, -0.366, 0.782])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.116, -0.1, 0.931])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.157, -0.136, 0.911])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.197, -0.172, 0.88])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.237, -0.209, 0.837])",
+      "floating/detached part in OfficePalm_Leaf (6 verts at [0.276, -0.246, 0.782])"
+     ],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Office palm in a cream glazed pot, 1.0 m.",
+   "front": "+Z"
+  },
+  "cat_bed": {
+   "file": "cat_bed.glb",
+   "bytes": 57628,
+   "triangles": 1912,
+   "nodes": [
+    "CatBed_BedCushion",
+    "CatBed_BedPaw",
+    "CatBed_BedRim",
+    "cat_bed"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bed_cushion_ao",
+    "M_db_bed_paw_ao",
+    "M_db_bed_rim_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_sheen",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.58,
+    0.136,
+    0.58
+   ],
+   "bounds_min": [
+    -0.29,
+    0.0018,
+    0.29
+   ],
+   "bounds_max": [
+    0.29,
+    0.1382,
+    -0.29
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0018,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Round plush cat bed, 0.58 m.",
+   "front": "+Z"
+  },
+  "glow_shroom": {
+   "file": "glow_shroom.glb",
+   "bytes": 26668,
+   "triangles": 492,
+   "nodes": [
+    "GlowShroom_ShroomStem",
+    "GlowShroom_Soil",
+    "glow_shroom"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_shroom_stem_ao",
+    "M_db_soil_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.12,
+    0.141,
+    0.12
+   ],
+   "bounds_min": [
+    -0.06,
+    -0.021,
+    0.06
+   ],
+   "bounds_max": [
+    0.06,
+    0.12,
+    -0.06
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.021 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.021,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Glowing mushroom cluster on a soil mound, 0.13 m. Caps (glow, pulse) stay procedural.",
+   "front": "+Z"
+  },
+  "ant_farm": {
+   "file": "ant_farm.glb",
+   "bytes": 41060,
+   "triangles": 716,
+   "nodes": [
+    "AntFarm_AntGreen",
+    "AntFarm_AntSand",
+    "AntFarm_AntTop",
+    "AntFarm_BlackPlastic",
+    "AntFarm_Glass",
+    "AntFarm_Tunnel",
+    "ant_farm"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_ant_green_ao",
+    "M_db_ant_sand_ao",
+    "M_db_ant_top_ao",
+    "M_db_black_plastic_ao",
+    "M_db_glass",
+    "M_db_tunnel_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.2,
+    0.202,
+    0.05
+   ],
+   "bounds_min": [
+    -0.1,
+    0.0,
+    0.025
+   ],
+   "bounds_max": [
+    0.1,
+    0.202,
+    -0.025
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: AntFarm_Tunnel<->AntFarm_Glass (40 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [
+      "hidden back-to-back faces: AntFarm_AntGreen<->AntFarm_AntSand (4 pairs) - delete to save tris",
+      "hidden back-to-back faces: AntFarm_AntGreen<->AntFarm_AntTop (4 pairs) - delete to save tris",
+      "hidden back-to-back faces: AntFarm_AntSand<->AntFarm_AntTop (4 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Ant farm: green frame, sand with tunnels, glass, 0.2 m.",
+   "front": "+Z"
+  },
+  "gold_toilet": {
+   "file": "gold_toilet.glb",
+   "bytes": 81680,
+   "triangles": 2000,
+   "nodes": [
+    "GoldToilet_Chrome",
+    "GoldToilet_Gold",
+    "GoldToilet_GoldSatin",
+    "gold_toilet"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_chrome_ao",
+    "M_db_gold_ao",
+    "M_db_gold_satin_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.38,
+    0.786,
+    0.562
+   ],
+   "bounds_min": [
+    -0.19,
+    -0.0,
+    0.2975
+   ],
+   "bounds_max": [
+    0.19,
+    0.7858,
+    -0.265
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: GoldToilet_Gold (4 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Solid gold toilet, 0.79 m tall.",
+   "front": "+Z"
+  },
+  "diamond_weight": {
+   "file": "diamond_weight.glb",
+   "bytes": 27420,
+   "triangles": 624,
+   "nodes": [
+    "DiamondWeight_Cushion",
+    "DiamondWeight_Diamond",
+    "DiamondWeight_Gold",
+    "diamond_weight"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_cushion_ao",
+    "M_db_diamond",
+    "M_db_gold_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_transmission",
+    "KHR_materials_sheen",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.12,
+    0.117,
+    0.12
+   ],
+   "bounds_min": [
+    -0.06,
+    0.0,
+    0.06
+   ],
+   "bounds_max": [
+    0.06,
+    0.1175,
+    -0.06
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "DiamondWeight_Diamond: 8 edges with inconsistent face winding",
+      "floating/detached part in DiamondWeight_Diamond (17 verts at [0.0, 0.0, 0.087])"
+     ],
+     "warnings": [
+      "DiamondWeight_Diamond: non-manifold edges=8 wire=0"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Giant diamond paperweight on a velvet cushion, 0.12 m.",
+   "front": "+Z"
+  },
+  "caviar_tin": {
+   "file": "caviar_tin.glb",
+   "bytes": 66376,
+   "triangles": 1800,
+   "nodes": [
+    "CaviarTin_Caviar",
+    "CaviarTin_Gold",
+    "CaviarTin_Pearl",
+    "CaviarTin_TinBlue",
+    "caviar_tin"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_caviar_ao",
+    "M_db_gold_ao",
+    "M_db_pearl_ao",
+    "M_db_tin_blue_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.137,
+    0.125,
+    0.108
+   ],
+   "bounds_min": [
+    -0.053,
+    -0.0,
+    0.0549
+   ],
+   "bounds_max": [
+    0.0837,
+    0.1254,
+    -0.053
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: CaviarTin_TinBlue<->CaviarTin_Gold (82 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [
+      "hidden back-to-back faces: CaviarTin_TinBlue<->CaviarTin_Caviar (269 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Open caviar tin with gold trim and a mother-of-pearl spoon, 0.12 m.",
+   "front": "+Z"
+  },
+  "gold_bars": {
+   "file": "gold_bars.glb",
+   "bytes": 31120,
+   "triangles": 648,
+   "nodes": [
+    "GoldBars_BarGold",
+    "gold_bars"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bar_gold_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.474,
+    0.151,
+    0.194
+   ],
+   "bounds_min": [
+    -0.2368,
+    -0.0,
+    0.0968
+   ],
+   "bounds_max": [
+    0.2368,
+    0.1505,
+    -0.0968
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: GoldBars_BarGold (12 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Pyramid of six gold bars, 0.42 m.",
+   "front": "+Z"
+  },
+  "juice_tower": {
+   "file": "juice_tower.glb",
+   "bytes": 98172,
+   "triangles": 4740,
+   "nodes": [
+    "JuiceTower_Chrome",
+    "JuiceTower_Coupe",
+    "JuiceTower_Juice",
+    "juice_tower"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_chrome",
+    "M_db_coupe",
+    "M_db_juice"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission"
+   ],
+   "size_m": [
+    0.32,
+    0.24,
+    0.32
+   ],
+   "bounds_min": [
+    -0.16,
+    -0.0,
+    0.16
+   ],
+   "bounds_max": [
+    0.16,
+    0.24,
+    -0.16
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: JuiceTower_Chrome<->JuiceTower_Coupe (132 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Champagne-coupe tower of grape juice on a chrome tray, 0.32 m.",
+   "front": "+Z"
+  },
+  "velvet_throne": {
+   "file": "velvet_throne.glb",
+   "bytes": 109444,
+   "triangles": 2786,
+   "nodes": [
+    "VelvetThrone_GoldSatin",
+    "VelvetThrone_Ruby",
+    "VelvetThrone_ThroneVelvet",
+    "velvet_throne"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_gold_satin_ao",
+    "M_db_ruby",
+    "M_db_throne_velvet_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_sheen"
+   ],
+   "size_m": [
+    0.806,
+    1.46,
+    0.655
+   ],
+   "bounds_min": [
+    -0.4031,
+    -0.0,
+    0.335
+   ],
+   "bounds_max": [
+    0.4031,
+    1.46,
+    -0.32
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: VelvetThrone_GoldSatin<->VelvetThrone_ThroneVelvet (38 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Gold and red velvet throne, 1.46 m tall, 0.74 m wide.",
+   "front": "+Z"
+  },
+  "abstract_statue": {
+   "file": "abstract_statue.glb",
+   "bytes": 141844,
+   "triangles": 4604,
+   "nodes": [
+    "AbstractStatue_Gold",
+    "AbstractStatue_Marble",
+    "AbstractStatue_PlinthBase",
+    "abstract_statue"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_gold_ao",
+    "M_db_marble_ao",
+    "M_db_plinth_base_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.415,
+    0.97,
+    0.4
+   ],
+   "bounds_min": [
+    -0.2,
+    0.0,
+    0.2
+   ],
+   "bounds_max": [
+    0.215,
+    0.97,
+    -0.2
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: AbstractStatue_Marble<->AbstractStatue_PlinthBase (2 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Marble plinth with a torus-knot sculpture and gold orb, 0.97 m.",
+   "front": "+Z"
+  },
+  "money_plant": {
+   "file": "money_plant.glb",
+   "bytes": 87240,
+   "triangles": 1688,
+   "nodes": [
+    "MoneyPlant_Bark_fx0",
+    "MoneyPlant_Cash_fx0",
+    "fx0",
+    "MoneyPlant_Bark",
+    "MoneyPlant_PotE8B730",
+    "MoneyPlant_Soil",
+    "money_plant"
+   ],
+   "fx_nodes": [
+    "fx0"
+   ],
+   "materials": [
+    "M_db_bark_ao",
+    "M_db_cash_ao",
+    "M_db_pot_e8b730_ao",
+    "M_db_soil_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.547,
+    0.73,
+    0.503
+   ],
+   "bounds_min": [
+    -0.2734,
+    -0.0,
+    0.2517
+   ],
+   "bounds_max": [
+    0.2734,
+    0.7296,
+    -0.2517
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: MoneyPlant_Bark_fx0 (12 overlapping coplanar tri pairs)",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.06, 0.02, 0.68])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.105, -0.02, 0.705])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.24, 0.02, 0.657])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.013, 0.062, 0.68])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.07, 0.081, 0.705])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.103, 0.218, 0.657])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.047, 0.042, 0.68])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.035, 0.101, 0.705])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.137, 0.198, 0.657])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.06, -0.02, 0.68])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.105, 0.02, 0.705])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.24, -0.02, 0.657])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.013, -0.062, 0.68])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.07, -0.081, 0.705])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.103, -0.218, 0.657])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.047, -0.042, 0.68])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.035, -0.101, 0.705])",
+      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.137, -0.198, 0.657])"
+     ],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Money tree in a yellow pot, 0.95 m. fx0 = the swaying crown (branches + bills).",
+   "front": "+Z"
+  },
+  "indoor_jetski": {
+   "file": "indoor_jetski.glb",
+   "bytes": 69772,
+   "triangles": 1366,
+   "nodes": [
+    "IndoorJetski_Bars",
+    "IndoorJetski_Hull",
+    "IndoorJetski_HullTeal",
+    "IndoorJetski_JetMetal",
+    "IndoorJetski_Rubber",
+    "IndoorJetski_Seat",
+    "IndoorJetski_Skid",
+    "IndoorJetski_Windshield",
+    "indoor_jetski"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bars_ao",
+    "M_db_hull_ao",
+    "M_db_hull_teal_ao",
+    "M_db_jet_metal_ao",
+    "M_db_rubber_ao",
+    "M_db_seat_ao",
+    "M_db_skid_ao",
+    "M_db_windshield"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_transmission",
+    "KHR_materials_ior",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    1.509,
+    0.472,
+    0.532
+   ],
+   "bounds_min": [
+    -0.56,
+    0.02,
+    0.266
+   ],
+   "bounds_max": [
+    0.949,
+    0.492,
+    -0.266
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: IndoorJetski_Hull (6 pairs) - delete to save tris",
+      "asset lowest point z=0.02 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.02,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Jet ski parked indoors, 1.35 m long.",
+   "front": "+Z"
+  },
+  "personal_atm": {
+   "file": "personal_atm.glb",
+   "bytes": 62936,
+   "triangles": 1848,
+   "nodes": [
+    "PersonalAtm_AtmBody",
+    "PersonalAtm_AtmKey",
+    "PersonalAtm_AtmPanel",
+    "PersonalAtm_AtmSign",
+    "PersonalAtm_BlackMatte",
+    "PersonalAtm_Keyshelf",
+    "personal_atm"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_atm_body_ao",
+    "M_db_atm_key_ao",
+    "M_db_atm_panel_ao",
+    "M_db_atm_sign",
+    "M_db_black_matte_ao",
+    "M_db_keyshelf_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.5,
+    1.52,
+    0.574
+   ],
+   "bounds_min": [
+    -0.25,
+    0.0,
+    0.3639
+   ],
+   "bounds_max": [
+    0.25,
+    1.52,
+    -0.21
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "floating/detached part in PersonalAtm_AtmKey (56 verts at [-0.035, -0.295, 0.854])",
+      "floating/detached part in PersonalAtm_AtmKey (56 verts at [0.0, -0.295, 0.854])",
+      "floating/detached part in PersonalAtm_AtmKey (56 verts at [0.035, -0.295, 0.854])"
+     ],
+     "warnings": [
+      "hidden back-to-back faces: PersonalAtm_AtmBody<->PersonalAtm_AtmSign (4 pairs) - delete to save tris",
+      "1 parts fully enclosed, not touching (eyes/internals?): ['PersonalAtm_BlackMatte']"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Personal ATM, 1.54 m: steel body, keypad, card slot, lit sign. Screen (pulse) stays procedural.",
+   "front": "+Z"
+  },
+  "pumpkin": {
+   "file": "pumpkin.glb",
+   "bytes": 35856,
+   "triangles": 1176,
+   "nodes": [
+    "Pumpkin_PkInside",
+    "Pumpkin_PkStem",
+    "Pumpkin_Pumpkin",
+    "pumpkin"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_pk_inside_ao",
+    "M_db_pk_stem_ao",
+    "M_db_pumpkin_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.286,
+    0.224,
+    0.286
+   ],
+   "bounds_min": [
+    -0.143,
+    0.0149,
+    0.143
+   ],
+   "bounds_max": [
+    0.143,
+    0.2389,
+    -0.143
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=0.0149 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.0149,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Jack-o-lantern, 0.24 m. Carved face (glow, flicker) stays procedural.",
+   "front": "+Z"
+  },
+  "tiny_tree": {
+   "file": "tiny_tree.glb",
+   "bytes": 36684,
+   "triangles": 634,
+   "nodes": [
+    "TinyTree_Fir",
+    "TinyTree_Star",
+    "TinyTree_TreePot",
+    "TinyTree_Trunk",
+    "tiny_tree"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_fir_ao",
+    "M_db_star",
+    "M_db_tree_pot_ao",
+    "M_db_trunk_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.15,
+    0.291,
+    0.15
+   ],
+   "bounds_min": [
+    -0.075,
+    -0.0,
+    0.075
+   ],
+   "bounds_max": [
+    0.075,
+    0.2914,
+    -0.075
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "floating/detached part in TinyTree_Star (140 verts at [0.0, 0.0, 0.272])"
+     ],
+     "warnings": [
+      "hidden back-to-back faces: TinyTree_TreePot<->TinyTree_Fir (24 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Tiny Christmas tree in a red pot, 0.28 m. Bulbs (hue) stay procedural.",
+   "front": "+Z"
+  },
+  "foam_snowman": {
+   "file": "foam_snowman.glb",
+   "bytes": 107792,
+   "triangles": 3702,
+   "nodes": [
+    "FoamSnowman_Arm",
+    "FoamSnowman_Carrot",
+    "FoamSnowman_Coal",
+    "FoamSnowman_Foam",
+    "FoamSnowman_Scarf",
+    "foam_snowman"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_arm_ao",
+    "M_db_carrot_ao",
+    "M_db_coal_ao",
+    "M_db_foam_ao",
+    "M_db_scarf_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_sheen"
+   ],
+   "size_m": [
+    0.53,
+    0.78,
+    0.32
+   ],
+   "bounds_min": [
+    -0.2651,
+    -0.01,
+    0.16
+   ],
+   "bounds_max": [
+    0.2651,
+    0.77,
+    -0.16
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "floating/detached part in FoamSnowman_Coal (42 verts at [0.0, -0.109, 0.48])"
+     ],
+     "warnings": [
+      "asset lowest point z=-0.01 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.01,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Foam snowman with scarf, hat and stick arms, 0.77 m.",
+   "front": "+Z"
+  },
+  "spotted_egg": {
+   "file": "spotted_egg.glb",
+   "bytes": 86868,
+   "triangles": 3344,
+   "nodes": [
+    "SpottedEgg_Shell",
+    "SpottedEgg_Spot",
+    "spotted_egg"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_shell_ao",
+    "M_db_spot_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.26,
+    0.34,
+    0.26
+   ],
+   "bounds_min": [
+    -0.13,
+    0.0,
+    0.13
+   ],
+   "bounds_max": [
+    0.13,
+    0.34,
+    -0.13
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "z-fighting: SpottedEgg_Shell<->SpottedEgg_Spot (5 overlapping coplanar tri pairs)"
+     ],
+     "warnings": [
+      "9 parts fully enclosed, not touching (eyes/internals?): ['SpottedEgg_Spot', 'SpottedEgg_Spot', 'SpottedEgg_Spot', 'SpottedEgg_Spot', 'SpottedEgg_Spot']"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Giant spotted egg, 0.34 m (rocks on its own).",
+   "front": "+Z"
+  },
+  "heart_balloon": {
+   "file": "heart_balloon.glb",
+   "bytes": 22412,
+   "triangles": 1032,
+   "nodes": [
+    "HeartBalloon_Balloon",
+    "HeartBalloon_Gold",
+    "HeartBalloon_Ribbon",
+    "heart_balloon"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_balloon",
+    "M_db_gold",
+    "M_db_ribbon"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat"
+   ],
+   "size_m": [
+    0.301,
+    0.71,
+    0.08
+   ],
+   "bounds_min": [
+    -0.1506,
+    -0.0,
+    0.04
+   ],
+   "bounds_max": [
+    0.1506,
+    0.7096,
+    -0.04
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Foil heart balloon on a ribbon with a gold weight, 0.71 m (floats).",
+   "front": "+Z"
+  },
+  "popper_crate": {
+   "file": "popper_crate.glb",
+   "bytes": 72648,
+   "triangles": 1530,
+   "nodes": [
+    "PopperCrate_Label",
+    "PopperCrate_Popper0",
+    "PopperCrate_Popper1",
+    "PopperCrate_Popper2",
+    "PopperCrate_Popper3",
+    "PopperCrate_Popper4",
+    "PopperCrate_Wood",
+    "popper_crate"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_label_ao",
+    "M_db_popper0_ao",
+    "M_db_popper1_ao",
+    "M_db_popper2_ao",
+    "M_db_popper3_ao",
+    "M_db_popper4_ao",
+    "M_db_wood_ao"
+   ],
+   "images": 3,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.36,
+    0.305,
+    0.299
+   ],
+   "bounds_min": [
+    -0.18,
+    0.0,
+    0.151
+   ],
+   "bounds_max": [
+    0.18,
+    0.3047,
+    -0.1475
+   ],
+   "qa": [
+    {
+     "passed": false,
+     "errors": [
+      "floating/detached part in PopperCrate_Popper0 (17 verts at [-0.098, 0.06, 0.244])",
+      "floating/detached part in PopperCrate_Popper0 (17 verts at [-0.035, -0.028, 0.244])",
+      "floating/detached part in PopperCrate_Popper1 (17 verts at [-0.03, 0.048, 0.244])",
+      "floating/detached part in PopperCrate_Popper1 (17 verts at [0.042, -0.035, 0.244])",
+      "floating/detached part in PopperCrate_Popper2 (17 verts at [0.023, 0.048, 0.244])",
+      "floating/detached part in PopperCrate_Popper3 (17 verts at [0.088, 0.058, 0.244])",
+      "floating/detached part in PopperCrate_Popper4 (17 verts at [-0.122, -0.028, 0.244])"
+     ],
+     "warnings": [
+      "hidden back-to-back faces: PopperCrate_Wood (24 pairs) - delete to save tris",
+      "hidden back-to-back faces: PopperCrate_Wood<->PopperCrate_Label (4 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Wooden crate of party poppers, 0.36 m.",
+   "front": "+Z"
+  },
+  "party_hats": {
+   "file": "party_hats.glb",
+   "bytes": 45788,
+   "triangles": 828,
+   "nodes": [
+    "PartyHats_Hat0",
+    "PartyHats_Hat1",
+    "PartyHats_Hat2",
+    "PartyHats_Hat3",
+    "PartyHats_Hat4",
+    "PartyHats_Hat5",
+    "PartyHats_Pompom",
+    "party_hats"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_hat0_ao",
+    "M_db_hat1_ao",
+    "M_db_hat2_ao",
+    "M_db_hat3_ao",
+    "M_db_hat4_ao",
+    "M_db_hat5_ao",
+    "M_db_pompom_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp",
+    "KHR_materials_sheen"
+   ],
+   "size_m": [
+    0.179,
+    0.253,
+    0.06
+   ],
+   "bounds_min": [
+    -0.09,
+    0.0,
+    0.03
+   ],
+   "bounds_max": [
+    0.0894,
+    0.253,
+    -0.03
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Stack of six party hats, 0.25 m.",
+   "front": "+Z"
+  },
+  "plastic_roast": {
+   "file": "plastic_roast.glb",
+   "bytes": 57508,
+   "triangles": 2028,
+   "nodes": [
+    "PlasticRoast_Bone",
+    "PlasticRoast_Pea",
+    "PlasticRoast_Plate",
+    "PlasticRoast_Roast",
+    "plastic_roast"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bone_ao",
+    "M_db_pea_ao",
+    "M_db_plate_ao",
+    "M_db_roast_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.241,
+    0.112,
+    0.24
+   ],
+   "bounds_min": [
+    -0.12,
+    -0.001,
+    0.12
+   ],
+   "bounds_max": [
+    0.1214,
+    0.111,
+    -0.12
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.001,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Plastic roast chicken on a plate with peas, 0.24 m.",
+   "front": "+Z"
+  },
+  "cauldron": {
+   "file": "cauldron.glb",
+   "bytes": 48976,
+   "triangles": 1068,
+   "nodes": [
+    "Cauldron_Iron",
+    "cauldron"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_iron_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.409,
+    0.35,
+    0.4
+   ],
+   "bounds_min": [
+    -0.2043,
+    0.0,
+    0.2
+   ],
+   "bounds_max": [
+    0.2043,
+    0.35,
+    -0.2
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Witch cauldron on three legs, 0.35 m. Bubbling goo (glow, pulse) stays procedural.",
+   "front": "+Z"
+  },
+  "creepy_doll": {
+   "file": "creepy_doll.glb",
+   "bytes": 67476,
+   "triangles": 2108,
+   "nodes": [
+    "CreepyDoll_Blush",
+    "CreepyDoll_DollEye",
+    "CreepyDoll_Dress",
+    "CreepyDoll_Hair",
+    "CreepyDoll_Lips",
+    "CreepyDoll_Petticoat",
+    "CreepyDoll_Porcelain",
+    "creepy_doll"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_blush_ao",
+    "M_db_doll_eye_ao",
+    "M_db_dress_ao",
+    "M_db_hair_ao",
+    "M_db_lips_ao",
+    "M_db_petticoat_ao",
+    "M_db_porcelain_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "EXT_texture_webp",
+    "KHR_materials_sheen"
+   ],
+   "size_m": [
+    0.124,
+    0.215,
+    0.124
+   ],
+   "bounds_min": [
+    -0.062,
+    0.0005,
+    0.062
+   ],
+   "bounds_max": [
+    0.062,
+    0.215,
+    -0.062
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0005,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Porcelain doll in a purple dress, 0.22 m (hops on its own).",
+   "front": "+Z"
+  }
+ }
+}

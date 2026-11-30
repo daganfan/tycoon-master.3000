@@ -7,6 +7,7 @@ import { DECOR_RECIPES } from './recipes';
 import { GEAR_RECIPES } from './gear';
 import { lightAvailable, registerDecor } from './runtime';
 import type { DecorSpotKind, Recipe } from './types';
+import { swapDecorVisual } from '../assets/decor';
 
 /**
  * Data-driven prop factory: builds a recipe, derives a collider from its
@@ -88,6 +89,7 @@ export function createRecipeProp(prop: string, index: number, scene: THREE.Scene
   const decor = prop.startsWith(DECOR_PREFIX) ? decorById(prop.slice(DECOR_PREFIX.length)) : undefined;
   const { group, fx, box } = buildModel(recipe, index);
   shadowed(group);
+  if (decor) swapDecorVisual(decor.id, group, fx ?? []);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   const kind = decor?.spot ?? recipe.spot ?? 'floor';
