@@ -5,9 +5,9 @@
 Each model mirrors its recipe in src/world/decor/recipes.ts (same size and footprint, so the recipe's collider still
 fits) and is authored in GAME space (Y up, +Z front, origin at the base centre, three.js Euler XYZ), then converted
 to Blender Z-up once per part. Only the static look is in the GLB: animated parts the recipe drives either stay
-procedural (glowing goo, lava blobs, plasma arcs, bulbs) or are exported under an empty `fx<i>` (i = index of the
-behaviour in the recipe's fx list, parts authored at rest in the recipe frame) that src/world/assets/decor.ts
-re-parents onto the animated node. Reuses bl_common (materials, AO bake, meshopt export) and build_assets (QA).
+procedural (lava blobs, plasma arcs, bulbs) or follow group a's convention (see build_decor_a.py): parts of the
+node animated by recipe behaviour fx[i] sit under an empty `FX<i>` in that pivot's local space (`Build.pivot`), and
+a material driven by fx[i] (pulse / flicker / hue) carries `FXMAT<i>` in its name; src/world/assets/decor.ts swaps them in. Reuses bl_common (materials, AO bake, meshopt export) and build_assets (QA).
 """
 import argparse
 import json
@@ -244,6 +244,11 @@ class Build:
         self.a.meta = dict(use=use, front='+Z')
         self.name = name
         self.buckets = {}
+        self.pivots = {}
+
+    def pivot(self, fx, m):
+        """Rest transform (recipe frame, a Matrix) of the pivot node driven by behaviour fx[fx]."""
+        self.pivots[fx] = m
 
     def add(self, spec, *bms, fx=None, shade=40):
         self.buckets.setdefault((spec, fx, shade), []).extend(bms)
@@ -253,13 +258,18 @@ class Build:
         pretty = ''.join(w.title() for w in self.name.split('_'))
         for (spec, fx, shade), bms in self.buckets.items():
             parent = None
-            if fx is not None:
-                parent = self.a.groups.get(f'fx{fx}') or self.a.group(f'fx{fx}')
             bm = bm_merge(*bms)
             bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6)
+            if fx is not None:
+                P = self.pivots[fx]
+                if f'FX{fx}' not in self.a.groups:
+                    self.a.group(f'FX{fx}').matrix_world = GC @ P @ GC.inverted()
+                    bpy.context.view_layer.update()
+                parent = self.a.groups[f'FX{fx}']
+                bmesh.ops.transform(bm, matrix=P.inverted(), verts=bm.verts)  # authored in the recipe frame -> pivot-local
             bmesh.ops.transform(bm, matrix=GC, verts=bm.verts)
             s = C.MATS[spec]
-            nm = f"{pretty}_{spec[3:].title().replace('_', '')}" + (f'_fx{fx}' if fx is not None else '')
+            nm = f"{pretty}_{spec[3:].title().replace('_', '')}" + (f'_FX{fx}' if fx is not None else '')
             self.a.part(nm, bm, spec, parent=parent, bevel=0, shade_angle=shade, ao=not (s.get('glow') or s.get('trans') or s.get('noao')))
         return self.a
 
@@ -323,7 +333,7 @@ def lava_cosmic():
 
 
 def disco_ball():
-    b = Build('disco_ball', 'Disco ball on a black tripod stand, 1.1 m. fx0 = the spinning mirror ball (fx[0] spin node).')
+    b = Build('disco_ball', 'Disco ball on a black tripod stand, 1.1 m. FX0 = the spinning mirror ball (fx[0] spin node).')
     blk = mat('stand_black', '#1c1c1f', 0.4, 1.0)
     for i in range(3):
         a = i / 3 * PI * 2
@@ -332,6 +342,7 @@ def disco_ball():
     b.add(RUBBER, cyl(0.03, 0.03, 0.012, (0, 0.006, 0), seg=20, r=0.003))
     ico = bmesh.new()
     bmesh.ops.create_icosphere(ico, subdivisions=3, radius=0.16)
+    b.pivot(0, M3((0, 0.95, 0)))
     b.add(mat('mirror', '#f4f6fa', 0.04, 1.0), xf(ico, M3((0, 0.95, 0))), fx=0, shade=1)
     b.add(CHROME, cyl(0.006, 0.006, 0.12, (0, 0.76 + 0.0, 0), seg=10), cyl(0.009, 0.009, 0.01, (0, 0.795, 0), seg=12), fx=0)
     return b.done()
@@ -390,8 +401,9 @@ def walkie_talkies():
 
 
 def mood_cube():
-    b = Build('mood_cube', 'Mood light cube base (the glowing cube stays procedural, hue cycling).', ao=0)
+    b = Build('mood_cube', 'Mood light cube, 0.086 m: metal base and a glowing cube (FXMAT0 = fx[0] hue material).', ao=0)
     b.add(mat('cube_base', '#26262b', 0.3, 1.0), box(0.08, 0.015, 0.08, (0, 0.0075, 0), r=0.004))
+    b.add(glow('cube_FXMAT0', '#ff66cc', 1.2), box(0.07, 0.072, 0.07, (0, 0.05, 0), r=0.01))
     return b.done()
 
 
@@ -442,7 +454,7 @@ def bonsai():
 
 
 def fish_tank():
-    b = Build('fish_tank', 'Aquarium on a dark wood cabinet, 0.7 x 0.93 m. fx0/fx2/fx4 = the three fish (swim nodes).', ao=512)
+    b = Build('fish_tank', 'Aquarium on a dark wood cabinet, 0.7 x 0.93 m. FX0/FX2/FX4 = the three fish (swim nodes).', ao=512)
     cab = mat('cabinet', '#2b2622', 0.45, normal_img='db_wood_n', tile=0.4)
     b.add(cab, box(0.7, 0.5, 0.34, (0, 0.25, 0), r=0.01))
     door = mat('cab_door', '#3a332c', 0.4, normal_img='db_wood_n', tile=0.4)
@@ -458,6 +470,7 @@ def fish_tank():
     b.add(mat('tank_rock', '#7a756e', 0.8, normal_img='db_stone_n', tile=0.05), sph(0.04, (0.1, 0.555, -0.06), (1.4, 0.8, 1), 14, 8))
     for i, col in enumerate(('#ff7a1a', '#ffd21f', '#3d8bff')):
         p = (0, 0.62 + i * 0.07, -0.06 + i * 0.06)
+        b.pivot(2 * i, M3(p))
         m = mat(f'fish{i}', col, 0.2, coat=0.6)
         b.add(m, sph(0.025, p, (1.5, 1, 0.5), 14, 8), cone(0.018, 0.03, (p[0] - 0.045, p[1], p[2]), (0, 0, H), 4), fx=2 * i)
         b.add(BLACK_PL, sph(0.004, (p[0] + 0.025, p[1] + 0.006, p[2] + 0.009), u=8, v=5), sph(0.004, (p[0] + 0.025, p[1] + 0.006, p[2] - 0.009), u=8, v=5), fx=2 * i)
@@ -477,7 +490,7 @@ def pet_rock():
 
 
 def flytrap():
-    b = Build('flytrap', 'Venus flytrap in a glazed pot, 0.2 m. fx0..fx2 = the three trap heads (sway nodes).', ao=128)
+    b = Build('flytrap', 'Venus flytrap in a glazed pot, 0.2 m. FX0..FX2 = the three trap heads (sway nodes).', ao=128)
     pot(b, 0.045, 0.07, '#5b7c99')
     green = mat('trap_green', '#6aa84f', 0.6)
     red = mat('trap_red', '#c0392b', 0.7, double=True)
@@ -486,6 +499,7 @@ def flytrap():
         P = M3((math.cos(a) * 0.015, 0.07, math.sin(a) * 0.015), (math.sin(a) * 0.4, 0, -math.cos(a) * 0.4))
         b.add(STEM, xf(cyl(0.003, 0.004, 0.09, (0, 0.045, 0), seg=8), P))
         T = P @ M3((0, 0.1, 0))
+        b.pivot(i, T)
         for s in (-1, 1):
             L = T @ M3((0, 0, 0), (0, 0 if s > 0 else PI, s * 0.5), (1, 1, 0.5))
             outer = half_shell(0.02, 0.0025)
@@ -527,11 +541,12 @@ def sunflower():
 
 
 def goldfish_bowl():
-    b = Build('goldfish_bowl', 'Goldfish bowl, 0.16 m. fx0 = the goldfish (swim node).', ao=0)
+    b = Build('goldfish_bowl', 'Goldfish bowl, 0.16 m. FX0 = the goldfish (swim node).', ao=0)
     b.add(mat('bowl_glass', '#e8fbff', 0.02, trans=1.0, ior=1.45, double=True), lathe([(0.0, 0.0), (0.03, 0), (0.07, 0.04), (0.08, 0.08), (0.07, 0.13), (0.05, 0.15), (0.055, 0.155), (0.05, 0.152)], seg=36))
     b.add(mat('bowl_water', '#7fd4ff', 0.05, trans=0.85, ior=1.33), lathe([(0, 0.006), (0.028, 0.006), (0.066, 0.04), (0.075, 0.08), (0.066, 0.12), (0.0, 0.12)], seg=36))
     b.add(mat('gravel', '#e09a5a', 0.9, normal_img='db_stone_n', tile=0.02), cyl(0.04, 0.04, 0.012, (0, 0.014, 0), seg=24))
     o = mat('goldfish', '#ff7a1a', 0.2, coat=0.6)
+    b.pivot(0, M3((0, 0.075, 0)))
     b.add(o, sph(0.016, (0, 0.075, 0), (1.4, 1, 0.6), 14, 8), cone(0.012, 0.02, (-0.026, 0.075, 0), (0, 0, H), 4), fx=0)
     b.add(BLACK_PL, sph(0.0025, (0.015, 0.078, 0.0065), u=6, v=4), sph(0.0025, (0.015, 0.078, -0.0065), u=6, v=4), fx=0)
     return b.done()
@@ -562,11 +577,14 @@ def cat_bed():
 
 
 def glow_shroom():
-    b = Build('glow_shroom', 'Glowing mushroom cluster on a soil mound, 0.13 m. Caps (glow, pulse) stay procedural.', ao=128)
+    b = Build('glow_shroom', 'Glowing mushroom cluster on a soil mound, 0.13 m. Caps use the FXMAT0 glow material (fx[0] pulse).', ao=128)
     b.add(SOIL, sph(0.06, (0, 0.0, 0), (1, 0.35, 1), 20, 10))
     stem = mat('shroom_stem', '#f2efe6', 0.25, coat=0.6)
+    cap = glow('shroom_cap_FXMAT0', '#5cf2ff', 1.4)
     for x, z, h, r in ((0, 0, 0.12, 0.045), (0.04, 0.025, 0.07, 0.028), (-0.035, 0.02, 0.05, 0.022)):
         b.add(stem, cyl(r * 0.3, r * 0.4, h, (x, h / 2, z), seg=12))
+        arc = [(r * math.cos(t), r * math.sin(t)) for t in np.linspace(0, H, 7)]
+        b.add(cap, lathe([(0, 0)] + arc[:-1] + [(0, r)], (x, h - 0.003, z), seg=24))
     return b.done()
 
 
@@ -615,13 +633,17 @@ def caviar_tin():
     return b.done()
 
 
+BAR_ROT = math.radians(50)
+
+
 def gold_bars():
     b = Build('gold_bars', 'Pyramid of six gold bars, 0.42 m.', ao=256)
     gold = mat('bar_gold', '#f2c14e', 0.22, 1.0)
     for (x, y) in [(-0.14 + i * 0.14, 0) for i in range(3)] + [(-0.07 + i * 0.14, 0.05) for i in range(2)] + [(0, 0.1)]:
         bb = bm_cyl(0.075, 0.05, 4, r2=0.06)
         bb = bev(bb, 0.004, 2, 20)
-        b.add(gold, xf(bb, M3((x, y + 0.025 + (0.0005 if y else 0), 0), (0, PI / 4, 0), (1.9 * 0.999, 1, 0.8)), M3((0, 0, 0), (0, 0, 0)), ZY), shade=20)
+        # long thin ingots turned ~50 degrees so the pyramid fills the recipe's 0.57 x 0.29 m footprint
+        b.add(gold, xf(bb, M3((x, y + 0.025 + (0.0005 if y else 0), 0), (0, BAR_ROT, 0), (2.13 * 0.999, 1, 0.6)), ZY), shade=20)
     return b.done()
 
 
@@ -675,10 +697,11 @@ def abstract_statue():
 
 
 def money_plant():
-    b = Build('money_plant', 'Money tree in a yellow pot, 0.95 m. fx0 = the swaying crown (branches + bills).', ao=256)
+    b = Build('money_plant', 'Money tree in a yellow pot, 0.95 m. FX0 = the swaying crown (branches + bills).', ao=256)
     pot(b, 0.12, 0.22, '#e8b730')
     b.add(BARK, tube([(0, 0.2, 0), (0.02, 0.45, 0), (-0.02, 0.65, 0)], 0.02, 6, 8))
     cash = mat('cash', '#7fb36e', 0.85, double=True)
+    b.pivot(0, M3((0, 0.6, 0)))
     for i in range(6):
         Bm = M3((0, 0.6, 0), (0, i / 6 * PI * 2, 0))
         br = [(0.012 + i * 0.001, 0.002 * i, 0), (0.12, 0.08, 0), (0.24, 0.1, 0)]
@@ -722,16 +745,20 @@ def personal_atm():
 
 
 def pumpkin():
-    b = Build('pumpkin', 'Jack-o-lantern, 0.24 m. Carved face (glow, flicker) stays procedural.', ao=256)
-    pk = bm_sphere(0.143, 32, 16)
+    b = Build('pumpkin', 'Jack-o-lantern, 0.24 m. Carved face uses the FXMAT0 glow material (fx[0] flicker).', ao=256)
+    pk = bm_sphere(0.108, 32, 16)
 
     def rib(c):
         a = math.atan2(c.y, c.x)
         k = 1 - 0.07 * abs(math.sin(a * 4)) ** 0.6
-        return Vector((c.x * k, c.y * k, c.z * 0.7 * (1 - 0.15 * (c.z < -0.12))))
+        return Vector((c.x * k, c.y * k, c.z * 0.787))
     displace(pk, rib)
     b.add(mat('pumpkin', '#f07a12', 0.5, coat=0.2), xf(pk, M3((0, 0.1, 0)), ZY))
     b.add(mat('pk_stem', '#4f6b2a', 0.8), tube([(0, 0.15, 0), (0, 0.19, 0), (0.005, 0.21, 0), (0.025, 0.23, 0)], 0.012, 4, 8))
+    face = glow('pk_face_FXMAT0', '#ffb84a', 2.2)
+    for sx in (-1, 1):
+        b.add(face, slab([(-0.02, 0), (0.02, 0), (0, 0.03)], 0.006, (sx * 0.04, 0.12, 0.092), (0, sx * 0.25, 0), r=0))
+    b.add(face, slab([(-0.06, 0), (-0.03, -0.015), (0, 0), (0.03, -0.015), (0.06, 0), (0.04, -0.035), (-0.04, -0.035)], 0.006, (0, 0.08, 0.1), r=0))
     return b.done()
 
 
@@ -781,7 +808,7 @@ def spotted_egg():
 def heart_balloon():
     b = Build('heart_balloon', 'Foil heart balloon on a ribbon with a gold weight, 0.71 m (floats).', ao=0)
     red = mat('balloon', '#e0203a', 0.15, 0.3, coat=1.0)
-    b.add(red, slab(heart_pts(0.16), 0.08, (0, 0.55, 0), (0, 0, PI), r=0.03, seg=3), cone(0.012, 0.02, (0, 0.41, 0), seg=12))
+    b.add(red, slab(heart_pts(0.16), 0.16, (0, 0.55, 0), (0, 0, PI), r=0.05, seg=4), cone(0.012, 0.02, (0, 0.41, 0), seg=12))
     b.add(mat('ribbon', '#f5f5f5', 0.6), tube([(0, 0.405, 0), (0.02, 0.28, 0.01), (-0.01, 0.14, 0), (0, 0.018, 0)], 0.0015, 6, 5))
     b.add(GOLD, cyl(0.015, 0.018, 0.02, (0, 0.01, 0), seg=16, r=0.002))
     return b.done()
@@ -887,15 +914,15 @@ def main():
         lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
         hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
         assets_m[n] = dict(file=f'{n}.glb', bytes=info['bytes'], triangles=sum(tris.values()), nodes=[nd['name'] for nd in j['nodes']],
-                           fx_nodes=sorted(g for g in a.groups if g.startswith('fx')), materials=[m['name'] for m in j.get('materials', [])],
+                           fx_nodes=sorted(g for g in a.groups if g.startswith('FX')), materials=[m['name'] for m in j.get('materials', [])],
                            images=len(j.get('images', [])), extensions=j.get('extensionsUsed', []),
                            size_m=[round(hi.x - lo.x, 3), round(hi.z - lo.z, 3), round(hi.y - lo.y, 3)],
-                           bounds_min=BA.to_game(lo), bounds_max=BA.to_game(hi), qa=qa_res, **a.meta)
+                           bounds_min=[min(p, q) for p, q in zip(BA.to_game(lo), BA.to_game(hi))], bounds_max=[max(p, q) for p, q in zip(BA.to_game(lo), BA.to_game(hi))], qa=qa_res, **a.meta)
         print(f'{n}: {info["bytes"] / 1024:.0f} KB, {sum(tris.values())} tris')
     out = dict(
         generator='tools/blender/build_decor_b.py (Blender bpy 5.3)',
         coordinate_system='glTF Y-up, metres, recipe frame of src/world/decor/recipes.ts: origin at the base centre, front +Z.',
-        loader='src/world/assets/decor.ts (GLTFLoader + MeshoptDecoder). Static look only; fx<i> empties replace the meshes of the recipe fx[i].node.',
+        loader='src/world/assets/decor.ts (GLTFLoader + MeshoptDecoder). root children = static visual; FX<i> = parts of the recipe fx[i].node in its local space; names with FXMAT<i> = fx[i].mat.',
         total_bytes=sum(v['bytes'] for v in assets_m.values()),
         assets={k: assets_m[k] for k in ASSETS if k in assets_m},
     )
