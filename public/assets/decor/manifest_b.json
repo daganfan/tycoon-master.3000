@@ -2,7 +2,7 @@
  "generator": "tools/blender/build_decor_b.py (Blender bpy 5.3)",
  "coordinate_system": "glTF Y-up, metres, recipe frame of src/world/decor/recipes.ts: origin at the base centre, front +Z.",
  "loader": "src/world/assets/decor.ts (GLTFLoader + MeshoptDecoder). Static look only; fx<i> empties replace the meshes of the recipe fx[i].node.",
- "total_bytes": 2600604,
+ "total_bytes": 2475872,
  "assets": {
   "velvet_rope": {
    "file": "velvet_rope.glb",
@@ -375,8 +375,8 @@
   },
   "robo_vac": {
    "file": "robo_vac.glb",
-   "bytes": 84336,
-   "triangles": 2592,
+   "bytes": 70400,
+   "triangles": 1984,
    "nodes": [
     "RoboVac_BlackPlastic",
     "RoboVac_LedGreen",
@@ -491,17 +491,15 @@
   },
   "mood_cube": {
    "file": "mood_cube.glb",
-   "bytes": 8768,
-   "triangles": 252,
+   "bytes": 3900,
+   "triangles": 108,
    "nodes": [
     "MoodCube_CubeBase",
-    "MoodCube_Rubber",
     "mood_cube"
    ],
    "fx_nodes": [],
    "materials": [
-    "M_db_cube_base",
-    "M_db_rubber"
+    "M_db_cube_base"
    ],
    "images": 0,
    "extensions": [
@@ -514,7 +512,7 @@
    ],
    "bounds_min": [
     -0.04,
-    -0.0,
+    0.0,
     0.04
    ],
    "bounds_max": [
@@ -524,12 +522,10 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: MoodCube_CubeBase<->MoodCube_Rubber (39 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [],
-     "ground_z": -0.0,
+     "ground_z": 0.0,
      "uv1_ao_overlap_pct_max": 0
     }
    ],
@@ -538,8 +534,8 @@
   },
   "typewriter": {
    "file": "typewriter.glb",
-   "bytes": 130576,
-   "triangles": 3772,
+   "bytes": 103464,
+   "triangles": 2812,
    "nodes": [
     "Typewriter_Chrome",
     "Typewriter_Paper",
@@ -584,7 +580,6 @@
      "passed": true,
      "errors": [],
      "warnings": [
-      "hidden back-to-back faces: Typewriter_TwKey<->Typewriter_TwKeyring (706 pairs) - delete to save tris",
       "hidden back-to-back faces: Typewriter_Rubber<->Typewriter_Chrome (13 pairs) - delete to save tris"
      ],
      "ground_z": 0.0,
@@ -596,7 +591,7 @@
   },
   "landline": {
    "file": "landline.glb",
-   "bytes": 52152,
+   "bytes": 41360,
    "triangles": 1174,
    "nodes": [
     "Landline_PhoneBeige",
@@ -607,7 +602,7 @@
    "fx_nodes": [],
    "materials": [
     "M_db_phone_beige_ao",
-    "M_db_phone_cord_ao",
+    "M_db_phone_cord",
     "M_db_phone_keys_ao"
    ],
    "images": 1,
@@ -633,15 +628,13 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "UV1 (AO) overlap: {'Landline_PhoneCord': 11.07}"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
       "asset lowest point z=-0.0088 (not resting on ground plane z=0)"
      ],
      "ground_z": -0.0088,
-     "uv1_ao_overlap_pct_max": 11.07
+     "uv1_ao_overlap_pct_max": 0.0
     }
    ],
    "use": "Beige 80s desk phone with handset and coiled cord, 0.2 m.",
@@ -702,7 +695,7 @@
   },
   "fish_tank": {
    "file": "fish_tank.glb",
-   "bytes": 95376,
+   "bytes": 94708,
    "triangles": 2050,
    "nodes": [
     "FishTank_CabDoor",
@@ -770,10 +763,8 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: FishTank_Water<->FishTank_Sand (4 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [],
      "ground_z": 0.0,
      "uv1_ao_overlap_pct_max": 0.0
@@ -897,7 +888,7 @@
   },
   "sunflower": {
    "file": "sunflower.glb",
-   "bytes": 68024,
+   "bytes": 68212,
    "triangles": 1844,
    "nodes": [
     "Sunflower_Leaf",
@@ -935,14 +926,12 @@
    "bounds_max": [
     0.0556,
     0.3302,
-    -0.0358
+    -0.0366
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: Sunflower_Tin<->Sunflower_TinLabel (112 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [],
      "ground_z": -0.0,
      "uv1_ao_overlap_pct_max": 0.0
@@ -953,7 +942,7 @@
   },
   "goldfish_bowl": {
    "file": "goldfish_bowl.glb",
-   "bytes": 38292,
+   "bytes": 38404,
    "triangles": 1122,
    "nodes": [
     "GoldfishBowl_BlackPlastic_fx0",
@@ -999,10 +988,8 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: GoldfishBowl_BowlWater<->GoldfishBowl_Gravel (51 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [],
      "ground_z": -0.0,
      "uv1_ao_overlap_pct_max": 0
@@ -1013,7 +1000,7 @@
   },
   "office_palm": {
    "file": "office_palm.glb",
-   "bytes": 112660,
+   "bytes": 114404,
    "triangles": 2272,
    "nodes": [
     "OfficePalm_Bark",
@@ -1054,49 +1041,8 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.153, 0.01, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.207, 0.015, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.26, 0.018, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.313, 0.022, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.366, 0.025, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.1, 0.116, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.136, 0.157, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.172, 0.197, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.209, 0.237, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.246, 0.276, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.01, 0.153, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.015, 0.207, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.018, 0.26, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.022, 0.313, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.025, 0.366, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.116, 0.1, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.157, 0.136, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.197, 0.172, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.237, 0.209, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.276, 0.246, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.153, -0.01, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.207, -0.015, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.26, -0.018, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.313, -0.022, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.366, -0.025, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.1, -0.116, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.136, -0.157, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.172, -0.197, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.209, -0.237, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [-0.246, -0.276, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.01, -0.153, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.015, -0.207, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.018, -0.26, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.022, -0.313, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.025, -0.366, 0.782])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.116, -0.1, 0.931])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.157, -0.136, 0.911])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.197, -0.172, 0.88])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.237, -0.209, 0.837])",
-      "floating/detached part in OfficePalm_Leaf (6 verts at [0.276, -0.246, 0.782])"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [],
      "ground_z": -0.0,
      "uv1_ao_overlap_pct_max": 0.0
@@ -1205,7 +1151,7 @@
   },
   "ant_farm": {
    "file": "ant_farm.glb",
-   "bytes": 41060,
+   "bytes": 41004,
    "triangles": 716,
    "nodes": [
     "AntFarm_AntGreen",
@@ -1250,10 +1196,8 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: AntFarm_Tunnel<->AntFarm_Glass (40 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
       "hidden back-to-back faces: AntFarm_AntGreen<->AntFarm_AntSand (4 pairs) - delete to save tris",
       "hidden back-to-back faces: AntFarm_AntGreen<->AntFarm_AntTop (4 pairs) - delete to save tris",
@@ -1318,8 +1262,8 @@
   },
   "diamond_weight": {
    "file": "diamond_weight.glb",
-   "bytes": 27420,
-   "triangles": 624,
+   "bytes": 27296,
+   "triangles": 620,
    "nodes": [
     "DiamondWeight_Cushion",
     "DiamondWeight_Diamond",
@@ -1357,14 +1301,9 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "DiamondWeight_Diamond: 8 edges with inconsistent face winding",
-      "floating/detached part in DiamondWeight_Diamond (17 verts at [0.0, 0.0, 0.087])"
-     ],
-     "warnings": [
-      "DiamondWeight_Diamond: non-manifold edges=8 wire=0"
-     ],
+     "passed": true,
+     "errors": [],
+     "warnings": [],
      "ground_z": 0.0,
      "uv1_ao_overlap_pct_max": 0.0
     }
@@ -1374,7 +1313,7 @@
   },
   "caviar_tin": {
    "file": "caviar_tin.glb",
-   "bytes": 66376,
+   "bytes": 66676,
    "triangles": 1800,
    "nodes": [
     "CaviarTin_Caviar",
@@ -1402,21 +1341,19 @@
     0.108
    ],
    "bounds_min": [
-    -0.053,
+    -0.0534,
     -0.0,
     0.0549
    ],
    "bounds_max": [
     0.0837,
     0.1254,
-    -0.053
+    -0.0534
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: CaviarTin_TinBlue<->CaviarTin_Gold (82 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
       "hidden back-to-back faces: CaviarTin_TinBlue<->CaviarTin_Caviar (269 pairs) - delete to save tris"
      ],
@@ -1475,8 +1412,8 @@
   },
   "juice_tower": {
    "file": "juice_tower.glb",
-   "bytes": 98172,
-   "triangles": 4740,
+   "bytes": 74628,
+   "triangles": 3420,
    "nodes": [
     "JuiceTower_Chrome",
     "JuiceTower_Coupe",
@@ -1515,7 +1452,7 @@
      "passed": true,
      "errors": [],
      "warnings": [
-      "hidden back-to-back faces: JuiceTower_Chrome<->JuiceTower_Coupe (132 pairs) - delete to save tris"
+      "hidden back-to-back faces: JuiceTower_Chrome<->JuiceTower_Coupe (92 pairs) - delete to save tris"
      ],
      "ground_z": -0.0,
      "uv1_ao_overlap_pct_max": 0
@@ -1577,7 +1514,7 @@
   },
   "abstract_statue": {
    "file": "abstract_statue.glb",
-   "bytes": 141844,
+   "bytes": 141908,
    "triangles": 4604,
    "nodes": [
     "AbstractStatue_Gold",
@@ -1614,11 +1551,12 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: AbstractStatue_Marble<->AbstractStatue_PlinthBase (2 overlapping coplanar tri pairs)"
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: AbstractStatue_Marble<->AbstractStatue_PlinthBase (4 pairs) - delete to save tris",
+      "1 parts fully enclosed, not touching (eyes/internals?): ['AbstractStatue_PlinthBase']"
      ],
-     "warnings": [],
      "ground_z": 0.0,
      "uv1_ao_overlap_pct_max": 0.0
     }
@@ -1628,7 +1566,7 @@
   },
   "money_plant": {
    "file": "money_plant.glb",
-   "bytes": 87240,
+   "bytes": 90384,
    "triangles": 1688,
    "nodes": [
     "MoneyPlant_Bark_fx0",
@@ -1656,43 +1594,23 @@
    ],
    "size_m": [
     0.547,
-    0.73,
-    0.503
+    0.724,
+    0.489
    ],
    "bounds_min": [
     -0.2734,
     -0.0,
-    0.2517
+    0.2447
    ],
    "bounds_max": [
     0.2734,
-    0.7296,
-    -0.2517
+    0.7241,
+    -0.2447
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: MoneyPlant_Bark_fx0 (12 overlapping coplanar tri pairs)",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.06, 0.02, 0.68])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.105, -0.02, 0.705])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.24, 0.02, 0.657])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.013, 0.062, 0.68])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.07, 0.081, 0.705])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.103, 0.218, 0.657])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.047, 0.042, 0.68])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.035, 0.101, 0.705])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.137, 0.198, 0.657])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.06, -0.02, 0.68])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.105, 0.02, 0.705])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.24, -0.02, 0.657])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.013, -0.062, 0.68])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.07, -0.081, 0.705])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [-0.103, -0.218, 0.657])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.047, -0.042, 0.68])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.035, -0.101, 0.705])",
-      "floating/detached part in MoneyPlant_Cash_fx0 (8 verts at [0.137, -0.198, 0.657])"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [],
      "ground_z": -0.0,
      "uv1_ao_overlap_pct_max": 0.0
@@ -1767,7 +1685,7 @@
   },
   "personal_atm": {
    "file": "personal_atm.glb",
-   "bytes": 62936,
+   "bytes": 62092,
    "triangles": 1848,
    "nodes": [
     "PersonalAtm_AtmBody",
@@ -1796,12 +1714,12 @@
    "size_m": [
     0.5,
     1.52,
-    0.574
+    0.565
    ],
    "bounds_min": [
     -0.25,
     0.0,
-    0.3639
+    0.355
    ],
    "bounds_max": [
     0.25,
@@ -1810,13 +1728,10 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "floating/detached part in PersonalAtm_AtmKey (56 verts at [-0.035, -0.295, 0.854])",
-      "floating/detached part in PersonalAtm_AtmKey (56 verts at [0.0, -0.295, 0.854])",
-      "floating/detached part in PersonalAtm_AtmKey (56 verts at [0.035, -0.295, 0.854])"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
+      "hidden back-to-back faces: PersonalAtm_AtmKey<->PersonalAtm_Keyshelf (31 pairs) - delete to save tris",
       "hidden back-to-back faces: PersonalAtm_AtmBody<->PersonalAtm_AtmSign (4 pairs) - delete to save tris",
       "1 parts fully enclosed, not touching (eyes/internals?): ['PersonalAtm_BlackMatte']"
      ],
@@ -1829,17 +1744,15 @@
   },
   "pumpkin": {
    "file": "pumpkin.glb",
-   "bytes": 35856,
-   "triangles": 1176,
+   "bytes": 34200,
+   "triangles": 1164,
    "nodes": [
-    "Pumpkin_PkInside",
     "Pumpkin_PkStem",
     "Pumpkin_Pumpkin",
     "pumpkin"
    ],
    "fx_nodes": [],
    "materials": [
-    "M_db_pk_inside_ao",
     "M_db_pk_stem_ao",
     "M_db_pumpkin_ao"
    ],
@@ -1880,7 +1793,7 @@
   },
   "tiny_tree": {
    "file": "tiny_tree.glb",
-   "bytes": 36684,
+   "bytes": 36880,
    "triangles": 634,
    "nodes": [
     "TinyTree_Fir",
@@ -1905,7 +1818,7 @@
    ],
    "size_m": [
     0.15,
-    0.291,
+    0.283,
     0.15
    ],
    "bounds_min": [
@@ -1915,15 +1828,13 @@
    ],
    "bounds_max": [
     0.075,
-    0.2914,
+    0.2834,
     -0.075
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "floating/detached part in TinyTree_Star (140 verts at [0.0, 0.0, 0.272])"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
       "hidden back-to-back faces: TinyTree_TreePot<->TinyTree_Fir (24 pairs) - delete to save tris"
      ],
@@ -1936,8 +1847,8 @@
   },
   "foam_snowman": {
    "file": "foam_snowman.glb",
-   "bytes": 107792,
-   "triangles": 3702,
+   "bytes": 95708,
+   "triangles": 2962,
    "nodes": [
     "FoamSnowman_Arm",
     "FoamSnowman_Carrot",
@@ -1977,10 +1888,8 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "floating/detached part in FoamSnowman_Coal (42 verts at [0.0, -0.109, 0.48])"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
       "asset lowest point z=-0.01 (not resting on ground plane z=0)"
      ],
@@ -1993,8 +1902,8 @@
   },
   "spotted_egg": {
    "file": "spotted_egg.glb",
-   "bytes": 86868,
-   "triangles": 3344,
+   "bytes": 55996,
+   "triangles": 1760,
    "nodes": [
     "SpottedEgg_Shell",
     "SpottedEgg_Spot",
@@ -2028,10 +1937,8 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "z-fighting: SpottedEgg_Shell<->SpottedEgg_Spot (5 overlapping coplanar tri pairs)"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
       "9 parts fully enclosed, not touching (eyes/internals?): ['SpottedEgg_Spot', 'SpottedEgg_Spot', 'SpottedEgg_Spot', 'SpottedEgg_Spot', 'SpottedEgg_Spot']"
      ],
@@ -2092,8 +1999,8 @@
   },
   "popper_crate": {
    "file": "popper_crate.glb",
-   "bytes": 72648,
-   "triangles": 1530,
+   "bytes": 77460,
+   "triangles": 1542,
    "nodes": [
     "PopperCrate_Label",
     "PopperCrate_Popper0",
@@ -2101,6 +2008,7 @@
     "PopperCrate_Popper2",
     "PopperCrate_Popper3",
     "PopperCrate_Popper4",
+    "PopperCrate_Straw",
     "PopperCrate_Wood",
     "popper_crate"
    ],
@@ -2112,9 +2020,10 @@
     "M_db_popper2_ao",
     "M_db_popper3_ao",
     "M_db_popper4_ao",
+    "M_db_straw_ao",
     "M_db_wood_ao"
    ],
-   "images": 3,
+   "images": 4,
    "extensions": [
     "EXT_meshopt_compression",
     "KHR_materials_clearcoat",
@@ -2137,17 +2046,10 @@
    ],
    "qa": [
     {
-     "passed": false,
-     "errors": [
-      "floating/detached part in PopperCrate_Popper0 (17 verts at [-0.098, 0.06, 0.244])",
-      "floating/detached part in PopperCrate_Popper0 (17 verts at [-0.035, -0.028, 0.244])",
-      "floating/detached part in PopperCrate_Popper1 (17 verts at [-0.03, 0.048, 0.244])",
-      "floating/detached part in PopperCrate_Popper1 (17 verts at [0.042, -0.035, 0.244])",
-      "floating/detached part in PopperCrate_Popper2 (17 verts at [0.023, 0.048, 0.244])",
-      "floating/detached part in PopperCrate_Popper3 (17 verts at [0.088, 0.058, 0.244])",
-      "floating/detached part in PopperCrate_Popper4 (17 verts at [-0.122, -0.028, 0.244])"
-     ],
+     "passed": true,
+     "errors": [],
      "warnings": [
+      "hidden back-to-back faces: PopperCrate_Wood<->PopperCrate_Straw (44 pairs) - delete to save tris",
       "hidden back-to-back faces: PopperCrate_Wood (24 pairs) - delete to save tris",
       "hidden back-to-back faces: PopperCrate_Wood<->PopperCrate_Label (4 pairs) - delete to save tris"
      ],
@@ -2217,8 +2119,8 @@
   },
   "plastic_roast": {
    "file": "plastic_roast.glb",
-   "bytes": 57508,
-   "triangles": 2028,
+   "bytes": 51336,
+   "triangles": 1664,
    "nodes": [
     "PlasticRoast_Bone",
     "PlasticRoast_Pea",
@@ -2312,8 +2214,8 @@
   },
   "creepy_doll": {
    "file": "creepy_doll.glb",
-   "bytes": 67476,
-   "triangles": 2108,
+   "bytes": 64912,
+   "triangles": 1804,
    "nodes": [
     "CreepyDoll_Blush",
     "CreepyDoll_DollEye",

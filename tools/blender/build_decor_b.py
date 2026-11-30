@@ -220,6 +220,15 @@ def star_pts(outer, inner, n=5):
     return [((inner if i % 2 else outer) * math.cos(i / (n * 2) * math.tau + H), (inner if i % 2 else outer) * math.sin(i / (n * 2) * math.tau + H)) for i in range(n * 2)]
 
 
+def curve_y(pts, x, per=6):
+    """Height of a catmull curve (as tube() draws it) at x, so leaves and bills sit on their stems."""
+    c = catmull(pts, per)
+    for a, b in zip(c, c[1:]):
+        if (a.x - x) * (b.x - x) <= 0 and a.x != b.x:
+            return a.y + (b.y - a.y) * (x - a.x) / (b.x - a.x)
+    return c[-1].y
+
+
 def displace(bm, fn):
     for v in bm.verts:
         v.co = fn(v.co)
@@ -251,7 +260,7 @@ class Build:
             bmesh.ops.transform(bm, matrix=GC, verts=bm.verts)
             s = C.MATS[spec]
             nm = f"{pretty}_{spec[3:].title().replace('_', '')}" + (f'_fx{fx}' if fx is not None else '')
-            self.a.part(nm, bm, spec, parent=parent, bevel=0, shade_angle=shade, ao=not (s.get('glow') or s.get('trans')))
+            self.a.part(nm, bm, spec, parent=parent, bevel=0, shade_angle=shade, ao=not (s.get('glow') or s.get('trans') or s.get('noao')))
         return self.a
 
 
@@ -357,11 +366,11 @@ def retro_console():
 
 def robo_vac():
     b = Build('robo_vac', 'Robot vacuum with googly eyes, 0.34 m disc (drives around: whole body moves).')
-    b.add(mat('vac_body', '#2a2b30', 0.25, coat=0.6), lathe([(0, 0.008), (0.15, 0.008), (0.16, 0.02), (0.16, 0.068), (0.152, 0.075), (0.0, 0.075)], seg=48))
-    b.add(mat('vac_bumper', '#9aa0a8', 0.3, 1.0), torus(0.16, 0.012, (0, 0.035, 0), (H, 0, 0), 48, 8))
+    b.add(mat('vac_body', '#2a2b30', 0.25, coat=0.6), lathe([(0, 0.008), (0.15, 0.008), (0.16, 0.02), (0.16, 0.068), (0.152, 0.075), (0.0, 0.075)], seg=32))
+    b.add(mat('vac_bumper', '#9aa0a8', 0.3, 1.0), torus(0.16, 0.012, (0, 0.035, 0), (H, 0, 0), 28, 6))
     b.add(mat('vac_lid', '#111111', 0.1, coat=1.0), cyl(0.06, 0.06, 0.012, (0, 0.078, -0.02), seg=32, r=0.003))
     b.add(glow('led_green', '#3dff8a', 3), cyl(0.012, 0.012, 0.006, (0, 0.077, 0.06), seg=16))
-    b.add(RUBBER, cyl(0.02, 0.02, 0.012, (0.0, 0.006, 0.1), seg=16), cyl(0.15, 0.15, 0.01, (0, 0.008, 0), seg=40))
+    b.add(RUBBER, cyl(0.02, 0.02, 0.012, (0.0, 0.006, 0.1), seg=16), cyl(0.15, 0.15, 0.01, (0, 0.008, 0), seg=28))
     for s in (-1, 1):
         b.add(WHITE_PL, sph(0.022, (s * 0.05, 0.06, 0.15), (1, 1, 0.5), 16, 10))
         b.add(BLACK_PL, sph(0.011, (s * 0.05 + 0.0033, 0.0556, 0.1584), (1, 1, 0.4), 12, 8))
@@ -383,7 +392,6 @@ def walkie_talkies():
 def mood_cube():
     b = Build('mood_cube', 'Mood light cube base (the glowing cube stays procedural, hue cycling).', ao=0)
     b.add(mat('cube_base', '#26262b', 0.3, 1.0), box(0.08, 0.015, 0.08, (0, 0.0075, 0), r=0.004))
-    b.add(RUBBER, *[cyl(0.006, 0.006, 0.003, (x, 0.0015, z), seg=10) for x in (-0.03, 0.03) for z in (-0.03, 0.03)])
     return b.done()
 
 
@@ -400,8 +408,8 @@ def typewriter():
     for r in range(3):
         for c in range(10):
             p = (-0.11 + c * 0.024 + r * 0.008, 0.065 + r * 0.004, 0.08 - r * 0.025)
-            b.add(key, cyl(0.008, 0.008, 0.006, (p[0], p[1] + 0.003, p[2]), seg=12))
-            b.add(ring, cyl(0.0092, 0.0092, 0.003, (p[0], p[1] - 0.0012, p[2]), seg=12))
+            b.add(key, cyl(0.008, 0.008, 0.006, (p[0], p[1] + 0.003, p[2]), seg=10))
+            b.add(ring, cyl(0.0092, 0.0092, 0.003, (p[0], p[1] - 0.0012, p[2]), seg=10, caps=False))
     b.add(key, box(0.12, 0.008, 0.014, (0, 0.062, 0.1), r=0.003))
     return b.done()
 
@@ -414,7 +422,7 @@ def landline():
     hs = M3((0, 0.075, -0.015), (0, H, 0))
     b.add(beige, xf(box(0.035, 0.022, 0.19, r=0.01), hs), *[xf(box(0.05, 0.03, 0.05, (0, -0.005, z), r=0.012), hs) for z in (-0.08, 0.08)])
     coil = [(-0.09 - i * 0.0015, 0.03 + math.sin(i * 1.2) * 0.008, 0.02 + math.cos(i * 1.2) * 0.008 - i * 0.001) for i in range(61)]
-    b.add(mat('phone_cord', '#d8ccb4', 0.45), xf(bm_tube(coil, 0.002, 5), Matrix.Identity(4)), cyl(0.004, 0.004, 0.016, (-0.086, 0.03, 0.02), (0, 0, H), 8))
+    b.add(mat('phone_cord', '#d8ccb4', 0.45, noao=True), xf(bm_tube(coil, 0.002, 5), Matrix.Identity(4)), cyl(0.004, 0.004, 0.016, (-0.086, 0.03, 0.02), (0, 0, H), 8))
     return b.done()
 
 
@@ -442,7 +450,7 @@ def fish_tank():
     b.add(CHROME, *[box(0.008, 0.06, 0.012, (x, 0.3, 0.178), r=0.003) for x in (-0.03, 0.03)])
     b.add(GLASS, box(0.66, 0.4, 0.3, (0, 0.7015, 0)))
     b.add(mat('water', '#5fc7e8', 0.05, trans=0.85, ior=1.33), box(0.64, 0.34, 0.28, (0, 0.68, 0)))
-    b.add(mat('sand', '#d8c7a4', 0.95, normal_img='db_stone_n', tile=0.08), box(0.638, 0.04, 0.278, (0, 0.531, 0)))
+    b.add(mat('sand', '#d8c7a4', 0.95, normal_img='db_stone_n', tile=0.08), box(0.63, 0.04, 0.27, (0, 0.531, 0)))
     b.add(mat('tank_trim', '#1b1b1b', 0.35), box(0.68, 0.025, 0.32, (0, 0.9125, 0), r=0.006), box(0.68, 0.02, 0.32, (0, 0.508, 0), r=0.004))
     weed = mat('weed', '#2f9e4f', 0.6, double=True)
     for i in range(6):
@@ -506,7 +514,7 @@ def pot(b, r, h, color):
 def sunflower():
     b = Build('sunflower', 'Sunflower in a soup tin, 0.33 m.', ao=128)
     b.add(mat('tin', '#c8ccd2', 0.25, 1.0), lathe([(0, 0), (0.033, 0), (0.035, 0.003), (0.035, 0.087), (0.033, 0.09), (0.031, 0.088), (0.0, 0.088)], seg=28))
-    b.add(mat('tin_label', '#d93a2b', 0.6), cyl(0.0358, 0.0358, 0.05, (0, 0.045, 0), seg=28, caps=False))
+    b.add(mat('tin_label', '#d93a2b', 0.6), cyl(0.0366, 0.0366, 0.05, (0, 0.045, 0), seg=28, caps=False))
     b.add(STEM, tube([(0, 0.085, 0), (0.005, 0.18, 0), (0, 0.26, 0.02), (0, 0.28, 0.025)], 0.004, 5, 6))
     b.add(LEAF, slab([(0, 0), (0.04, 0.02), (0.05, 0.035), (0.01, 0.015)], 0.002, (0.0, 0.15, 0)))
     hd = M3((0, 0.28, 0.025), (-0.35, 0, 0))
@@ -522,7 +530,7 @@ def goldfish_bowl():
     b = Build('goldfish_bowl', 'Goldfish bowl, 0.16 m. fx0 = the goldfish (swim node).', ao=0)
     b.add(mat('bowl_glass', '#e8fbff', 0.02, trans=1.0, ior=1.45, double=True), lathe([(0.0, 0.0), (0.03, 0), (0.07, 0.04), (0.08, 0.08), (0.07, 0.13), (0.05, 0.15), (0.055, 0.155), (0.05, 0.152)], seg=36))
     b.add(mat('bowl_water', '#7fd4ff', 0.05, trans=0.85, ior=1.33), lathe([(0, 0.006), (0.028, 0.006), (0.066, 0.04), (0.075, 0.08), (0.066, 0.12), (0.0, 0.12)], seg=36))
-    b.add(mat('gravel', '#e09a5a', 0.9, normal_img='db_stone_n', tile=0.02), cyl(0.045, 0.045, 0.012, (0, 0.012, 0), seg=24))
+    b.add(mat('gravel', '#e09a5a', 0.9, normal_img='db_stone_n', tile=0.02), cyl(0.04, 0.04, 0.012, (0, 0.014, 0), seg=24))
     o = mat('goldfish', '#ff7a1a', 0.2, coat=0.6)
     b.add(o, sph(0.016, (0, 0.075, 0), (1.4, 1, 0.6), 14, 8), cone(0.012, 0.02, (-0.026, 0.075, 0), (0, 0, H), 4), fx=0)
     b.add(BLACK_PL, sph(0.0025, (0.015, 0.078, 0.0065), u=6, v=4), sph(0.0025, (0.015, 0.078, -0.0065), u=6, v=4), fx=0)
@@ -536,9 +544,11 @@ def office_palm():
         b.add(BARK, cyl(0.025 - i * 0.002, 0.03 - i * 0.002, 0.13, (math.sin(i) * 0.01, 0.32 + i * 0.12, 0), seg=10, r=0.004))
     for i in range(8):
         F = M3((0, 0.88, 0), (0, i / 8 * PI * 2, 0))
-        b.add(mat('frond_stem', '#4a7a2a', 0.6), xf(tube([(0, 0, 0), (0.15, 0.08, 0), (0.32, 0.0, 0), (0.4, -0.16, 0)], 0.004, 4, 5), F))
+        fr = [(0, 0, 0), (0.15, 0.08, 0), (0.32, 0.0, 0), (0.4, -0.16, 0)]
+        b.add(mat('frond_stem', '#4a7a2a', 0.6), xf(tube(fr, 0.004, 4, 5), F))
         for k in range(6):
-            b.add(LEAF, xf(slab([(0, 0), (0.04, 0.015), (0.08, 0)], 0.002, (0.06 + k * 0.055, 0.06 - k * k * 0.006, 0), (H - 0.3, 0, -0.2 - k * 0.1)), F))
+            x = 0.06 + k * 0.055
+            b.add(LEAF, xf(slab([(-0.004, 0), (0.04, 0.015), (0.08, 0)], 0.002, (x, curve_y(fr, x), 0), (H - 0.3, 0, -0.2 - k * 0.1)), F))
     return b.done()
 
 
@@ -566,7 +576,7 @@ def ant_farm():
     b.add(g, box(0.2, 0.02, 0.05, (0, 0.01, 0), r=0.004), box(0.2, 0.012, 0.022, (0, 0.196, 0), r=0.003))
     b.add(mat('ant_sand', '#c9a46a', 1.0, normal_img='db_stone_n', tile=0.03), box(0.18, 0.14, 0.012, (0, 0.09, 0)))
     b.add(mat('ant_top', '#e8d8b0', 0.95), box(0.18, 0.03, 0.013, (0, 0.175, 0)))
-    b.add(mat('tunnel', '#6b4a2a', 0.95), tube([(-0.07, 0.15, 0.006), (-0.05, 0.1, 0.006), (0.0, 0.08, 0.006), (0.05, 0.05, 0.006), (0.07, 0.11, 0.006)], 0.004, 5, 6))
+    b.add(mat('tunnel', '#6b4a2a', 0.95), tube([(-0.07, 0.15, 0.004), (-0.05, 0.1, 0.004), (0.0, 0.08, 0.004), (0.05, 0.05, 0.004), (0.07, 0.11, 0.004)], 0.004, 5, 6))
     b.add(BLACK_PL, *[sph(0.002, (-0.06 + i * 0.024, 0.06 + math.sin(i * 2) * 0.04, 0.0075), u=6, v=4) for i in range(6)])
     b.add(GLASS, box(0.2, 0.172, 0.02, (0, 0.105, 0)))
     return b.done()
@@ -588,7 +598,7 @@ def diamond_weight():
     b.add(mat('cushion', '#8c1c2c', 0.9, normal_img='db_fabric_n', tile=0.05, sheen=1.0), box(0.12, 0.035, 0.12, (0, 0.0175, 0), r=0.015, seg=3))
     b.add(GOLD, *[sph(0.007, (x, 0.035, z), u=10, v=6) for x, z in ((-0.05, -0.05), (0.05, -0.05), (-0.05, 0.05), (0.05, 0.05))])
     gem = mat('diamond', '#eaf6ff', 0.0, trans=1.0, ior=2.4)
-    b.add(gem, cyl(0.045, 0.0, 0.045, (0, 0.08, 0), seg=8), cyl(0.03, 0.045, 0.015, (0, 0.11, 0), seg=8), shade=1)
+    b.add(gem, lathe([(0, 0.033), (0.045, 0.1025), (0.03, 0.1175), (0, 0.1175)], seg=8), shade=1)
     return b.done()
 
 
@@ -597,10 +607,10 @@ def caviar_tin():
     blue = mat('tin_blue', '#24406b', 0.3, 1.0)
     b.add(blue, lathe([(0, 0), (0.049, 0), (0.05, 0.002), (0.05, 0.03), (0.047, 0.03), (0.047, 0.004), (0, 0.004)], seg=40))
     b.add(mat('caviar', '#1a1a1a', 0.15, coat=1.0, normal_img='db_stone_n', tile=0.01), cyl(0.0468, 0.0468, 0.024, (0, 0.016, 0), seg=40))
-    b.add(GOLD, torus(0.05, 0.003, (0, 0.03, 0), (H, 0, 0), 40, 6))
+    b.add(GOLD, torus(0.0508, 0.0026, (0, 0.0295, 0), (H, 0, 0), 40, 6))
     L = M3((0, 0.03, -0.05), (-1.2, 0, 0))
     b.add(blue, xf(cyl(0.052, 0.052, 0.006, (0, 0, 0.05), seg=40, r=0.002), L))
-    b.add(GOLD, xf(cyl(0.03, 0.03, 0.007, (0, 0, 0.05), seg=28, r=0.002), L))
+    b.add(GOLD, xf(cyl(0.03, 0.03, 0.009, (0, 0, 0.05), seg=28, r=0.002), L))
     b.add(mat('pearl', '#f4eee6', 0.2, coat=1.0), box(0.008, 0.003, 0.07, (0.065, 0.0015, 0.0), (0, 0.3, 0), r=0.001), sph(0.012, (0.0715, 0.003, 0.04), (1, 0.25, 1.3), 12, 6, (0, 0.3, 0)))
     return b.done()
 
@@ -624,8 +634,8 @@ def juice_tower():
     for i, row in enumerate(lv):
         for x, z in row:
             y, z = 0.01 + i * 0.077, z - 0.02
-            b.add(glass, lathe([(0, 0), (0.02, 0), (0.02, 0.003), (0.003, 0.006), (0.003, 0.052), (0.035, 0.06), (0.045, 0.075), (0.043, 0.076), (0.034, 0.062), (0.003, 0.055), (0, 0.055)], (x, y, z), 20))
-            b.add(juice, cyl(0.038, 0.012, 0.012, (x, y + 0.065, z), seg=20))
+            b.add(glass, lathe([(0, 0), (0.02, 0), (0.02, 0.003), (0.003, 0.006), (0.003, 0.052), (0.035, 0.06), (0.045, 0.075), (0.043, 0.076), (0.034, 0.062), (0.003, 0.055), (0, 0.055)], (x, y, z), 14))
+            b.add(juice, cyl(0.038, 0.012, 0.012, (x, y + 0.065, z), seg=14))
     return b.done()
 
 
@@ -651,7 +661,7 @@ def velvet_throne():
 def abstract_statue():
     b = Build('abstract_statue', 'Marble plinth with a torus-knot sculpture and gold orb, 0.97 m.', ao=512)
     marble = mat('marble', None, 0.25, color_img='db_marble_c', tile=0.4, coat=0.5)
-    b.add(marble, box(0.36, 0.5, 0.36, (0, 0.25, 0), r=0.01))
+    b.add(marble, box(0.36, 0.46, 0.36, (0, 0.27, 0), r=0.01))
     b.add(mat('plinth_base', '#2a2a2a', 0.6, normal_img='db_stone_n', tile=0.2), box(0.4, 0.04, 0.4, (0, 0.02, 0), r=0.01))
     R, p, q = 0.12, 2, 3
     pts = []
@@ -671,10 +681,12 @@ def money_plant():
     cash = mat('cash', '#7fb36e', 0.85, double=True)
     for i in range(6):
         Bm = M3((0, 0.6, 0), (0, i / 6 * PI * 2, 0))
-        b.add(BARK, xf(tube([(-0.01, 0, 0), (0.12, 0.08, 0), (0.24, 0.1, 0)], 0.008, 4, 6), Bm), fx=0)
+        br = [(0.012 + i * 0.001, 0.002 * i, 0), (0.12, 0.08, 0), (0.24, 0.1, 0)]
+        b.add(BARK, xf(tube(br, 0.008, 4, 6), Bm), fx=0)
         for k in range(5):
             sgn = 1 if k % 2 else -1
-            b.add(cash, xf(box(0.07, 0.002, 0.032, (0.06 + k * 0.045, 0.08 + math.sin(k) * 0.03, sgn * 0.02), (0.3 * sgn, k, 0.4)), Bm), fx=0)
+            x = 0.06 + k * 0.045
+            b.add(cash, xf(box(0.07, 0.002, 0.032, (x, curve_y(br, x), sgn * 0.006), (0.3 * sgn, k, 0.4)), Bm), fx=0)
     return b.done()
 
 
@@ -702,8 +714,8 @@ def personal_atm():
     key = mat('atm_key', '#c9ccd1', 0.3, 1.0)
     for r in range(4):
         for c in range(3):
-            b.add(key, box(0.03, 0.006, 0.022, (-0.035 + c * 0.035, 0.86 - r * 0.006, 0.27 + r * 0.025), r=0.002))
-    b.add(mat('keyshelf', '#2c313c', 0.4, 1.0), box(0.16, 0.012, 0.13, (0, 0.85 - 0.012, 0.3), (-0.24, 0, 0), r=0.003))
+            b.add(key, box(0.03, 0.006, 0.022, (-0.035 + c * 0.035, 0.845, 0.25 + r * 0.025), r=0.002))
+    b.add(mat('keyshelf', '#2c313c', 0.4, 1.0), box(0.16, 0.012, 0.15, (0, 0.836, 0.28), r=0.003))
     b.add(BLACK_MATTE, box(0.14, 0.012, 0.02, (0.13, 0.92, 0.25)), box(0.22, 0.02, 0.03, (0, 0.68, 0.215), r=0.004))
     b.add(glow('atm_sign', '#3dff8a', 1.5), box(0.46, 0.12, 0.04, (0, 1.46, 0.0), r=0.01))
     return b.done()
@@ -720,7 +732,6 @@ def pumpkin():
     displace(pk, rib)
     b.add(mat('pumpkin', '#f07a12', 0.5, coat=0.2), xf(pk, M3((0, 0.1, 0)), ZY))
     b.add(mat('pk_stem', '#4f6b2a', 0.8), tube([(0, 0.15, 0), (0, 0.19, 0), (0.005, 0.21, 0), (0.025, 0.23, 0)], 0.012, 4, 8))
-    b.add(mat('pk_inside', '#3a1a05', 0.9), box(0.15, 0.06, 0.004, (0, 0.11, 0.124)))
     return b.done()
 
 
@@ -733,16 +744,16 @@ def tiny_tree():
         c = bm_cyl(0.075 - i * 0.018, 0.09, 24, r2=0.0)
         displace(c, lambda v: Vector((v.x * (1 + 0.1 * math.sin(math.atan2(v.y, v.x) * 12)), v.y * (1 + 0.1 * math.sin(math.atan2(v.y, v.x) * 12)), v.z)))
         b.add(green, xf(c, M3((0, 0.1 + i * 0.055, 0)), ZY))
-    b.add(glow('star', '#ffd84a', 1.6), slab(star_pts(0.022, 0.01), 0.006, (0, 0.27, 0), r=0.0015))
+    b.add(glow('star', '#ffd84a', 1.6), slab(star_pts(0.022, 0.01), 0.006, (0, 0.262, 0), r=0.0015))
     return b.done()
 
 
 def foam_snowman():
     b = Build('foam_snowman', 'Foam snowman with scarf, hat and stick arms, 0.77 m.', ao=256)
     foam = mat('foam', '#f7f8fa', 0.95, normal_img='db_stone_n', tile=0.08)
-    b.add(foam, sph(0.16, (0, 0.15, 0), u=28, v=16), sph(0.12, (0, 0.4, 0), u=24, v=14), sph(0.09, (0, 0.6, 0), u=22, v=12))
+    b.add(foam, sph(0.16, (0, 0.15, 0), u=22, v=12), sph(0.12, (0, 0.4, 0), u=20, v=11), sph(0.09, (0, 0.6, 0), u=18, v=10))
     coal = mat('coal', '#151515', 0.7)
-    b.add(coal, *[sph(0.01, (s * 0.03, 0.63, 0.081), u=8, v=6) for s in (-1, 1)], *[sph(0.012, (0, 0.36 + i * 0.06, 0.12 - abs(i - 1) * 0.008 - 0.003), u=8, v=6) for i in range(3)])
+    b.add(coal, *[sph(0.01, (s * 0.03, 0.63, 0.081), u=8, v=6) for s in (-1, 1)], *[sph(0.012, (0, 0.36 + i * 0.06, math.sqrt(0.12 ** 2 - (i * 0.06 - 0.04) ** 2) + 0.004), u=8, v=6) for i in range(3)])
     b.add(mat('carrot', '#ff7a1a', 0.7), cone(0.014, 0.08, (0, 0.6, 0.12), (H, 0, 0), 12))
     scarf = mat('scarf', '#c0262e', 0.95, normal_img='db_fabric_n', tile=0.04, sheen=1.0)
     b.add(scarf, torus(0.085, 0.022, (0, 0.52, 0), (H, 0, 0), 32, 10), box(0.04, 0.15, 0.015, (0.05, 0.44, 0.09), (0, 0, 0.2), r=0.005))
@@ -760,9 +771,9 @@ def spotted_egg():
         r = 0.09 + y * 0.35 if y < 0.12 else 0.13 - (y - 0.12) * 0.45
         a = i * 2.39
         sz = 0.018 + (i % 3) * 0.005
-        d = sph(sz, (0, 0, 0), (1, 1, 0.25), 12, 8)
+        d = sph(sz, (0, 0, 0), (1, 1, 0.25), 8, 6)
         # face outward (three's lookAt points +Z at the axis; same disc either way)
-        xf(d, M3((math.cos(a) * r, y, math.sin(a) * r), (0, H - a, 0)))
+        xf(d, M3((math.cos(a) * (r + 0.002), y, math.sin(a) * (r + 0.002)), (0, H - a, 0)))
         b.add(spot, d)
     return b.done()
 
@@ -784,6 +795,7 @@ def popper_crate():
         for x in (-0.17, 0.17):
             b.add(WOOD, box(0.015, 0.06, 0.265, (x, 0.04 + i * 0.075, 0), r=0.002))
     b.add(WOOD, box(0.33, 0.01, 0.27, (0, 0.005, 0)))
+    b.add(mat('straw', '#d9c48a', 0.95, normal_img='db_stone_n', tile=0.03), box(0.325, 0.19, 0.265, (0, 0.105, 0)))
     cols = ['#ff3d7f', '#3dd5ff', '#ffd23d', '#7a3dff', '#3dff8a']
     for i in range(7):
         b.add(mat('popper' + str(i % 5), cols[i % 5], 0.35, coat=0.6), cone(0.025, 0.12, (-0.11 + (i % 4) * 0.07, 0.24, -0.06 + (i // 4) * 0.1), (PI + math.sin(i) * 0.3, 0, math.cos(i) * 0.3), 16))
@@ -802,9 +814,9 @@ def party_hats():
 
 def plastic_roast():
     b = Build('plastic_roast', 'Plastic roast chicken on a plate with peas, 0.24 m.', ao=128)
-    b.add(mat('plate', '#fafafa', 0.2, coat=0.8), lathe([(0, 0), (0.09, 0), (0.12, 0.013), (0.12, 0.015), (0.09, 0.006), (0, 0.006)], seg=40))
+    b.add(mat('plate', '#fafafa', 0.2, coat=0.8), lathe([(0, 0), (0.09, 0), (0.12, 0.013), (0.12, 0.015), (0.09, 0.006), (0, 0.006)], seg=32))
     skin = mat('roast', '#b8702c', 0.25, coat=1.0)
-    b.add(skin, sph(0.07, (0, 0.055, 0), (1.3, 0.8, 1), 24, 14))
+    b.add(skin, sph(0.07, (0, 0.055, 0), (1.3, 0.8, 1), 18, 10))
     for s in (-1, 1):
         b.add(skin, capsule(0.022, 0.05, (0.07, 0.05, s * 0.045), (0, 0, -1.1)))
         b.add(mat('bone', '#f4efe6', 0.3), sph(0.012, (0.11, 0.075, s * 0.045), u=10, v=6))
@@ -829,8 +841,8 @@ def creepy_doll():
     b.add(mat('dress', '#6a3a7a', 0.9, normal_img='db_fabric_n', tile=0.03, sheen=1.0), lathe([(0, 0.01), (0.06, 0.01), (0.055, 0.02), (0.03, 0.1), (0.022, 0.12), (0.0, 0.122)], seg=28))
     b.add(mat('petticoat', '#f2efe6', 0.9, sheen=1.0), cyl(0.062, 0.062, 0.015, (0, 0.008, 0), seg=28, r=0.003))
     porcelain = mat('porcelain', '#f6efe8', 0.2, coat=0.8)
-    b.add(porcelain, sph(0.042, (0, 0.16, 0), u=20, v=12))
-    b.add(mat('hair', '#4a2a18', 0.8), sph(0.045, (0, 0.17, -0.012), (1, 1, 0.9), 20, 12))
+    b.add(porcelain, sph(0.042, (0, 0.16, 0), u=16, v=10))
+    b.add(mat('hair', '#4a2a18', 0.8), sph(0.045, (0, 0.17, -0.012), (1, 1, 0.9), 16, 10))
     for s in (-1, 1):
         b.add(mat('doll_eye', '#111111', 0.05, coat=1.0), sph(0.007, (s * 0.015, 0.165, 0.037), u=10, v=6))
         b.add(mat('blush', '#f2a0a0', 0.8), sph(0.008, (s * 0.024, 0.15, 0.0335), (1, 0.6, 0.4), 10, 6))
@@ -845,7 +857,8 @@ ASSETS = {f.__name__: f for f in (
     gold_toilet, diamond_weight, caviar_tin, gold_bars, juice_tower, velvet_throne, abstract_statue, money_plant, indoor_jetski,
     personal_atm, pumpkin, tiny_tree, foam_snowman, spotted_egg, heart_balloon, popper_crate, party_hats, plastic_roast, cauldron,
     creepy_doll)}
-BIG = {'velvet_rope', 'fish_tank', 'gold_toilet', 'velvet_throne', 'abstract_statue', 'indoor_jetski', 'personal_atm', 'office_palm', 'money_plant'}
+# hero pieces (up to 5000 tris)
+BIG = {'typewriter', 'juice_tower', 'foam_snowman', 'velvet_rope', 'fish_tank', 'gold_toilet', 'velvet_throne', 'abstract_statue', 'indoor_jetski', 'personal_atm', 'office_palm', 'money_plant'}
 
 
 def main():
