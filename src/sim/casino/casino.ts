@@ -31,9 +31,12 @@ export function tableMax(lifetime: Num, id: GameId): number {
   return Math.max(MIN_BET, Math.min(Math.floor(GAMES[id].max * priceScaleFor(lifetime)), Math.floor(grown / 10) * 10));
 }
 
-/** Session = since the page loaded; the loss limit counts losses against this baseline. */
-let sessionBase: number | null = null;
-export const sessionNet = (c: CasinoState): number => c.net - (sessionBase ??= c.net);
+/** Session = since this save was loaded (first look at its casino state); the loss limit counts losses against it. */
+const sessionBase = new WeakMap<CasinoState, number>();
+export function sessionNet(c: CasinoState): number {
+  if (!sessionBase.has(c)) sessionBase.set(c, c.net);
+  return c.net - sessionBase.get(c)!;
+}
 
 
 /** Why a bet cannot be placed right now, or null. */
@@ -44,7 +47,14 @@ export function betProblem(game: Game, id: GameId, amount: number): string | nul
   if (amount > max) return `Table max is ${max}`;
   if (game.state.cash.lt(amount)) return 'Not enough Cash';
   if (c.lossLimit > 0 && -sessionNet(c) >= c.lossLimit) return 'Session loss limit reached';
+  if (!withinLossLimit(game, amount)) return 'That bet would pass your loss limit';
   return null;
+}
+
+/** True when losing `amount` more keeps the session inside the loss limit (or there is none). */
+export function withinLossLimit(game: Game, amount: number): boolean {
+  const c = game.state.casino;
+  return !(c.lossLimit > 0) || -sessionNet(c) + amount <= c.lossLimit;
 }
 
 /** Take a stake out of the wallet. */

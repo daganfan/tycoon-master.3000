@@ -254,6 +254,10 @@ describe('casino wallet, limits and save', () => {
     const before = sessionNet(g.state.casino);
     take(g, 400);
     expect(betProblem(g, 'slots', 100)).toBeNull();
+    // A bet may not take the session past the limit, only up to it.
+    const left = 1000 + sessionNet(g.state.casino);
+    expect(betProblem(g, 'slots', left)).toBeNull();
+    expect(betProblem(g, 'slots', left + 10)).toMatch(/loss limit/);
     take(g, 700);
     expect(sessionNet(g.state.casino) - before).toBe(-1100);
     expect(betProblem(g, 'slots', 100)).toMatch(/loss limit/);

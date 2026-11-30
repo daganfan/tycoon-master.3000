@@ -1,7 +1,7 @@
 import { formatCash } from '@/core/num';
 import * as E from '@/sim/casino/engine';
 import { GAMES, GAME_IDS, type GameId } from '@/sim/casino/engine';
-import { CHIPS, MIN_BET, betProblem, claimFreeSpin, freeSpinBet, freeSpinReady, luckLevel, sessionNet, settle, tableMax, take } from '@/sim/casino/casino';
+import { CHIPS, MIN_BET, betProblem, claimFreeSpin, freeSpinBet, freeSpinReady, luckLevel, sessionNet, settle, tableMax, take, withinLossLimit } from '@/sim/casino/casino';
 import type { Game } from '@/sim/game';
 import type { OsApp } from '../os';
 import type { Rect, Ui } from '../ui';
@@ -311,8 +311,8 @@ function drawBlackjack(ui: Ui, a: Rect, c: Rect, game: Game): void {
   if (r.phase === 'insurance') {
     const [b1, b2] = cols(c, 2);
     const cost = r.hands[0]!.bet / 2;
-    if (ui.button(b1!, `Insurance ${fmt(cost)}`, { disabled: cash.lt(cost) })) {
-      take(game, cost);
+    if (ui.button(b1!, `Insurance ${fmt(cost)}`, { disabled: cash.lt(cost) || !withinLossLimit(game, cost) })) {
+      if (!take(game, cost)) return;
       E.bjInsurance(r, true);
       if (r.over) finishBj(game);
     }
@@ -331,8 +331,8 @@ function drawBlackjack(ui: Ui, a: Rect, c: Rect, game: Game): void {
   };
   if (ui.button(b1!, 'Hit', { primary: true })) act('hit');
   if (ui.button(b2!, 'Stand')) act('stand');
-  if (ui.button(b3!, 'Double', { disabled: !E.bjCanDouble(r) || cash.lt(h.bet) })) act('double', h.bet);
-  if (ui.button(b4!, 'Split', { disabled: !E.bjCanSplit(r) || cash.lt(h.bet) })) act('split', h.bet);
+  if (ui.button(b3!, 'Double', { disabled: !E.bjCanDouble(r) || cash.lt(h.bet) || !withinLossLimit(game, h.bet) })) act('double', h.bet);
+  if (ui.button(b4!, 'Split', { disabled: !E.bjCanSplit(r) || cash.lt(h.bet) || !withinLossLimit(game, h.bet) })) act('split', h.bet);
 }
 
 /* ---------- plinko ---------- */
