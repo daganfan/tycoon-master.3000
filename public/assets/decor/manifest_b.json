@@ -1,12 +1,12 @@
 {
  "generator": "tools/blender/build_decor_b.py (Blender bpy 5.3)",
  "coordinate_system": "glTF Y-up, metres, recipe frame of src/world/decor/recipes.ts: origin at the base centre, front +Z.",
- "loader": "src/world/assets/decor.ts (GLTFLoader + MeshoptDecoder). Static look only; fx<i> empties replace the meshes of the recipe fx[i].node.",
- "total_bytes": 2475872,
+ "loader": "src/world/assets/decor.ts (GLTFLoader + MeshoptDecoder). root children = static visual; FX<i> = parts of the recipe fx[i].node in its local space; names with FXMAT<i> = fx[i].mat.",
+ "total_bytes": 2505740,
  "assets": {
   "velvet_rope": {
    "file": "velvet_rope.glb",
-   "bytes": 68200,
+   "bytes": 68196,
    "triangles": 2400,
    "nodes": [
     "VelvetRope_Brass",
@@ -32,12 +32,12 @@
    "bounds_min": [
     -0.48,
     -0.0,
-    0.13
+    -0.13
    ],
    "bounds_max": [
     0.48,
     0.94,
-    -0.13
+    0.13
    ],
    "qa": [
     {
@@ -83,12 +83,12 @@
    "bounds_min": [
     -0.091,
     0.0,
-    0.0315
+    -0.031
    ],
    "bounds_max": [
     0.091,
     0.0855,
-    -0.031
+    0.0315
    ],
    "qa": [
     {
@@ -109,7 +109,7 @@
   },
   "lava_ocean": {
    "file": "lava_ocean.glb",
-   "bytes": 28740,
+   "bytes": 28716,
    "triangles": 828,
    "nodes": [
     "LavaOcean_Chrome",
@@ -136,12 +136,12 @@
    "bounds_min": [
     -0.112,
     -0.0,
-    0.112
+    -0.112
    ],
    "bounds_max": [
     0.112,
     0.79,
-    -0.112
+    0.112
    ],
    "qa": [
     {
@@ -159,7 +159,7 @@
   },
   "lava_cosmic": {
    "file": "lava_cosmic.glb",
-   "bytes": 20920,
+   "bytes": 20928,
    "triangles": 608,
    "nodes": [
     "LavaCosmic_GlassViolet",
@@ -186,12 +186,12 @@
    "bounds_min": [
     -0.056,
     -0.0,
-    0.056
+    -0.056
    ],
    "bounds_max": [
     0.056,
     0.355,
-    -0.056
+    0.056
    ],
    "qa": [
     {
@@ -207,18 +207,18 @@
   },
   "disco_ball": {
    "file": "disco_ball.glb",
-   "bytes": 47748,
+   "bytes": 47540,
    "triangles": 880,
    "nodes": [
     "DiscoBall_Rubber",
     "DiscoBall_StandBlack",
-    "DiscoBall_Chrome_fx0",
-    "DiscoBall_Mirror_fx0",
-    "fx0",
+    "DiscoBall_Chrome_FX0",
+    "DiscoBall_Mirror_FX0",
+    "FX0",
     "disco_ball"
    ],
    "fx_nodes": [
-    "fx0"
+    "FX0"
    ],
    "materials": [
     "M_db_rubber_ao",
@@ -239,12 +239,12 @@
    "bounds_min": [
     -0.16,
     -0.0117,
-    0.1811
+    -0.1811
    ],
    "bounds_max": [
     0.2089,
     1.11,
-    -0.1811
+    0.1811
    ],
    "qa": [
     {
@@ -257,12 +257,12 @@
      "uv1_ao_overlap_pct_max": 0.0
     }
    ],
-   "use": "Disco ball on a black tripod stand, 1.1 m. fx0 = the spinning mirror ball (fx[0] spin node).",
+   "use": "Disco ball on a black tripod stand, 1.1 m. FX0 = the spinning mirror ball (fx[0] spin node).",
    "front": "+Z"
   },
   "plasma_orb": {
    "file": "plasma_orb.glb",
-   "bytes": 36836,
+   "bytes": 36860,
    "triangles": 1432,
    "nodes": [
     "PlasmaOrb_Chrome",
@@ -291,12 +291,12 @@
    "bounds_min": [
     -0.075,
     -0.0,
-    0.075
+    -0.075
    ],
    "bounds_max": [
     0.075,
     0.21,
-    -0.075
+    0.075
    ],
    "qa": [
     {
@@ -312,7 +312,7 @@
   },
   "retro_console": {
    "file": "retro_console.glb",
-   "bytes": 62808,
+   "bytes": 62800,
    "triangles": 1544,
    "nodes": [
     "RetroConsole_BlackPlastic",
@@ -351,12 +351,12 @@
    "bounds_min": [
     -0.1121,
     0.0,
-    0.1739
+    -0.075
    ],
    "bounds_max": [
     0.1121,
     0.097,
-    -0.075
+    0.1739
    ],
    "qa": [
     {
@@ -375,7 +375,7 @@
   },
   "robo_vac": {
    "file": "robo_vac.glb",
-   "bytes": 70400,
+   "bytes": 70392,
    "triangles": 1984,
    "nodes": [
     "RoboVac_BlackPlastic",
@@ -412,12 +412,12 @@
    "bounds_min": [
     -0.172,
     -0.0,
-    0.172
+    -0.172
    ],
    "bounds_max": [
     0.172,
     0.084,
-    -0.172
+    0.172
    ],
    "qa": [
     {
@@ -433,7 +433,7 @@
   },
   "walkie_talkies": {
    "file": "walkie_talkies.glb",
-   "bytes": 37364,
+   "bytes": 37340,
    "triangles": 872,
    "nodes": [
     "WalkieTalkies_BlackPlastic",
@@ -465,12 +465,12 @@
    "bounds_min": [
     -0.06,
     0.0,
-    0.0175
+    -0.015
    ],
    "bounds_max": [
     0.06,
     0.2255,
-    -0.015
+    0.0175
    ],
    "qa": [
     {
@@ -489,9 +489,57 @@
    "use": "Pair of walkie-talkies (yellow, black), 0.22 m tall with antennae and lit displays.",
    "front": "+Z"
   },
+  "mood_cube": {
+   "file": "mood_cube.glb",
+   "bytes": 6972,
+   "triangles": 216,
+   "nodes": [
+    "MoodCube_CubeBase",
+    "MoodCube_CubeFxmat0",
+    "mood_cube"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_cube_base",
+    "M_db_cube_FXMAT0"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_emissive_strength"
+   ],
+   "size_m": [
+    0.08,
+    0.086,
+    0.08
+   ],
+   "bounds_min": [
+    -0.04,
+    0.0,
+    -0.04
+   ],
+   "bounds_max": [
+    0.04,
+    0.086,
+    0.04
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: MoodCube_CubeBase<->MoodCube_CubeFxmat0 (4 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Mood light cube, 0.086 m: metal base and a glowing cube (FXMAT0 = fx[0] hue material).",
+   "front": "+Z"
+  },
   "typewriter": {
    "file": "typewriter.glb",
-   "bytes": 103464,
+   "bytes": 103444,
    "triangles": 2812,
    "nodes": [
     "Typewriter_Chrome",
@@ -525,12 +573,12 @@
    "bounds_min": [
     -0.2306,
     0.0,
-    0.11
+    -0.1108
    ],
    "bounds_max": [
     0.175,
     0.2778,
-    -0.1108
+    0.11
    ],
    "qa": [
     {
@@ -576,12 +624,12 @@
    "bounds_min": [
     -0.1819,
     -0.0088,
-    0.0905
+    -0.0905
    ],
    "bounds_max": [
     0.105,
     0.086,
-    -0.0905
+    0.0905
    ],
    "qa": [
     {
@@ -599,7 +647,7 @@
   },
   "bonsai": {
    "file": "bonsai.glb",
-   "bytes": 78340,
+   "bytes": 78400,
    "triangles": 1890,
    "nodes": [
     "Bonsai_Bark",
@@ -631,12 +679,12 @@
    "bounds_min": [
     -0.11,
     0.0,
-    0.07
+    -0.07
    ],
    "bounds_max": [
     0.1351,
     0.2535,
-    -0.07
+    0.07
    ],
    "qa": [
     {
@@ -652,7 +700,7 @@
   },
   "fish_tank": {
    "file": "fish_tank.glb",
-   "bytes": 94708,
+   "bytes": 94396,
    "triangles": 2050,
    "nodes": [
     "FishTank_CabDoor",
@@ -664,21 +712,21 @@
     "FishTank_TankTrim",
     "FishTank_Water",
     "FishTank_Weed",
-    "FishTank_BlackPlastic_fx0",
-    "FishTank_Fish0_fx0",
-    "fx0",
-    "FishTank_BlackPlastic_fx2",
-    "FishTank_Fish1_fx2",
-    "fx2",
-    "FishTank_BlackPlastic_fx4",
-    "FishTank_Fish2_fx4",
-    "fx4",
+    "FishTank_BlackPlastic_FX0",
+    "FishTank_Fish0_FX0",
+    "FX0",
+    "FishTank_BlackPlastic_FX2",
+    "FishTank_Fish1_FX2",
+    "FX2",
+    "FishTank_BlackPlastic_FX4",
+    "FishTank_Fish2_FX4",
+    "FX4",
     "fish_tank"
    ],
    "fx_nodes": [
-    "fx0",
-    "fx2",
-    "fx4"
+    "FX0",
+    "FX2",
+    "FX4"
    ],
    "materials": [
     "M_db_cab_door_ao",
@@ -711,12 +759,12 @@
    "bounds_min": [
     -0.35,
     0.0,
-    0.184
+    -0.17
    ],
    "bounds_max": [
     0.35,
     0.925,
-    -0.17
+    0.184
    ],
    "qa": [
     {
@@ -727,12 +775,12 @@
      "uv1_ao_overlap_pct_max": 0.0
     }
    ],
-   "use": "Aquarium on a dark wood cabinet, 0.7 x 0.93 m. fx0/fx2/fx4 = the three fish (swim nodes).",
+   "use": "Aquarium on a dark wood cabinet, 0.7 x 0.93 m. FX0/FX2/FX4 = the three fish (swim nodes).",
    "front": "+Z"
   },
   "pet_rock": {
    "file": "pet_rock.glb",
-   "bytes": 37652,
+   "bytes": 37668,
    "triangles": 912,
    "nodes": [
     "PetRock_BlackPlastic",
@@ -760,12 +808,12 @@
    "bounds_min": [
     -0.0491,
     -0.0,
-    0.0355
+    -0.0354
    ],
    "bounds_max": [
     0.0419,
     0.0574,
-    -0.0354
+    0.0355
    ],
    "qa": [
     {
@@ -781,27 +829,27 @@
   },
   "flytrap": {
    "file": "flytrap.glb",
-   "bytes": 76348,
+   "bytes": 81432,
    "triangles": 1718,
    "nodes": [
     "Flytrap_Pot5B7C99",
     "Flytrap_Soil",
     "Flytrap_Stem",
-    "Flytrap_TrapGreen_fx0",
-    "Flytrap_TrapRed_fx0",
-    "fx0",
-    "Flytrap_TrapGreen_fx1",
-    "Flytrap_TrapRed_fx1",
-    "fx1",
-    "Flytrap_TrapGreen_fx2",
-    "Flytrap_TrapRed_fx2",
-    "fx2",
+    "Flytrap_TrapGreen_FX0",
+    "Flytrap_TrapRed_FX0",
+    "FX0",
+    "Flytrap_TrapGreen_FX1",
+    "Flytrap_TrapRed_FX1",
+    "FX1",
+    "Flytrap_TrapGreen_FX2",
+    "Flytrap_TrapRed_FX2",
+    "FX2",
     "flytrap"
    ],
    "fx_nodes": [
-    "fx0",
-    "fx1",
-    "fx2"
+    "FX0",
+    "FX1",
+    "FX2"
    ],
    "materials": [
     "M_db_pot_5b7c99_ao",
@@ -817,19 +865,19 @@
     "EXT_texture_webp"
    ],
    "size_m": [
-    0.127,
-    0.186,
-    0.115
+    0.137,
+    0.193,
+    0.13
    ],
    "bounds_min": [
-    -0.0514,
+    -0.0552,
     -0.0,
-    0.0576
+    -0.065
    ],
    "bounds_max": [
-    0.076,
-    0.186,
-    -0.0576
+    0.0817,
+    0.1933,
+    0.065
    ],
    "qa": [
     {
@@ -840,12 +888,12 @@
      "uv1_ao_overlap_pct_max": 0.0
     }
    ],
-   "use": "Venus flytrap in a glazed pot, 0.2 m. fx0..fx2 = the three trap heads (sway nodes).",
+   "use": "Venus flytrap in a glazed pot, 0.2 m. FX0..FX2 = the three trap heads (sway nodes).",
    "front": "+Z"
   },
   "sunflower": {
    "file": "sunflower.glb",
-   "bytes": 68212,
+   "bytes": 68240,
    "triangles": 1844,
    "nodes": [
     "Sunflower_Leaf",
@@ -878,12 +926,12 @@
    "bounds_min": [
     -0.0556,
     -0.0,
-    0.0418
+    -0.0366
    ],
    "bounds_max": [
     0.0556,
     0.3302,
-    -0.0366
+    0.0418
    ],
    "qa": [
     {
@@ -899,19 +947,19 @@
   },
   "goldfish_bowl": {
    "file": "goldfish_bowl.glb",
-   "bytes": 38404,
+   "bytes": 38564,
    "triangles": 1122,
    "nodes": [
-    "GoldfishBowl_BlackPlastic_fx0",
-    "GoldfishBowl_Goldfish_fx0",
-    "fx0",
+    "GoldfishBowl_BlackPlastic_FX0",
+    "GoldfishBowl_Goldfish_FX0",
+    "FX0",
     "GoldfishBowl_BowlGlass",
     "GoldfishBowl_BowlWater",
     "GoldfishBowl_Gravel",
     "goldfish_bowl"
    ],
    "fx_nodes": [
-    "fx0"
+    "FX0"
    ],
    "materials": [
     "M_db_black_plastic",
@@ -936,12 +984,12 @@
    "bounds_min": [
     -0.08,
     -0.0,
-    0.08
+    -0.08
    ],
    "bounds_max": [
     0.08,
     0.155,
-    -0.08
+    0.08
    ],
    "qa": [
     {
@@ -952,7 +1000,7 @@
      "uv1_ao_overlap_pct_max": 0
     }
    ],
-   "use": "Goldfish bowl, 0.16 m. fx0 = the goldfish (swim node).",
+   "use": "Goldfish bowl, 0.16 m. FX0 = the goldfish (swim node).",
    "front": "+Z"
   },
   "office_palm": {
@@ -989,12 +1037,12 @@
    "bounds_min": [
     -0.403,
     -0.0,
-    0.403
+    -0.403
    ],
    "bounds_max": [
     0.403,
     0.9632,
-    -0.403
+    0.403
    ],
    "qa": [
     {
@@ -1010,7 +1058,7 @@
   },
   "cat_bed": {
    "file": "cat_bed.glb",
-   "bytes": 57628,
+   "bytes": 57620,
    "triangles": 1912,
    "nodes": [
     "CatBed_BedCushion",
@@ -1038,12 +1086,12 @@
    "bounds_min": [
     -0.29,
     0.0018,
-    0.29
+    -0.29
    ],
    "bounds_max": [
     0.29,
     0.1382,
-    -0.29
+    0.29
    ],
    "qa": [
     {
@@ -1057,9 +1105,61 @@
    "use": "Round plush cat bed, 0.58 m.",
    "front": "+Z"
   },
+  "glow_shroom": {
+   "file": "glow_shroom.glb",
+   "bytes": 42148,
+   "triangles": 1356,
+   "nodes": [
+    "GlowShroom_ShroomCapFxmat0",
+    "GlowShroom_ShroomStem",
+    "GlowShroom_Soil",
+    "glow_shroom"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_shroom_cap_FXMAT0",
+    "M_db_shroom_stem_ao",
+    "M_db_soil_ao"
+   ],
+   "images": 2,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.128,
+    0.183,
+    0.12
+   ],
+   "bounds_min": [
+    -0.06,
+    -0.021,
+    -0.06
+   ],
+   "bounds_max": [
+    0.068,
+    0.162,
+    0.06
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=-0.021 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.021,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Glowing mushroom cluster on a soil mound, 0.13 m. Caps use the FXMAT0 glow material (fx[0] pulse).",
+   "front": "+Z"
+  },
   "ant_farm": {
    "file": "ant_farm.glb",
-   "bytes": 41004,
+   "bytes": 41012,
    "triangles": 716,
    "nodes": [
     "AntFarm_AntGreen",
@@ -1095,12 +1195,12 @@
    "bounds_min": [
     -0.1,
     0.0,
-    0.025
+    -0.025
    ],
    "bounds_max": [
     0.1,
     0.202,
-    -0.025
+    0.025
    ],
    "qa": [
     {
@@ -1120,7 +1220,7 @@
   },
   "gold_toilet": {
    "file": "gold_toilet.glb",
-   "bytes": 81680,
+   "bytes": 81664,
    "triangles": 2000,
    "nodes": [
     "GoldToilet_Chrome",
@@ -1147,12 +1247,12 @@
    "bounds_min": [
     -0.19,
     -0.0,
-    0.2975
+    -0.265
    ],
    "bounds_max": [
     0.19,
     0.7858,
-    -0.265
+    0.2975
    ],
    "qa": [
     {
@@ -1170,7 +1270,7 @@
   },
   "diamond_weight": {
    "file": "diamond_weight.glb",
-   "bytes": 27296,
+   "bytes": 27292,
    "triangles": 620,
    "nodes": [
     "DiamondWeight_Cushion",
@@ -1200,12 +1300,12 @@
    "bounds_min": [
     -0.06,
     0.0,
-    0.06
+    -0.06
    ],
    "bounds_max": [
     0.06,
     0.1175,
-    -0.06
+    0.06
    ],
    "qa": [
     {
@@ -1221,7 +1321,7 @@
   },
   "caviar_tin": {
    "file": "caviar_tin.glb",
-   "bytes": 66676,
+   "bytes": 66680,
    "triangles": 1800,
    "nodes": [
     "CaviarTin_Caviar",
@@ -1251,12 +1351,12 @@
    "bounds_min": [
     -0.0534,
     -0.0,
-    0.0549
+    -0.0534
    ],
    "bounds_max": [
     0.0837,
     0.1254,
-    -0.0534
+    0.0549
    ],
    "qa": [
     {
@@ -1272,9 +1372,53 @@
    "use": "Open caviar tin with gold trim and a mother-of-pearl spoon, 0.12 m.",
    "front": "+Z"
   },
+  "gold_bars": {
+   "file": "gold_bars.glb",
+   "bytes": 31640,
+   "triangles": 648,
+   "nodes": [
+    "GoldBars_BarGold",
+    "gold_bars"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_bar_gold_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.477,
+    0.151,
+    0.235
+   ],
+   "bounds_min": [
+    -0.2386,
+    -0.0,
+    -0.1175
+   ],
+   "bounds_max": [
+    0.2386,
+    0.1505,
+    0.1175
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Pyramid of six gold bars, 0.42 m.",
+   "front": "+Z"
+  },
   "juice_tower": {
    "file": "juice_tower.glb",
-   "bytes": 74628,
+   "bytes": 74668,
    "triangles": 3420,
    "nodes": [
     "JuiceTower_Chrome",
@@ -1302,12 +1446,12 @@
    "bounds_min": [
     -0.16,
     -0.0,
-    0.16
+    -0.16
    ],
    "bounds_max": [
     0.16,
     0.24,
-    -0.16
+    0.16
    ],
    "qa": [
     {
@@ -1325,7 +1469,7 @@
   },
   "velvet_throne": {
    "file": "velvet_throne.glb",
-   "bytes": 109444,
+   "bytes": 109356,
    "triangles": 2786,
    "nodes": [
     "VelvetThrone_GoldSatin",
@@ -1353,12 +1497,12 @@
    "bounds_min": [
     -0.4031,
     -0.0,
-    0.335
+    -0.32
    ],
    "bounds_max": [
     0.4031,
     1.46,
-    -0.32
+    0.335
    ],
    "qa": [
     {
@@ -1376,7 +1520,7 @@
   },
   "abstract_statue": {
    "file": "abstract_statue.glb",
-   "bytes": 141908,
+   "bytes": 141904,
    "triangles": 4604,
    "nodes": [
     "AbstractStatue_Gold",
@@ -1404,12 +1548,12 @@
    "bounds_min": [
     -0.2,
     0.0,
-    0.2
+    -0.2
    ],
    "bounds_max": [
     0.215,
     0.97,
-    -0.2
+    0.2
    ],
    "qa": [
     {
@@ -1428,19 +1572,19 @@
   },
   "money_plant": {
    "file": "money_plant.glb",
-   "bytes": 90384,
+   "bytes": 91296,
    "triangles": 1688,
    "nodes": [
-    "MoneyPlant_Bark_fx0",
-    "MoneyPlant_Cash_fx0",
-    "fx0",
+    "MoneyPlant_Bark_FX0",
+    "MoneyPlant_Cash_FX0",
+    "FX0",
     "MoneyPlant_Bark",
     "MoneyPlant_PotE8B730",
     "MoneyPlant_Soil",
     "money_plant"
    ],
    "fx_nodes": [
-    "fx0"
+    "FX0"
    ],
    "materials": [
     "M_db_bark_ao",
@@ -1462,12 +1606,12 @@
    "bounds_min": [
     -0.2734,
     -0.0,
-    0.2447
+    -0.2447
    ],
    "bounds_max": [
     0.2734,
     0.7241,
-    -0.2447
+    0.2447
    ],
    "qa": [
     {
@@ -1478,12 +1622,12 @@
      "uv1_ao_overlap_pct_max": 0.0
     }
    ],
-   "use": "Money tree in a yellow pot, 0.95 m. fx0 = the swaying crown (branches + bills).",
+   "use": "Money tree in a yellow pot, 0.95 m. FX0 = the swaying crown (branches + bills).",
    "front": "+Z"
   },
   "indoor_jetski": {
    "file": "indoor_jetski.glb",
-   "bytes": 69772,
+   "bytes": 69792,
    "triangles": 1366,
    "nodes": [
     "IndoorJetski_Bars",
@@ -1523,12 +1667,12 @@
    "bounds_min": [
     -0.56,
     0.02,
-    0.266
+    -0.266
    ],
    "bounds_max": [
     0.949,
     0.492,
-    -0.266
+    0.266
    ],
    "qa": [
     {
@@ -1581,12 +1725,12 @@
    "bounds_min": [
     -0.25,
     0.0,
-    0.355
+    -0.21
    ],
    "bounds_max": [
     0.25,
     1.52,
-    -0.21
+    0.355
    ],
    "qa": [
     {
@@ -1604,9 +1748,61 @@
    "use": "Personal ATM, 1.54 m: steel body, keypad, card slot, lit sign. Screen (pulse) stays procedural.",
    "front": "+Z"
   },
+  "pumpkin": {
+   "file": "pumpkin.glb",
+   "bytes": 36976,
+   "triangles": 1204,
+   "nodes": [
+    "Pumpkin_PkFaceFxmat0",
+    "Pumpkin_PkStem",
+    "Pumpkin_Pumpkin",
+    "pumpkin"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_pk_face_FXMAT0",
+    "M_db_pk_stem_ao",
+    "M_db_pumpkin_ao"
+   ],
+   "images": 1,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength",
+    "EXT_texture_webp"
+   ],
+   "size_m": [
+    0.216,
+    0.224,
+    0.216
+   ],
+   "bounds_min": [
+    -0.108,
+    0.015,
+    -0.108
+   ],
+   "bounds_max": [
+    0.108,
+    0.2389,
+    0.108
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=0.015 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.015,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "use": "Jack-o-lantern, 0.24 m. Carved face uses the FXMAT0 glow material (fx[0] flicker).",
+   "front": "+Z"
+  },
   "tiny_tree": {
    "file": "tiny_tree.glb",
-   "bytes": 36880,
+   "bytes": 36876,
    "triangles": 634,
    "nodes": [
     "TinyTree_Fir",
@@ -1637,12 +1833,12 @@
    "bounds_min": [
     -0.075,
     -0.0,
-    0.075
+    -0.075
    ],
    "bounds_max": [
     0.075,
     0.2834,
-    -0.075
+    0.075
    ],
    "qa": [
     {
@@ -1660,7 +1856,7 @@
   },
   "foam_snowman": {
    "file": "foam_snowman.glb",
-   "bytes": 95708,
+   "bytes": 95740,
    "triangles": 2962,
    "nodes": [
     "FoamSnowman_Arm",
@@ -1692,12 +1888,12 @@
    "bounds_min": [
     -0.2651,
     -0.01,
-    0.16
+    -0.16
    ],
    "bounds_max": [
     0.2651,
     0.77,
-    -0.16
+    0.16
    ],
    "qa": [
     {
@@ -1715,7 +1911,7 @@
   },
   "spotted_egg": {
    "file": "spotted_egg.glb",
-   "bytes": 55996,
+   "bytes": 55900,
    "triangles": 1760,
    "nodes": [
     "SpottedEgg_Shell",
@@ -1741,12 +1937,12 @@
    "bounds_min": [
     -0.13,
     0.0,
-    0.13
+    -0.13
    ],
    "bounds_max": [
     0.13,
     0.34,
-    -0.13
+    0.13
    ],
    "qa": [
     {
@@ -1760,6 +1956,54 @@
     }
    ],
    "use": "Giant spotted egg, 0.34 m (rocks on its own).",
+   "front": "+Z"
+  },
+  "heart_balloon": {
+   "file": "heart_balloon.glb",
+   "bytes": 24348,
+   "triangles": 1240,
+   "nodes": [
+    "HeartBalloon_Balloon",
+    "HeartBalloon_Gold",
+    "HeartBalloon_Ribbon",
+    "heart_balloon"
+   ],
+   "fx_nodes": [],
+   "materials": [
+    "M_db_balloon",
+    "M_db_gold",
+    "M_db_ribbon"
+   ],
+   "images": 0,
+   "extensions": [
+    "EXT_meshopt_compression",
+    "KHR_materials_clearcoat"
+   ],
+   "size_m": [
+    0.301,
+    0.71,
+    0.16
+   ],
+   "bounds_min": [
+    -0.1506,
+    -0.0,
+    -0.08
+   ],
+   "bounds_max": [
+    0.1506,
+    0.7097,
+    0.08
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0
+    }
+   ],
+   "use": "Foil heart balloon on a ribbon with a gold weight, 0.71 m (floats).",
    "front": "+Z"
   },
   "popper_crate": {
@@ -1802,12 +2046,12 @@
    "bounds_min": [
     -0.18,
     0.0,
-    0.151
+    -0.1475
    ],
    "bounds_max": [
     0.18,
     0.3047,
-    -0.1475
+    0.151
    ],
    "qa": [
     {
@@ -1827,7 +2071,7 @@
   },
   "party_hats": {
    "file": "party_hats.glb",
-   "bytes": 45788,
+   "bytes": 45888,
    "triangles": 828,
    "nodes": [
     "PartyHats_Hat0",
@@ -1863,12 +2107,12 @@
    "bounds_min": [
     -0.09,
     0.0,
-    0.03
+    -0.03
    ],
    "bounds_max": [
     0.0894,
     0.253,
-    -0.03
+    0.03
    ],
    "qa": [
     {
@@ -1884,7 +2128,7 @@
   },
   "plastic_roast": {
    "file": "plastic_roast.glb",
-   "bytes": 51336,
+   "bytes": 51680,
    "triangles": 1664,
    "nodes": [
     "PlasticRoast_Bone",
@@ -1914,12 +2158,12 @@
    "bounds_min": [
     -0.12,
     -0.001,
-    0.12
+    -0.12
    ],
    "bounds_max": [
     0.1214,
     0.111,
-    -0.12
+    0.12
    ],
    "qa": [
     {
@@ -1958,12 +2202,12 @@
    "bounds_min": [
     -0.2043,
     0.0,
-    0.2
+    -0.2
    ],
    "bounds_max": [
     0.2043,
     0.35,
-    -0.2
+    0.2
    ],
    "qa": [
     {
@@ -1979,7 +2223,7 @@
   },
   "creepy_doll": {
    "file": "creepy_doll.glb",
-   "bytes": 64912,
+   "bytes": 64984,
    "triangles": 1804,
    "nodes": [
     "CreepyDoll_Blush",
@@ -2016,12 +2260,12 @@
    "bounds_min": [
     -0.062,
     0.0005,
-    0.062
+    -0.062
    ],
    "bounds_max": [
     0.062,
     0.215,
-    -0.062
+    0.062
    ],
    "qa": [
     {
@@ -2035,13 +2279,5 @@
    "use": "Porcelain doll in a purple dress, 0.22 m (hops on its own).",
    "front": "+Z"
   }
- },
- "excluded": {
-  "glow_shroom": "glow_shroom.glb",
-  "gold_bars": "gold_bars.glb",
-  "heart_balloon": "heart_balloon.glb",
-  "mood_cube": "mood_cube.glb",
-  "pumpkin": "pumpkin.glb"
- },
- "excluded_note": "GLB bounds differ from the recipe collider by more than the test tolerance; procedural look kept until rebuilt."
+ }
 }
