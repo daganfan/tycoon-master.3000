@@ -39,6 +39,14 @@
     joyKnob = { x, y };
     ui.joy?.(Math.abs(y) < R * 0.2 ? 0 : -y / R, Math.abs(x) < R * 0.2 ? 0 : x / R);
   }
+  function joyStart(e: PointerEvent): void {
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    } catch {
+      /* no capture (synthetic events): moves still arrive while over the pad */
+    }
+    joyMove(e);
+  }
   function joyEnd(): void {
     joyKnob = { x: 0, y: 0 };
     ui.joy?.(0, 0);
@@ -319,8 +327,8 @@
       role="application"
       bind:this={joyPad}
       aria-label="Move"
-      onpointerdown={(e) => ((e.currentTarget as HTMLElement).setPointerCapture(e.pointerId), joyMove(e))}
-      onpointermove={(e) => (e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId) && joyMove(e)}
+      onpointerdown={joyStart}
+      onpointermove={(e) => e.buttons > 0 || e.pointerType === 'touch' ? joyMove(e) : undefined}
       onpointerup={joyEnd}
       onpointercancel={joyEnd}
     ><i style:translate="{joyKnob.x}px {joyKnob.y}px"></i></div>
