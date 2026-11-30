@@ -17,7 +17,6 @@ export type CafeAssetName = (typeof CAFE_ASSET_NAMES)[number];
 
 const TIMEOUT_MS = 30_000;
 const scenes = new Map<string, THREE.Group>();
-let pending: Promise<void> | null = null;
 
 function prepare(root: THREE.Object3D): void {
   root.traverse((o) => {
@@ -41,15 +40,24 @@ function prepare(root: THREE.Object3D): void {
   });
 }
 
-/** Load every café GLB once (call before building the café, cash and toys). Resolves even on failure. */
-export function preloadCafeAssets(): Promise<void> {
-  if (pending) return pending;
-  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('procedural')) return (pending = Promise.resolve());
+/** Small assets needed at once by cash and toys (coin, bill, toys: ~130 KB); the rest loads after the game is ready. */
+const CORE_NAMES: readonly CafeAssetName[] = ['coin', 'bill', 'toy_duck', 'toy_sock', 'toy_remote'];
+const LATE_NAMES = CAFE_ASSET_NAMES.filter((n) => !CORE_NAMES.includes(n));
+const groups = new Map<string, Promise<void>>();
+
+function loadGroup(key: string, names: readonly CafeAssetName[]): Promise<void> {
+  const hit = groups.get(key);
+  if (hit) return hit;
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('procedural')) {
+    const p = Promise.resolve();
+    groups.set(key, p);
+    return p;
+  }
   const loader = new GLTFLoader().setPath(`${import.meta.env.BASE_URL}assets/cafe/`).setMeshoptDecoder(MeshoptDecoder);
-  const all = Promise.all(CAFE_ASSET_NAMES.map((n) => loader.loadAsync(`${n}.glb`).then((g) => [n, g.scene] as const)));
+  const all = Promise.all(names.map((n) => loader.loadAsync(`${n}.glb`).then((g) => [n, g.scene] as const)));
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, rej) => (timer = setTimeout(() => rej(new Error('café assets timed out')), TIMEOUT_MS)));
-  pending = Promise.race([all, late])
+  const p = Promise.race([all, late])
     .then((loaded) => {
       for (const [n, s] of loaded) {
         prepare(s);
@@ -57,11 +65,22 @@ export function preloadCafeAssets(): Promise<void> {
       }
     })
     .catch((e: unknown) => {
-      scenes.clear();
+      for (const n of names) scenes.delete(n);
       console.warn('[cafe] GLB assets unavailable, using procedural visuals:', e);
     })
     .finally(() => clearTimeout(timer));
-  return pending;
+  groups.set(key, p);
+  return p;
+}
+
+/** Coin, bill and toy GLBs (tiny). Await before building cash. Resolves even on failure. */
+export function preloadCafeCoreAssets(): Promise<void> {
+  return loadGroup('core', CORE_NAMES);
+}
+
+/** The café room GLBs (call after the game is ready; await before building the café). Resolves even on failure. */
+export function preloadCafeAssets(): Promise<void> {
+  return loadGroup('late', LATE_NAMES);
 }
 
 const merged = new Map<string, THREE.Group>();

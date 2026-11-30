@@ -44,7 +44,7 @@ test('garage: key opens the door, pads build the factory, scrap melts into the t
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fresh&gfx=low');
-  await page.waitForFunction(() => !!(window as unknown as { __tm?: TM }).__tm, null, { timeout: 60_000 });
+  await page.waitForFunction(() => !!(window as unknown as { __tm?: TM }).__tm?.world.garage, null, { timeout: 60_000 });
   // Software rendering is slow in CI: let physics catch up with real time.
   await tm(page)(() => {
     const p = (window as unknown as { __tm: TM }).__tm.world.phys;

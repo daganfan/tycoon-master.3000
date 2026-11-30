@@ -129,6 +129,7 @@ async function boot(): Promise<void> {
 
   // Debug / test handle
   (window as unknown as { __tm: unknown }).__tm = { game, world, save, net };
+  void world.loadAreas();
 }
 
 void registerPwa(async () => (window as unknown as { __tm?: { save(): Promise<void> } }).__tm?.save());

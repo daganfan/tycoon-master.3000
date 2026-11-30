@@ -31,7 +31,7 @@ import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
 import { preloadBedroomAssets } from './assets/bedroom';
 import { preloadCharacters } from './assets/characters';
-import { preloadCafeAssets } from './assets/cafe';
+import { preloadCafeAssets, preloadCafeCoreAssets } from './assets/cafe';
 import { preloadGarageAssets } from './assets/garage';
 import { preloadDecorAssets } from './assets/decor';
 
@@ -234,10 +234,9 @@ export class World {
     void preloadCharacters();
     void preloadDecorAssets();
     const R = await initRapier();
-    const garageAssets = preloadGarageAssets();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     await preloadBedroomAssets();
-    await preloadCafeAssets();
+    await preloadCafeCoreAssets();
     onProgress(1);
     const gfx = new Graphics(canvas, game.state.settings.quality ?? 'auto');
     const renderer = gfx.renderer;
@@ -254,9 +253,6 @@ export class World {
     // move built content into the world's scene
     while (scene.children.length) w.scene.add(scene.children[0]!);
     w.setupLights();
-    await garageAssets;
-    w.garage = new Garage(w);
-    w.cafe = new CafeWorld(w);
     w.setupFixtures();
     w.setupScreens();
     w.restoreItems();
@@ -269,6 +265,18 @@ export class World {
     // Compile every shader behind the loading screen instead of hitching in play.
     await gfx.precompile();
     return w;
+  }
+
+  /**
+   * Load the garage and café GLBs in the background, then build both areas (physics and visuals together, so
+   * gameplay is identical, just a moment later). Call once the game is ready. With `?procedural` or on a load
+   * failure the packs resolve empty and the areas use their procedural visuals.
+   */
+  async loadAreas(): Promise<void> {
+    await Promise.all([preloadGarageAssets(), preloadCafeAssets()]);
+    if (this.garage) return;
+    this.garage = new Garage(this);
+    this.cafe = new CafeWorld(this);
   }
 
   /* ------------------------------------------------------------ setup */

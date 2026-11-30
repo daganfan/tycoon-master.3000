@@ -12,6 +12,8 @@ test('LAN café: the lease opens the café, the service hatch leads in and back'
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?fresh&gfx=low');
   await page.waitForFunction(() => !!(window as unknown as { __tm?: TM }).__tm, null, { timeout: 60_000 });
+  // The garage and café are built in the background once their GLBs have loaded.
+  await page.waitForFunction(() => !!(window as unknown as { __tm: TM }).__tm.world.cafe, null, { timeout: 60_000 });
   const hidden = await page.evaluate(() => !(window as unknown as { __tm: TM }).__tm.world.cafe.root.visible);
   expect(hidden).toBe(true);
   await page.evaluate(() => {
