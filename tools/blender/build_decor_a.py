@@ -393,12 +393,12 @@ def googly(b, r, gap, pos):
 def duck(b, x, z, s, ry=0, color='#ffd21f'):
     y = plastic(color, 0.3)
     with b.at((x, 0, z), (0, ry, 0)):
-        b.sph(0.05 * s, y, (0, 0.042 * s, 0), (1.25, 0.85, 1), 20)
-        b.sph(0.032 * s, y, (0.04 * s, 0.095 * s, 0), None, 16)
-        b.cone(0.012 * s, 0.03 * s, plastic('#ff7a1a'), (0.077 * s, 0.09 * s, 0), (0, 0, -H), 12)
+        b.sph(0.05 * s, y, (0, 0.042 * s, 0), (1.25, 0.85, 1), 12)
+        b.sph(0.032 * s, y, (0.04 * s, 0.095 * s, 0), None, 10)
+        b.cone(0.012 * s, 0.03 * s, plastic('#ff7a1a'), (0.077 * s, 0.09 * s, 0), (0, 0, -H), 8)
         for k in (-1, 1):
-            b.sph(0.005 * s, plastic('#111111', 0.15), (0.066 * s, 0.105 * s, k * 0.016 * s), None, 8)
-        b.cone(0.02 * s, 0.03 * s, y, (-0.06 * s, 0.07 * s, 0), (0, 0, 0.9), 12)
+            b.sph(0.005 * s, plastic('#111111', 0.15), (0.066 * s, 0.105 * s, k * 0.016 * s), None, 6)
+        b.cone(0.02 * s, 0.03 * s, y, (-0.06 * s, 0.07 * s, 0), (0, 0, 0.9), 8)
 
 
 def r_rubber_chicken(b, v):
@@ -459,14 +459,13 @@ def r_ball_pendulum(b, v):
     c = chrome()
     for z in (-0.035, 0.035):
         for x in (-0.08, 0.08):
-            b.cyl(0.003, 0.003, 0.136, c, (x, 0.084, z), None, 10)
-        b.cyl(0.003, 0.003, 0.166, c, (0, 0.149, z), (0, 0, H), 10)
-        for x in (-0.08, 0.08):
-            b.sph(0.0034, c, (x, 0.149, z), None, 10)
+            b.cyl(0.003, 0.003, 0.136, c, (x, 0.081, z), None, 10)
+            b.sph(0.0042, c, (x, 0.149, z), None, 10)
+        b.cyl(0.003, 0.003, 0.16, c, (0, 0.149, z), (0, 0, H), 10)
     def pend(b):
         for z in (-0.035, 0.035):
             b.tube([(0, 0.0, z * 0.94), (0, -0.081, 0)], 0.0007, c, 1, 4)
-        b.sph(0.01, c, (0, -0.09, 0), None, 20)
+        b.sph(0.01, c, (0, -0.09, 0), None, 14)
     for i in range(5):
         x = -0.04 + i * 0.02
         if i in (0, 4):
@@ -508,28 +507,27 @@ def r_desk_spinner(b, v):
 def r_zen_garden(b, v):
     w = wood('#6b4a2e', 0.5)
     b.box(0.24, 0.01, 0.16, w, (0, 0.005, 0))
-    for (ww, d, x, z) in ((0.24, 0.012, 0, 0.074), (0.24, 0.012, 0, -0.074), (0.012, 0.136, 0.114, 0), (0.012, 0.136, -0.114, 0)):
+    for (ww, d, x, z) in ((0.24, 0.012, 0, 0.074), (0.24, 0.012, 0, -0.074), (0.012, 0.14, 0.114, 0), (0.012, 0.14, -0.114, 0)):
         b.box(ww, 0.03, d, w, (x, 0.02 + 0.005, z), None, 0.002)
     # raked sand: one grid with ripples around the big rock
     sd = sand()
-    nx, nz = 48, 32
+    nx, nz = 18, 12
     bm = bmesh.new()
-    grid = [[bm.verts.new((-0.108 + 0.216 * i / nx, 0, -0.068 + 0.136 * j / nz)) for i in range(nx + 1)] for j in range(nz + 1)]
+    grid = [[bm.verts.new((-0.1075 + 0.215 * i / nx, 0, -0.0675 + 0.135 * j / nz)) for i in range(nx + 1)] for j in range(nz + 1)]
     for j in range(nz):
         for i in range(nx):
             bm.faces.new((grid[j][i], grid[j + 1][i], grid[j + 1][i + 1], grid[j][i + 1]))
     for vv in bm.verts:
         x, z = vv.co.x, vv.co.z
-        d = math.hypot(x - 0.05, z - 0.01)
-        rip = 0.0012 * math.cos(d * 2 * PI / 0.008) if d < 0.07 else 0.0012 * math.cos(z * 2 * PI / 0.008)
-        vv.co.y = 0.022 + rip
+        vv.co.y = 0.022 + 0.0015 * math.sin(x * 40) * math.cos(z * 30)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     for f in bm.faces:
         if f.normal.y < 0:
             f.normal_flip()
     b.add(bm, sd)
-    b.box(0.216, 0.012, 0.136, sd, (0, 0.016, 0), None, 0, 0)
-    b.sph(0.022, stone('#6e6a66'), (0.05, 0.026, 0.01), (1, 0.6, 0.85), 14)
+    for i in range(3):  # rake circles around the big rock
+        b.torus(0.03 + i * 0.01, 0.0016, sd, (0.05, 0.0225, 0.01), (H, 0, 0), 2 * PI, 4, 24)
+    b.sph(0.022, stone('#6e6a66'), (0.05, 0.026, 0.01), (1, 0.6, 0.85), 12)
     b.sph(0.016, stone('#8a857f'), (-0.06, 0.024, -0.03), (1.2, 0.55, 1), 12)
     b.sph(0.01, stone('#55524f'), (-0.03, 0.023, 0.035), (1, 0.6, 1), 10)
     # little rake resting on the rim
@@ -540,7 +538,7 @@ def r_zen_garden(b, v):
 
 def r_fortune_ball(b, v):
     b.torus(0.026, 0.008, wood('#2a1a10', 0.4), (0, 0.008, 0), (H, 0, 0), 2 * PI, 12, 32)
-    b.sph(0.04, plastic('#0d0d10', 0.08, 1.0), (0, 0.047, 0), None, 32)
+    b.sph(0.04, plastic('#0d0d10', 0.08, 1.0), (0, 0.047, 0), None, 26)
     with b.at((0, 0.06, 0.034), (1.2, 0, 0)):
         b.cyl(0.0175, 0.0175, 0.004, plastic('#f4f4f4', 0.2), (0, 0.0, 0), None, 24)
         b.cone(0.009, 0.006, glow('#3b6bff', 0.8), (0, 0.003, 0), (0, 0, 0), 3)
@@ -565,8 +563,8 @@ def r_dipping_bird(b, v):
     with b.fx('FX0', (0, 0.1, 0)):
         b.cyl(0.004, 0.004, 0.065, metal('#888888'), None, (H, 0, 0), 10)
         b.cyl(0.005, 0.005, 0.11, glass(), None, None, 12)
-        b.sph(0.018, spec('bird_belly', base=lin('#e8303a'), rough=0.25, emit=lin('#e8303a'), emit_strength=0.25), (0, -0.055, 0), None, 20)
-        b.sph(0.016, plastic('#e8303a'), (0, 0.06, 0), None, 20)
+        b.sph(0.018, spec('bird_belly', base=lin('#e8303a'), rough=0.25, emit=lin('#e8303a'), emit_strength=0.25), (0, -0.055, 0), None, 14)
+        b.sph(0.016, plastic('#e8303a'), (0, 0.06, 0), None, 14)
         b.cone(0.005, 0.03, plastic('#222222'), (0, 0.058, 0.026), (H, 0, 0), 10)
         b.cyl(0.014, 0.014, 0.022, plastic('#111111'), (0, 0.084, 0), None, 20)
         b.cyl(0.022, 0.022, 0.003, plastic('#111111'), (0, 0.0735, 0), None, 24)
@@ -598,8 +596,8 @@ def r_singing_bass(b, v):
     b.box(0.38, 0.2, 0.02, wood('#5a3920', 0.45), (0, 0.1, 0.01), None, 0.008)
     b.box(0.1, 0.03, 0.004, gold(), (0, 0.03, 0.022))
     body = plastic('#5d7a3a', 0.35)
-    b.sph(0.06, body, (0, 0.11, 0.05), (2, 0.9, 0.45), 28)
-    b.sph(0.05, plastic('#d8d6a8'), (0.0, 0.092, 0.058), (1.9, 0.55, 0.38), 24)
+    b.sph(0.06, body, (0, 0.11, 0.05), (2, 0.9, 0.45), 22)
+    b.sph(0.05, plastic('#d8d6a8'), (0.0, 0.092, 0.058), (1.9, 0.55, 0.38), 18)
     b.sph(0.011, plastic('#ffffff', 0.2), (0.08, 0.125, 0.068), None, 12)
     b.sph(0.005, plastic('#111111'), (0.083, 0.124, 0.078), None, 8)
     b.slab([(-0.03, 0), (0.03, 0), (0, 0.035)], 0.004, body, (0, 0.15, 0.05), None, 0.003)
@@ -611,19 +609,19 @@ def r_singing_bass(b, v):
 
 
 def r_backwards_clock(b, v):
-    b.cyl(0.15, 0.15, 0.03, plastic('#f6f3ec'), (0, 0.15, 0.015), (H, 0, 0), 64)
-    b.torus(0.15, 0.012, metal('#2c2c2c', 0.3), (0, 0.15, 0.025), None, 2 * PI, 10, 64)
+    b.cyl(0.15, 0.15, 0.03, plastic('#f6f3ec'), (0, 0.15, 0.015), (H, 0, 0), 48)
+    b.torus(0.15, 0.012, metal('#2c2c2c', 0.3), (0, 0.15, 0.025), None, 2 * PI, 8, 48)
     mark = matte('#222222')
     for i in range(12):
         a = i / 12 * PI * 2
         b.box(0.008, 0.025 if i % 3 == 0 else 0.012, 0.003, mark, (math.sin(a) * 0.12, 0.15 + math.cos(a) * 0.12, 0.0315), (0, 0, -a), None, 0)
-    b.cyl(0.008, 0.008, 0.012, metal('#333333'), (0, 0.15, 0.036), (H, 0, 0), 16)
+    b.cyl(0.008, 0.008, 0.0115, metal("#333333"), (0, 0.15, 0.03475), (H, 0, 0), 16)
     with b.fx('FX2', (0, 0.15, 0.034)):
-        b.box(0.01, 0.07, 0.002, mark, (0, 0.03, 0), None, 0, 0)
+        b.box(0.01, 0.07, 0.0016, mark, (0, 0.03, -0.0005), None, 0, 0)
     with b.fx('FX1', (0, 0.15, 0.037)):
-        b.box(0.006, 0.105, 0.002, mark, (0, 0.045, 0), None, 0, 0)
+        b.box(0.006, 0.105, 0.0016, mark, (0, 0.045, -0.0015), None, 0, 0)
     with b.fx('FX0', (0, 0.15, 0.04)):
-        b.box(0.003, 0.12, 0.002, plastic('#dd3333'), (0, 0.04, 0), None, 0, 0)
+        b.box(0.003, 0.12, 0.0016, plastic('#dd3333'), (0, 0.04, -0.0025), None, 0, 0)
 
 
 def r_dartboard(b, v):
@@ -708,9 +706,8 @@ def r_mounted_sock(b, v):
 
 def r_first_dollar(b, v):
     frame(b, 0.26, 0.18, wood('#3a2416', 0.35), matte('#f3ead2'))
-    b.box(0.17, 0.075, 0.0015, paper('#86b37e'), (0, 0.095, 0.0288), None, 0, 0)
-    b.cyl(0.022, 0.022, 0.0008, paper('#5e8a57'), (0, 0.095, 0.0298), (H, 0, 0), 24, bev=0)
-    b.box(0.13, 0.05, 0.0006, paper('#a8cf9f'), (0, 0.095, 0.0299), None, 0, 0)
+    b.box(0.17, 0.075, 0.0016, paper('#86b37e'), (0, 0.095, 0.0288), None, 0, 0)
+    b.cyl(0.022, 0.022, 0.0012, paper('#5e8a57'), (0, 0.095, 0.0306), (H, 0, 0), 24, bev=0)
     b.box(0.06, 0.012, 0.003, gold(), (0, 0.035, 0.0295))
 
 
@@ -718,7 +715,7 @@ def r_pennant(b, v):
     c = ['#1f4fa8', '#b8262f'][v % 2]
     b.cyl(0.005, 0.005, 0.12, wood('#a07d55'), (-0.2, 0.06, 0.006), None, 10)
     b.slab([(-0.196, 0.0), (0.22, 0.04), (-0.196, 0.11)], 0.004, fabric(c), (0, 0.01, 0.006), None, 0.0015)
-    b.slab([(-0.17, 0.035), (0.05, 0.05), (-0.17, 0.075)], 0.0008, fabric('#ffffff'), (0, 0.01, 0.0093), None, 0.0003)
+    b.slab([(-0.17, 0.035), (0.05, 0.05), (-0.17, 0.075)], 0.0008, fabric('#ffffff'), (0, 0.01, 0.0102), None, 0.0003)
 
 
 def r_moose_head(b, v):
@@ -730,7 +727,7 @@ def r_moose_head(b, v):
     for s in (-1, 1):
         b.sph(0.01, plastic('#111111', 0.1, 0.8), (s * 0.046, 0.2, 0.148), None, 12)
         b.sph(0.0065, matte('#2a1a10'), (s * 0.02, 0.09, 0.288), None, 8)
-        b.cone(0.02, 0.06, f, (s * 0.085, 0.24, 0.07), (0, 0, -s * 1.1), 12)
+        b.cone(0.02, 0.06, f, (s * 0.07, 0.235, 0.075), (0, 0, -s * 1.1), 12)
         antler = matte('#d9c8a2', 0.7)
         with b.at((s * 0.07, 0.26, 0.06), (0, 0, -s * 0.5)):
             b.cyl(0.01, 0.012, 0.08, antler, (0, 0.04, 0), None, 12)
@@ -742,25 +739,23 @@ def r_fake_window(b, v):
     fr = plastic('#f5f2ea')
     w = 0.5
     t = 0.03
-    for (bw, bh, x, y) in ((w, t, 0, 0.25 - w / 2 + t / 2), (w, t, 0, 0.25 + w / 2 - t / 2), (t, w - 2 * t, -w / 2 + t / 2, 0.25), (t, w - 2 * t, w / 2 - t / 2, 0.25)):
-        b.box(bw, bh, 0.02, fr, (x, y, 0.01), None, 0.004)
+    for (bw, bh, x, y) in ((w, t - 0.0015, 0, 0.25 - w / 2 + t / 2 + 0.00075), (w, t, 0, 0.25 + w / 2 - t / 2), (t - 0.002, w - 2 * t + 0.006, -w / 2 + t / 2 + 0.001, 0.25), (t - 0.002, w - 2 * t + 0.006, w / 2 - t / 2 - 0.001, 0.25)):
+        b.box(bw, bh, 0.02 if bw == w else 0.017, fr, (x, y, 0.01), None, 0.004)  # stiles tuck inside the rails
     b.box(w - 2 * t + 0.004, w - 2 * t + 0.004, 0.006, matte('#1c2030'), (0, 0.25, 0.003), None, 0, 0)
     b.box(0.02, 0.44, 0.02, fr, (0, 0.25, 0.028), None, 0.003)
     b.box(0.44, 0.02, 0.02, fr, (0, 0.25, 0.028), None, 0.003)
-    b.box(0.56, 0.025, 0.07, fr, (0, 0.0125, 0.035), None, 0.005)
+    b.box(0.56, 0.025, 0.07, fr, (0, 0.0125, 0.038), None, 0.005)
     # little curtain rod with folded curtains at the sides
     b.cyl(0.005, 0.005, 0.56, metal('#b8b8b8', 0.3), (0, 0.49, 0.045), (0, 0, H), 10)
     for s in (-1, 1):
         b.sph(0.009, metal('#b8b8b8', 0.3), (s * 0.285, 0.49, 0.045), None, 10)
-        cur = bmesh.new()
-        nx, ny = 10, 8
-        g = [[cur.verts.new((s * (0.2 + 0.06 * i / nx), 0.485 - 0.44 * j / ny, 0.04 + 0.008 * math.sin(i * PI * 0.9))) for i in range(nx + 1)] for j in range(ny + 1)]
-        for j in range(ny):
-            for i in range(nx):
-                q = (g[j][i], g[j + 1][i], g[j + 1][i + 1], g[j][i + 1])
-                cur.faces.new(q if s > 0 else q[::-1])
-        bmesh.ops.solidify(cur, geom=cur.faces[:], thickness=0.003)
-        b.add(cur, fabric('#c9a26b'))
+        n = 12
+        front = [(0.2 + 0.06 * i / n, 0.04 + 0.006 * math.sin(i * PI * 0.75)) for i in range(n + 1)]
+        outline = front + [(x, zz - 0.003) for x, zz in front[::-1]]
+        outline = [(s * x, -zz) for x, zz in outline]  # (x, -z) outline, extruded along Z, then turned so Z becomes Y
+        if s < 0:
+            outline = outline[::-1]
+        b.add(bm_prism(outline, 0.045, 0.485), fabric('#c9a26b'), Z2Y)
 
 
 def r_traffic_cone(b, v):
@@ -792,8 +787,8 @@ def r_giant_pencil(b, v):
 
 def r_bowling_pin(b, v):
     prof = [(0, 0), (0.03, 0), (0.058, 0.04), (0.062, 0.1), (0.045, 0.18), (0.024, 0.24), (0.026, 0.28), (0.034, 0.32), (0.028, 0.36), (0.012, 0.377), (0.0, 0.38)]
-    pts = catmull(list((r, y, 0) for r, y in prof), 4)
-    bm = bm_lathe([(p.x, p.y) for p in pts], 32)
+    pts = catmull(list((r, y, 0) for r, y in prof), 3)
+    bm = bm_lathe([(p.x, p.y) for p in pts], 28)
     bmesh.ops.transform(bm, matrix=Z2Y, verts=bm.verts)
     for f in bm.faces:
         y = f.calc_center_median().y
@@ -811,7 +806,10 @@ def r_beanbag_shark(b, v):
         b.slab([(0.02, 0), (-0.1, -0.03), (-0.06, 0.03)], 0.02, grey, (0.1, 0.1, s * 0.15), (0, 0, -0.3), 0.008)
         b.sph(0.014, plastic('#111111', 0.1, 0.8), (0.3, 0.2, s * 0.088), None, 12)
     for i in range(7):
-        b.cone(0.008, 0.018, fabric('#ffffff'), (0.33 + math.sin(i) * 0.004, 0.12, -0.06 + i * 0.02), (PI, 0, 0), 6)
+        z = -0.06 + i * 0.02
+        y = 0.13
+        xs = 0.4 * math.sqrt(max(0.0, 1 - ((y - 0.16) / 0.16) ** 2 - (z / 0.2) ** 2))
+        b.cone(0.008, 0.018, fabric('#ffffff'), (xs - 0.006, y - 0.006, z), (PI, 0, 0), 6)
     b.torus(0.065, 0.008, fabric('#c24b5a'), (0.33, 0.135, 0), (H, -0.15, H), PI, 8, 16)
 
 
@@ -824,7 +822,7 @@ def r_pool_flamingo(b, v):
     with b.at((0, 0.52, -0.072)):
         for s in (-1, 1):
             b.sph(0.012, plastic('#ffffff', 0.2), (s * 0.03, 0, 0), (1, 1, 0.5), 14)
-            b.sph(0.006, plastic('#111111', 0.2), (s * 0.03 + 0.002, -0.002, 0.0048), (1, 1, 0.4), 10)
+            b.sph(0.006, plastic('#111111', 0.2), (s * 0.03 + 0.002, -0.002, 0.0058), (1, 1, 0.4), 10)
     b.slab([(0, 0), (0.12, 0.05), (0.02, 0.1)], 0.03, pink, (0, 0.12, 0.2), (0, -H, 0), 0.01)
 
 
@@ -832,15 +830,15 @@ def r_cardboard_me(b, v):
     card = cardboard('#b98a5a')
     pts = [(-0.18, 0), (0.18, 0), (0.17, 0.78), (0.25, 1.0), (0.22, 1.18), (0.09, 1.25), (0.11, 1.42), (0, 1.5), (-0.11, 1.42), (-0.09, 1.25), (-0.22, 1.18), (-0.25, 1.0), (-0.17, 0.78)]
     b.slab(pts, 0.008, card, None, None, 0.0)
-    pz = 0.0048
-    b.slab([(-0.16, 0.02), (0.16, 0.02), (0.15, 0.78), (-0.15, 0.78)], 0.0006, paper('#3a5a8c'), (0, 0, pz), None, 0)
-    b.slab([(-0.2, 0.78), (0.2, 0.78), (0.22, 1.18), (0.08, 1.24), (-0.08, 1.24), (-0.22, 1.18)], 0.0006, paper('#e8833a'), (0, 0, pz), None, 0)
-    b.cyl(0.09, 0.09, 0.0006, paper('#f1c27d'), (0, 1.36, pz), (H, 0, 0), 32, bev=0)
-    b.slab([(-0.1, 1.38), (0.1, 1.38), (0.08, 1.47), (-0.08, 1.47)], 0.0006, paper('#3a2414'), (0, 0, pz + 0.0012), None, 0)
-    b.torus(0.035, 0.004, paper('#5a2a1a'), (0, 1.33, pz + 0.0004), (0, 0, PI), PI, 6, 12)
+    l1, l2 = 0.0052, 0.0068  # printed layers, 1.6 mm apart
+    b.slab([(-0.16, 0.02), (0.16, 0.02), (0.15, 0.775), (-0.15, 0.775)], 0.0006, paper('#3a5a8c'), (0, 0, l1), None, 0)
+    b.slab([(-0.2, 0.78), (0.2, 0.78), (0.22, 1.18), (0.08, 1.24), (-0.08, 1.24), (-0.22, 1.18)], 0.0006, paper('#e8833a'), (0, 0, l1), None, 0)
+    b.cyl(0.09, 0.09, 0.0006, paper('#f1c27d'), (0, 1.36, l2), (H, 0, 0), 32, bev=0)
+    b.slab([(-0.1, 1.38), (-0.05, 1.38), (0.0, 1.38), (0.05, 1.38), (0.1, 1.38), (0.08, 1.47), (-0.08, 1.47)], 0.0006, paper("#3a2414"), (0, 0, l2 + 0.0012), None, 0)
+    b.torus(0.035, 0.004, paper('#5a2a1a'), (0, 1.33, l2), (0, 0, PI), PI, 6, 12)
     for s in (-1, 1):
-        b.cyl(0.008, 0.008, 0.0006, paper('#111111'), (s * 0.03, 1.375, pz + 0.0012), (H, 0, 0), 12, bev=0)
-    b.slab([(0, 0), (0.32, 0), (0, 0.7)], 0.008, card, (0, 0, -0.008), (0, H, 0), 0)
+        b.cyl(0.008, 0.008, 0.0006, paper('#111111'), (s * 0.03, 1.366, l2 + 0.0016), (H, 0, 0), 12, bev=0)
+    b.slab([(0, 0), (0.32, 0), (0, 0.7)], 0.008, card, (0, 0, -0.004), (0, H, 0), 0)
 
 
 def r_boom_box(b, v):
@@ -849,12 +847,12 @@ def r_boom_box(b, v):
     b.tube([(-0.18, 0.235, 0), (-0.17, 0.31, 0), (0.17, 0.31, 0), (0.18, 0.235, 0)], 0.01, chrome(), 12, 10)
     for x in (-0.15, 0.15):
         b.torus(0.075, 0.008, chrome(), (x, 0.11, 0.062), None, 2 * PI, 8, 40)
-        b.cyl(0.07, 0.07, 0.006, matte('#151515', 0.9), (x, 0.11, 0.058), (H, 0, 0), 40, bev=0)
+        b.cyl(0.07, 0.07, 0.006, matte('#151515', 0.9), (x, 0.11, 0.0595), (H, 0, 0), 40, bev=0)
     for i, x in enumerate((-0.15, 0.15)):
         with b.fx(f'FX{i}', (x, 0.11, 0.058)):
-            with b.at((0, 0, 0.004), (H, 0, 0)):
-                b.lathe([(0.0, 0.0), (0.02, 0.0), (0.022, -0.003), (0.066, -0.016), (0.068, -0.012), (0.0, -0.012)], rubber('#1a1a1a'), None, 32)
-            b.sph(0.02, rubber('#333333'), (0, 0, 0.0045), (1, 1, 0.5), 16)
+            with b.at(None, (H, 0, 0)):
+                b.lathe([(0, 0.0048), (0.066, 0.0048), (0.066, 0.0115), (0.062, 0.0125), (0.02, 0.0062), (0, 0.0062)], rubber('#1a1a1a'), None, 32)
+            b.sph(0.02, rubber('#333333'), (0, 0, 0.0062), (1, 1, 0.45), 16)
     b.box(0.1, 0.06, 0.006, plastic('#1a1a1a', 0.1), (0, 0.12, 0.062))
     b.box(0.05, 0.025, 0.003, glass('#ccdfff'), (0, 0.12, 0.0665), None, 0, 0)
     b.sph(0.006, glow('#ff3030', 2.0), (-0.02, 0.18, 0.06), None, 10)
@@ -871,14 +869,14 @@ def r_hamster_wheel(b, v):
     with b.fx('FX0', (0, 0.17, 0)):
         wire = metal('#d7d9dc', 0.25)
         for x in (-0.07, 0.07):
-            b.torus(0.14, 0.006, wire, (x, 0, 0), (0, H, 0), 2 * PI, 6, 40)
+            b.torus(0.14, 0.006, wire, (x, 0, 0), (0, H, 0), 2 * PI, 6, 36)
             for k in range(6):
                 a = k / 6 * PI * 2
-                b.cyl(0.0025, 0.0025, 0.134, wire, (x, math.cos(a) * 0.067, math.sin(a) * 0.067), (-a, 0, 0), 6)
+                b.cyl(0.0025, 0.0025, 0.13, wire, (x, math.cos(a) * 0.073, math.sin(a) * 0.073), (a, 0, 0), 6)
         for i in range(18):
             a = i / 18 * PI * 2
             b.cyl(0.003, 0.003, 0.14, wire, (0, math.cos(a) * 0.14, math.sin(a) * 0.14), (0, 0, H), 6)
-        b.cyl(0.01, 0.01, 0.17, chrome(), None, (0, 0, H), 16)
+        b.cyl(0.01, 0.01, 0.166, chrome(), None, (0, 0, H), 16)
 
 
 def r_gnome(b, v):
@@ -893,7 +891,7 @@ def r_gnome(b, v):
     b.sph(0.017, plastic('#f29b8a'), (0, 0.22, 0.05), None, 14)
     for s in (-1, 1):
         b.sph(0.006, plastic('#111111'), (s * 0.02, 0.24, 0.0445), None, 8)
-    b.cone(0.056, 0.17, plastic('#d4282f', 0.5), (0, 0.32, -0.01), (-0.18, 0, 0), 24)
+    b.cone(0.062, 0.17, plastic('#d4282f', 0.5), (0, 0.32, -0.01), (-0.18, 0, 0), 24)
 
 
 def r_exercise_ball(b, v):
@@ -913,8 +911,8 @@ def r_participation_trophy(b, v):
     b.lathe([(0, 0.04), (0.025, 0.04), (0.02, 0.05), (0.006, 0.08), (0.006, 0.1), (0.012, 0.11), (0.04, 0.17), (0.042, 0.19), (0.038, 0.19), (0.034, 0.175), (0.0, 0.17)], g, None, 32)
     for s in (-1, 1):
         b.torus(0.022, 0.004, g, (s * 0.042, 0.155, 0), (0, 0, -H if s > 0 else H), PI, 8, 14)
-    b.cyl(0.003, 0.003, 0.012, g, (0, 0.19, 0), None, 6)
-    b.slab(starpts(0.018, 0.008), 0.004, g, (0, 0.213, 0), None, 0.0015)
+    b.cyl(0.003, 0.003, 0.03, g, (0, 0.185, 0), None, 6)
+    b.slab(starpts(0.018, 0.008), 0.004, g, (0, 0.207, 0), None, 0.0015)
 
 
 def starpts(outer, inner, n=5):
@@ -944,14 +942,13 @@ def r_coin_shrine(b, v):
         bmesh.ops.scale(bm, vec=(0.24, 0.014, 0.03), verts=bm.verts)
         bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if abs(e.verts[0].co.x - e.verts[1].co.x) > 0.1], cuts=8, use_grid_fill=True)
         for vv in bm.verts:
-            vv.co.y += 60 * vv.co.x ** 4 * 8
+            vv.co.y += 0.006 * (abs(vv.co.x) / 0.12) ** 3  # upturned ends
         b.add(bm, plastic('#222222'))
     coin = spec('coin_FXMAT0', base=lin('#f2c14e'), rough=0.2, metal=1.0, emit=lin('#ff9a00'), emit_strength=0.4)
     with b.fx('FX1', (0, 0.075, -0.01)):
         with b.at(None, (H, 0, 0)):
-            b.lathe([(0, -0.004), (0.035, -0.004), (0.035, 0.004), (0.031, 0.0045), (0.028, 0.003), (0.0, 0.003)], coin, None, 40)
-            b.lathe([(0, 0.004), (0.035, 0.004), (0.035, -0.004), (0.031, -0.0045), (0.028, -0.003), (0.0, -0.003)], coin, None, 40)
-            b.box(0.012, 0.0018, 0.012, coin, (0, 0.0035, 0), None, 0, 0)
+            b.lathe([(0, -0.003), (0.028, -0.003), (0.031, -0.0045), (0.035, -0.004), (0.035, 0.004), (0.031, 0.0045), (0.028, 0.003), (0, 0.003)], coin, None, 40)
+    b.cyl(0.0015, 0.0015, 0.022, brass(), (0, 0.031, -0.01), None, 8)  # display pin the coin spins on
     b.cyl(0.008, 0.008, 0.02, paper('#f6efe0'), (0.05, 0.03, -0.03), None, 12)
     b.cyl(0.0012, 0.0012, 0.006, matte('#222222'), (0.05, 0.043, -0.03), None, 4, bev=0)
 
@@ -960,16 +957,16 @@ def r_employee_plaque(b, v):
     with b.at((0, 0.095, 0), (-0.15, 0, 0)):
         b.box(0.15, 0.19, 0.012, wood('#5a3920', 0.4), None, None, 0.004)
         b.box(0.11, 0.1, 0.002, paper('#dfe8f4'), (0, 0.025, 0.0068), None, 0, 0)
-        b.sph(0.025, paper('#f1c27d'), (0, 0.03, 0.0076), (1, 1, 0.08), 16)
-        b.sph(0.027, paper('#3a2a1a'), (0, 0.043, 0.0072), (1, 0.6, 0.06), 16)
-        b.box(0.06, 0.03, 0.001, paper('#2a62c9'), (0, -0.003, 0.0074), None, 0, 0)
+        b.cyl(0.026, 0.026, 0.0006, paper('#3a2a1a'), (0, 0.042, 0.0091), (H, 0, 0), 20, bev=0)
+        b.cyl(0.021, 0.021, 0.0006, paper('#f1c27d'), (0, 0.03, 0.0107), (H, 0, 0), 20, bev=0)
+        b.box(0.06, 0.03, 0.0006, paper('#2a62c9'), (0, -0.003, 0.0091), None, 0, 0)
         b.box(0.1, 0.03, 0.002, gold(0.3), (0, -0.055, 0.0068), None, 0, 0)
-    b.box(0.012, 0.12, 0.012, wood('#5a3920'), (0, 0.06, -0.04), (0.35, 0, 0))
+    b.box(0.012, 0.13, 0.012, wood('#5a3920'), (0, 0.062, -0.03), (0.35, 0, 0))
 
 
 def r_blue_ribbon(b, v):
     b.slab([(-0.02, 0), (0.0, -0.08), (0.012, -0.06), (0.025, -0.085), (0.025, 0)], 0.003, fabric('#1f4fa8'), (0, 0.0015, 0.0), (H, 0, 0), 0)
-    b.slab([(-0.03, 0), (-0.024, -0.07), (-0.012, -0.055), (0.0, -0.075), (0.005, 0)], 0.003, fabric('#2a62c9'), (0.004, 0.0045, 0.0), (H, 0.3, 0), 0)
+    b.slab([(-0.03, -0.003), (-0.034, -0.07), (-0.02, -0.058), (-0.008, -0.075), (0.002, -0.003)], 0.003, fabric('#2a62c9'), (0.0, 0.0045, 0.0), (H, 0, 0), 0)
     # pleated rosette as one wavy ring
     bm = bmesh.new()
     n = 48
@@ -992,7 +989,7 @@ def r_skull_candle(b, v):
     bone = ceramic('#efe8d8')
     # cranium with sunken eye sockets: one deformed sphere
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=0.06)
+    bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=0.06)
     for vv in bm.verts:
         vv.co.z *= 0.95
     bmesh.ops.transform(bm, matrix=_trs((0, 0.075, 0), None, (1, 0.95, 1.1)) @ Z2Y, verts=bm.verts)  # now in game space
@@ -1005,14 +1002,14 @@ def r_skull_candle(b, v):
     b.box(0.07, 0.035, 0.05, bone, (0, 0.025, 0.035), None, 0.015)
     dark = matte('#1a1412')
     for s in (-1, 1):
-        b.sph(0.014, dark, (s * 0.024, 0.08, 0.055), (1, 1.1, 0.5), 14)
+        b.sph(0.014, dark, (s * 0.024, 0.08, 0.055), (1, 1.1, 0.5), 10)
     b.cone(0.008, 0.014, dark, (0, 0.055, 0.0605), (-H + 0.4, 0, 0), 3)
     for i in range(5):
         b.box(0.0075, 0.012, 0.003, ceramic('#f7f2e6'), (-0.02 + i * 0.01, 0.03, 0.0605), None, 0.001)
     wax = ceramic('#f4efe6')
-    b.cyl(0.02, 0.022, 0.06, wax, (0, 0.155, 0), None, 20)
+    b.cyl(0.02, 0.022, 0.06, wax, (0, 0.155, 0), None, 16)
     for i in range(4):
-        b.capsule(0.004, 0.015 + (i % 2) * 0.01, wax, (math.cos(i * 1.6) * 0.021, 0.16 - (i % 2) * 0.01, math.sin(i * 1.6) * 0.021), None, 8)
+        b.capsule(0.004, 0.015 + (i % 2) * 0.01, wax, (math.cos(i * 1.6) * 0.021, 0.16 - (i % 2) * 0.01, math.sin(i * 1.6) * 0.021), None, 6)
     b.cyl(0.001, 0.001, 0.012, dark, (0, 0.19, 0), None, 4, bev=0)
     b.sph(0.008, glow('#ffb14a', 3.0, fx=0), (0, 0.202, 0), (1, 2, 1), 12)
 
@@ -1099,7 +1096,7 @@ def build(rid, variant=0):
 def zf_debug(a, eps=0.001):
     """Print where same-facing coplanar triangles overlap (game coordinates), to fix QA z-fighting errors."""
     from mathutils.bvhtree import BVHTree
-    verts, tris, nrm = [], [], []
+    verts, tris, nrm, mats = [], [], [], []
     for o in a.parts:
         me = o.data
         me.calc_loop_triangles()
@@ -1108,17 +1105,26 @@ def zf_debug(a, eps=0.001):
         for t in me.loop_triangles:
             tris.append(tuple(base + i for i in t.vertices))
             nrm.append((o.matrix_world.to_3x3() @ t.normal).normalized())
+            mats.append(me.materials[t.material_index].name if me.materials else '?')
+    for o in a.parts:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for e in bm.edges:
+            if len(e.link_faces) > 2 or (len(e.link_faces) == 2 and not e.is_contiguous):
+                print('  bad edge', o.name, BA.to_game(o.matrix_world @ ((e.verts[0].co + e.verts[1].co) / 2)), len(e.link_faces))
+        bm.free()
     bvh = BVHTree.FromPolygons(verts, tris, epsilon=0.0)
     seen = set()
     for ti, t in enumerate(tris):
         cen = sum((verts[i] for i in t), Vector()) / 3
-        for _, _, tj, _ in bvh.find_nearest_range(cen, eps):
-            if tj is None or tj == ti or set(t) & set(tris[tj]) or nrm[ti].dot(nrm[tj]) < 0.999:
-                continue
-            k = (min(ti, tj), max(ti, tj))
-            if k not in seen:
-                seen.add(k)
-                print('  zf at game', BA.to_game(cen), 'normal', BA.to_game(nrm[ti]))
+        for p in (cen, cen.lerp(verts[t[0]], .6), cen.lerp(verts[t[1]], .6), cen.lerp(verts[t[2]], .6)):
+            for _, _, tj, _ in bvh.find_nearest_range(p, eps):
+                if tj is None or tj == ti or set(t) & set(tris[tj]) or nrm[ti].dot(nrm[tj]) < 0.999:
+                    continue
+                k = (min(ti, tj), max(ti, tj))
+                if k not in seen and len(seen) < 12:
+                    seen.add(k)
+                    print('  zf at game', BA.to_game(p), 'normal', BA.to_game(nrm[ti]), mats[ti], mats[tj])
 
 
 def patch_materials():
@@ -1172,7 +1178,7 @@ def main():
             files.append(path.name)
             e = dict(bytes=info['bytes'], triangles=sum(tris.values()), triangles_by_node=tris, nodes=[n['name'] for n in j['nodes']],
                      materials=[m['name'] for m in j.get('materials', [])], images=len(j.get('images', [])),
-                     bounds_min=BA.to_game(lo), bounds_max=BA.to_game(hi), qa=qa_res)
+                     bounds_min=[min(p, q) for p, q in zip(BA.to_game(lo), BA.to_game(hi))], bounds_max=[max(p, q) for p, q in zip(BA.to_game(lo), BA.to_game(hi))], qa=qa_res)
             if entry is None:
                 entry = e
             else:

@@ -71,15 +71,18 @@ export function applyDecorAsset(id: string, group: THREE.Object3D, fx: Behavior[
       return load(list[variant % list.length]!);
     })
     .then((scene) => {
-      if (scene) swap(group, scene, fx);
+      if (scene) swapDecorVisual(group, scene, fx);
     })
     .catch((err) => console.warn(`[decor] ${id}: GLB swap failed`, err));
 }
 
 type Mat = THREE.MeshStandardMaterial;
 
-function swap(group: THREE.Object3D, scene: THREE.Group, fx: Behavior[]): void {
-  const src = scene.clone(true);
+/** Exported for tests. */
+export function swapDecorVisual(group: THREE.Object3D, scene: THREE.Object3D, fx: Behavior[]): void {
+  let src = scene.clone(true);
+  // Blender exports wrap everything in one root empty (identity transform): step into it.
+  while (src.children.length === 1 && !(src.children[0] as THREE.Mesh).isMesh && !/^FX\d/.test(src.children[0]!.name)) src = src.children[0]!;
   // Materials per instance: behaviours and cosmetic skins mutate them.
   const mats = new Map<THREE.Material, Mat>();
   src.traverse((o) => {

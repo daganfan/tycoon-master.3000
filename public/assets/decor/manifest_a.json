@@ -1,0 +1,1614 @@
+{
+ "generator": "tools/blender/build_decor_a.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres, game axes: origin at the base centre, front faces +Z (same frame as the recipe).",
+ "conventions": "Loaded by src/world/assets/decor.ts: root children = static visual; node FX<i> = parts moved by recipe behaviour fx[i] (children in that pivot's local space); material names containing FXMAT<i> become fx[i].mat. file may be a list (one per variant).",
+ "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression), WebP textures, baked AO on TEXCOORD_1.",
+ "total_bytes": 2601928,
+ "assets": {
+  "rubber_chicken": {
+   "bytes": 61948,
+   "triangles": 1746,
+   "triangles_by_node": {
+    "rubber_chicken_static": 1746
+   },
+   "nodes": [
+    "rubber_chicken_static",
+    "rubber_chicken"
+   ],
+   "materials": [
+    "M_rb_f4d03f_ao",
+    "M_rb_f39c12_ao",
+    "M_pl_111111_015_035_00_ao",
+    "M_rb_e5322d_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.1302,
+    -0.0,
+    -0.033
+   ],
+   "bounds_max": [
+    0.1725,
+    0.191,
+    0.033
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: rubber_chicken_static (3 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "rubber_chicken.glb"
+  },
+  "bobblehead": {
+   "bytes": 60664,
+   "triangles": 1836,
+   "triangles_by_node": {
+    "bobblehead_static": 320,
+    "FX0_bobblehead": 1516
+   },
+   "nodes": [
+    "bobblehead_static",
+    "FX0_bobblehead",
+    "FX0",
+    "bobblehead"
+   ],
+   "materials": [
+    "M_wd_3b2618_ao",
+    "M_pl_1f2a44_038_035_00_ao",
+    "M_pl_ffffff_038_035_00_ao",
+    "M_pl_c0392b_038_035_00_ao",
+    "M_me_999999_035",
+    "M_pl_f1c27d_038_035_00",
+    "M_pl_3a2a1a_06_01_00",
+    "M_pl_ffffff_02_035_00",
+    "M_pl_111111_02_035_00",
+    "M_pl_7a2a1a_038_035_00"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.0496,
+    -0.0,
+    -0.0496
+   ],
+   "bounds_max": [
+    0.0496,
+    0.176,
+    0.0496
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: bobblehead_static<->FX0_bobblehead (11 pairs) - delete to save tris",
+      "hidden back-to-back faces: bobblehead_static (8 pairs) - delete to save tris",
+      "hidden back-to-back faces: FX0_bobblehead (2 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "bobblehead.glb"
+  },
+  "desk_cactus": {
+   "bytes": 66108,
+   "triangles": 1732,
+   "triangles_by_node": {
+    "desk_cactus_static": 1732
+   },
+   "nodes": [
+    "desk_cactus_static",
+    "desk_cactus"
+   ],
+   "materials": [
+    "M_tc_c96b4a_ao",
+    "M_mt_3b2a1e_10_ao",
+    "M_cactus_green_ao",
+    "M_pl_ff6fa8_038_035_00_ao",
+    "M_mt_f6f1d5_06_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.0468,
+    -0.0,
+    -0.0428
+   ],
+   "bounds_max": [
+    0.0517,
+    0.1768,
+    0.0428
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "desk_cactus.glb"
+  },
+  "ball_pendulum": {
+   "bytes": 59424,
+   "triangles": 1824,
+   "triangles_by_node": {
+    "ball_pendulum_static": 1384,
+    "FX0_ball_pendulum": 220,
+    "FX1_ball_pendulum": 220
+   },
+   "nodes": [
+    "ball_pendulum_static",
+    "FX0_ball_pendulum",
+    "FX0",
+    "FX1_ball_pendulum",
+    "FX1",
+    "ball_pendulum"
+   ],
+   "materials": [
+    "M_wd_2c1d12_ao",
+    "M_chrome_d_ao",
+    "M_chrome_d"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.09,
+    -0.0,
+    -0.05
+   ],
+   "bounds_max": [
+    0.09,
+    0.1532,
+    0.05
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: ball_pendulum_static (36 pairs) - delete to save tris",
+      "hidden back-to-back faces: FX1_ball_pendulum (12 pairs) - delete to save tris",
+      "hidden back-to-back faces: FX0_ball_pendulum (10 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "ball_pendulum.glb"
+  },
+  "stress_brain": {
+   "bytes": 55588,
+   "triangles": 1280,
+   "triangles_by_node": {
+    "stress_brain_static": 1280
+   },
+   "nodes": [
+    "stress_brain_static",
+    "stress_brain"
+   ],
+   "materials": [
+    "M_rb_f29bb0_ao",
+    "M_rb_e07f98_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.0541,
+    -0.0016,
+    -0.0462
+   ],
+   "bounds_max": [
+    0.0545,
+    0.0814,
+    0.0463
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0016,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "stress_brain.glb"
+  },
+  "desk_spinner": {
+   "bytes": 41540,
+   "triangles": 1268,
+   "triangles_by_node": {
+    "desk_spinner_static": 320,
+    "FX0_desk_spinner": 948
+   },
+   "nodes": [
+    "desk_spinner_static",
+    "FX0_desk_spinner",
+    "FX0",
+    "desk_spinner"
+   ],
+   "materials": [
+    "M_me_2b2b30_025_ao",
+    "M_chrome_d_ao",
+    "M_pl_e8443a_038_035_00",
+    "M_chrome_d",
+    "M_gold_018"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.0444,
+    -0.0,
+    -0.0553
+   ],
+   "bounds_max": [
+    0.062,
+    0.067,
+    0.0553
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "desk_spinner.glb"
+  },
+  "zen_garden": {
+   "bytes": 217020,
+   "triangles": 1912,
+   "triangles_by_node": {
+    "zen_garden_static": 1912
+   },
+   "nodes": [
+    "zen_garden_static",
+    "zen_garden"
+   ],
+   "materials": [
+    "M_wd_6b4a2e_ao",
+    "M_sd_e6d7b2_ao",
+    "M_st_6e6a66_ao",
+    "M_st_8a857f_ao",
+    "M_st_55524f_ao"
+   ],
+   "images": 11,
+   "bounds_min": [
+    -0.12,
+    -0.0,
+    -0.08
+   ],
+   "bounds_max": [
+    0.12,
+    0.04,
+    0.0932
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: zen_garden_static (8 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "zen_garden.glb"
+  },
+  "fortune_ball": {
+   "bytes": 54912,
+   "triangles": 1644,
+   "triangles_by_node": {
+    "fortune_ball_static": 1644
+   },
+   "nodes": [
+    "fortune_ball_static",
+    "fortune_ball"
+   ],
+   "materials": [
+    "M_wd_2a1a10_ao",
+    "M_pl_0d0d10_008_10_00_ao",
+    "M_pl_f4f4f4_02_035_00_ao",
+    "M_gl_3b6bff_08_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.0397,
+    -0.0,
+    -0.04
+   ],
+   "bounds_max": [
+    0.0397,
+    0.087,
+    0.0422
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "fortune_ball.glb"
+  },
+  "duck_squad": {
+   "bytes": 80968,
+   "triangles": 1960,
+   "triangles_by_node": {
+    "duck_squad_static": 1960
+   },
+   "nodes": [
+    "duck_squad_static",
+    "duck_squad"
+   ],
+   "materials": [
+    "M_pl_ffd21f_03_035_00_ao",
+    "M_pl_ff7a1a_038_035_00_ao",
+    "M_pl_111111_015_035_00_ao",
+    "M_pl_ff6fa8_03_035_00_ao",
+    "M_pl_6fd3ff_03_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.1102,
+    -0.0005,
+    -0.1241
+   ],
+   "bounds_max": [
+    0.152,
+    0.127,
+    0.1241
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0005,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "duck_squad.glb"
+  },
+  "dipping_bird": {
+   "bytes": 70612,
+   "triangles": 1634,
+   "triangles_by_node": {
+    "dipping_bird_static": 848,
+    "FX0_dipping_bird": 786
+   },
+   "nodes": [
+    "dipping_bird_static",
+    "FX0_dipping_bird",
+    "FX0",
+    "dipping_bird"
+   ],
+   "materials": [
+    "M_wd_7b5233_ao",
+    "M_brass_d_ao",
+    "M_gs_d8f4ff_ao",
+    "M_wa_8fd6ff_ao",
+    "M_me_888888_035",
+    "M_gs_ffffff",
+    "M_bird_belly",
+    "M_pl_e8303a_038_035_00",
+    "M_pl_222222_038_035_00",
+    "M_pl_111111_038_035_00"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.045,
+    -0.0,
+    -0.035
+   ],
+   "bounds_max": [
+    0.045,
+    0.195,
+    0.07
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: dipping_bird_static (111 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "dipping_bird.glb"
+  },
+  "neon_open": {
+   "bytes": 29368,
+   "triangles": 744,
+   "triangles_by_node": {
+    "neon_open_static": 744
+   },
+   "nodes": [
+    "neon_open_static",
+    "neon_open"
+   ],
+   "materials": [
+    "M_pl_15151a_02_035_00_ao",
+    "M_chrome_d_ao",
+    "M_gl_3dd8ff_20_FXMAT1_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.31,
+    0.0,
+    -0.0
+   ],
+   "bounds_max": [
+    0.31,
+    0.28,
+    0.035
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: neon_open_static (12 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "neon_open.glb"
+  },
+  "singing_bass": {
+   "bytes": 62648,
+   "triangles": 1772,
+   "triangles_by_node": {
+    "singing_bass_static": 1392,
+    "FX0_mouth_singing_bass": 288,
+    "FX0_singing_bass": 92
+   },
+   "nodes": [
+    "FX0_singing_bass",
+    "FX0",
+    "FX0_mouth_singing_bass",
+    "FX0_mouth",
+    "singing_bass_static",
+    "singing_bass"
+   ],
+   "materials": [
+    "M_pl_5d7a3a_035_035_00",
+    "M_pl_3a1a1a_038_035_00",
+    "M_wd_5a3920_ao",
+    "M_gold_018_ao",
+    "M_pl_5d7a3a_035_035_00_ao",
+    "M_pl_d8d6a8_038_035_00_ao",
+    "M_pl_ffffff_02_035_00_ao",
+    "M_pl_111111_038_035_00_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.19,
+    0.0,
+    -0.0
+   ],
+   "bounds_max": [
+    0.19,
+    0.2,
+    0.083
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: singing_bass_static (2 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "singing_bass.glb"
+  },
+  "backwards_clock": {
+   "bytes": 58388,
+   "triangles": 1452,
+   "triangles_by_node": {
+    "backwards_clock_static": 1416,
+    "FX2_backwards_clock": 12,
+    "FX1_backwards_clock": 12,
+    "FX0_backwards_clock": 12
+   },
+   "nodes": [
+    "backwards_clock_static",
+    "FX0_backwards_clock",
+    "FX0",
+    "FX1_backwards_clock",
+    "FX1",
+    "FX2_backwards_clock",
+    "FX2",
+    "backwards_clock"
+   ],
+   "materials": [
+    "M_pl_f6f3ec_038_035_00_ao",
+    "M_me_2c2c2c_03_ao",
+    "M_mt_222222_085_ao",
+    "M_me_333333_035_ao",
+    "M_pl_dd3333_038_035_00",
+    "M_mt_222222_085"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.162,
+    -0.012,
+    -0.0
+   ],
+   "bounds_max": [
+    0.162,
+    0.312,
+    0.0405
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: backwards_clock_static (43 pairs) - delete to save tris",
+      "hidden back-to-back faces: FX2_backwards_clock<->FX1_backwards_clock (4 pairs) - delete to save tris",
+      "hidden back-to-back faces: FX1_backwards_clock<->FX0_backwards_clock (4 pairs) - delete to save tris",
+      "asset lowest point z=-0.012 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.012,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "backwards_clock.glb"
+  },
+  "dartboard": {
+   "bytes": 91416,
+   "triangles": 2414,
+   "triangles_by_node": {
+    "dartboard_static": 2414
+   },
+   "nodes": [
+    "dartboard_static",
+    "dartboard"
+   ],
+   "materials": [
+    "M_mt_1b1b1b_09_ao",
+    "M_mt_c33a2c_09_ao",
+    "M_mt_efe2c4_09_ao",
+    "M_mt_2f8a3b_09_ao",
+    "M_me_cccccc_03_ao",
+    "M_me_888888_035_ao",
+    "M_me_9a9a9a_025_ao",
+    "M_pl_222222_038_035_00_ao",
+    "M_pl_2f7bff_038_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.2,
+    0.0,
+    -0.0
+   ],
+   "bounds_max": [
+    0.2,
+    0.4,
+    0.12
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: dartboard_static (252 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "dartboard.glb"
+  },
+  "platinum_disc": {
+   "bytes": 42188,
+   "triangles": 1356,
+   "triangles_by_node": {
+    "platinum_disc_static": 1356
+   },
+   "nodes": [
+    "platinum_disc_static",
+    "platinum_disc"
+   ],
+   "materials": [
+    "M_pl_111111_02_035_00_ao",
+    "M_mt_f4f1ea_085_ao",
+    "M_me_e5e4e2_012_ao",
+    "M_mt_b2263a_085_ao",
+    "M_mt_111111_085_ao",
+    "M_me_d7d7d7_02_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.17,
+    0.0,
+    -0.0
+   ],
+   "bounds_max": [
+    0.17,
+    0.42,
+    0.033
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: platinum_disc_static (311 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "platinum_disc.glb"
+  },
+  "mounted_sock": {
+   "bytes": 54172,
+   "triangles": 1756,
+   "triangles_by_node": {
+    "mounted_sock_static": 1756
+   },
+   "nodes": [
+    "mounted_sock_static",
+    "mounted_sock"
+   ],
+   "materials": [
+    "M_wd_5a3920_ao",
+    "M_gold_018_ao",
+    "M_fb_d9473b_ao",
+    "M_fb_f2f2f2_ao"
+   ],
+   "images": 4,
+   "bounds_min": [
+    -0.1298,
+    0.0,
+    -0.004
+   ],
+   "bounds_max": [
+    0.1298,
+    0.2789,
+    0.083
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: mounted_sock_static (41 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.01
+    }
+   ],
+   "file": "mounted_sock.glb"
+  },
+  "first_dollar": {
+   "bytes": 22048,
+   "triangles": 236,
+   "triangles_by_node": {
+    "first_dollar_static": 236
+   },
+   "nodes": [
+    "first_dollar_static",
+    "first_dollar"
+   ],
+   "materials": [
+    "M_wd_3a2416_ao",
+    "M_mt_f3ead2_085_ao",
+    "M_pa_86b37e_ao",
+    "M_pa_5e8a57_ao",
+    "M_gold_018_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.13,
+    0.0,
+    -0.0
+   ],
+   "bounds_max": [
+    0.13,
+    0.18,
+    0.0312
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: first_dollar_static (33 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "first_dollar.glb"
+  },
+  "pennant": {
+   "bytes": 46648,
+   "triangles": 236,
+   "triangles_by_node": {
+    "pennant_static": 236
+   },
+   "nodes": [
+    "pennant_static",
+    "pennant_0"
+   ],
+   "materials": [
+    "M_wd_a07d55_ao",
+    "M_fb_1f4fa8_ao",
+    "M_fb_ffffff_ao"
+   ],
+   "images": 4,
+   "bounds_min": [
+    -0.2048,
+    0.0,
+    0.001
+   ],
+   "bounds_max": [
+    0.2191,
+    0.12,
+    0.011
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: pennant_static (5 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": [
+    "pennant_0.glb",
+    "pennant_1.glb"
+   ]
+  },
+  "moose_head": {
+   "bytes": 158576,
+   "triangles": 2604,
+   "triangles_by_node": {
+    "moose_head_static": 2604
+   },
+   "nodes": [
+    "moose_head_static",
+    "moose_head"
+   ],
+   "materials": [
+    "M_wd_4a2f1b_ao",
+    "M_fu_6b4528_ao",
+    "M_fu_4d311d_ao",
+    "M_pl_111111_01_08_00_ao",
+    "M_mt_2a1a10_085_ao",
+    "M_mt_d9c8a2_07_ao"
+   ],
+   "images": 7,
+   "bounds_min": [
+    -0.2676,
+    0.0,
+    -0.008
+   ],
+   "bounds_max": [
+    0.2676,
+    0.3979,
+    0.3005
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "moose_head.glb"
+  },
+  "fake_window": {
+   "bytes": 51792,
+   "triangles": 1244,
+   "triangles_by_node": {
+    "fake_window_static": 1244
+   },
+   "nodes": [
+    "fake_window_static",
+    "fake_window"
+   ],
+   "materials": [
+    "M_pl_f5f2ea_038_035_00_ao",
+    "M_mt_1c2030_085_ao",
+    "M_me_b8b8b8_03_ao",
+    "M_fb_c9a26b_ao"
+   ],
+   "images": 2,
+   "bounds_min": [
+    -0.2936,
+    0.0,
+    -0.0
+   ],
+   "bounds_max": [
+    0.2936,
+    0.5,
+    0.073
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: fake_window_static (5 pairs) - delete to save tris"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "fake_window.glb"
+  },
+  "traffic_cone": {
+   "bytes": 31052,
+   "triangles": 748,
+   "triangles_by_node": {
+    "traffic_cone_static": 748
+   },
+   "nodes": [
+    "traffic_cone_static",
+    "traffic_cone"
+   ],
+   "materials": [
+    "M_rb_1d1d1d_ao",
+    "M_pl_ff6a13_045_02_00_ao",
+    "M_cone_reflective_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.15,
+    -0.0,
+    -0.15
+   ],
+   "bounds_max": [
+    0.15,
+    0.452,
+    0.15
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: traffic_cone_static (40 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "traffic_cone.glb"
+  },
+  "giant_pencil": {
+   "bytes": 51908,
+   "triangles": 1052,
+   "triangles_by_node": {
+    "giant_pencil_static": 1052
+   },
+   "nodes": [
+    "giant_pencil_static",
+    "giant_pencil"
+   ],
+   "materials": [
+    "M_pl_f6c90e_04_035_00_ao",
+    "M_wd_e4c08b_ao",
+    "M_me_2a2a2a_05_ao",
+    "M_me_bfbfbf_03_ao",
+    "M_rb_f08a9a_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.56,
+    -0.0042,
+    -0.0493
+   ],
+   "bounds_max": [
+    0.58,
+    0.0943,
+    0.0492
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: giant_pencil_static (64 pairs) - delete to save tris",
+      "asset lowest point z=-0.0042 (not resting on ground plane z=0)"
+     ],
+     "ground_z": -0.0042,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "giant_pencil.glb"
+  },
+  "bowling_pin": {
+   "bytes": 36648,
+   "triangles": 1624,
+   "triangles_by_node": {
+    "bowling_pin_static": 1624
+   },
+   "nodes": [
+    "bowling_pin_static",
+    "bowling_pin"
+   ],
+   "materials": [
+    "M_ce_fbfbf7_ao",
+    "M_pl_d32a2a_038_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.0631,
+    -0.003,
+    -0.0631
+   ],
+   "bounds_max": [
+    0.0631,
+    0.38,
+    0.0631
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.003,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "bowling_pin.glb"
+  },
+  "beanbag_shark": {
+   "bytes": 79252,
+   "triangles": 3006,
+   "triangles_by_node": {
+    "beanbag_shark_static": 3006
+   },
+   "nodes": [
+    "beanbag_shark_static",
+    "beanbag_shark"
+   ],
+   "materials": [
+    "M_fb_6f8798_ao",
+    "M_fb_eef1f3_ao",
+    "M_pl_111111_01_08_00_ao",
+    "M_fb_ffffff_ao",
+    "M_fb_c24b5a_ao"
+   ],
+   "images": 2,
+   "bounds_min": [
+    -0.5358,
+    -0.0,
+    -0.1993
+   ],
+   "bounds_max": [
+    0.3986,
+    0.4148,
+    0.1993
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "2 parts fully enclosed, not touching (eyes/internals?): ['beanbag_shark_static', 'beanbag_shark_static']"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.12
+    }
+   ],
+   "file": "beanbag_shark.glb"
+  },
+  "pool_flamingo": {
+   "bytes": 95032,
+   "triangles": 3938,
+   "triangles_by_node": {
+    "pool_flamingo_static": 3938
+   },
+   "nodes": [
+    "pool_flamingo_static",
+    "pool_flamingo"
+   ],
+   "materials": [
+    "M_pl_ff7fae_025_08_00_ao",
+    "M_pl_2a2a2a_038_035_00_ao",
+    "M_pl_ffffff_02_035_00_ao",
+    "M_pl_111111_02_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.3,
+    -0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    0.3,
+    0.56,
+    0.3159
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "pool_flamingo.glb"
+  },
+  "cardboard_me": {
+   "bytes": 62964,
+   "triangles": 476,
+   "triangles_by_node": {
+    "cardboard_me_static": 476
+   },
+   "nodes": [
+    "cardboard_me_static",
+    "cardboard_me"
+   ],
+   "materials": [
+    "M_cb_b98a5a_ao",
+    "M_pa_3a5a8c_ao",
+    "M_pa_e8833a_ao",
+    "M_pa_f1c27d_ao",
+    "M_pa_3a2414_ao",
+    "M_pa_5a2a1a_ao",
+    "M_pa_111111_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.25,
+    -0.0,
+    -0.324
+   ],
+   "bounds_max": [
+    0.25,
+    1.5,
+    0.0103
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: cardboard_me_static (266 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "cardboard_me.glb"
+  },
+  "boom_box": {
+   "bytes": 130928,
+   "triangles": 4536,
+   "triangles_by_node": {
+    "boom_box_static": 3448,
+    "FX0_boom_box": 544,
+    "FX1_boom_box": 544
+   },
+   "nodes": [
+    "boom_box_static",
+    "FX0_boom_box",
+    "FX0",
+    "FX1_boom_box",
+    "FX1",
+    "boom_box"
+   ],
+   "materials": [
+    "M_pl_c9ccd1_03_035_05_ao",
+    "M_pl_26272b_038_035_00_ao",
+    "M_chrome_d_ao",
+    "M_mt_151515_09_ao",
+    "M_pl_1a1a1a_01_035_00_ao",
+    "M_gs_ccdfff_ao",
+    "M_gl_ff3030_20_ao",
+    "M_gl_30ff60_20_ao",
+    "M_pl_777777_038_035_00_ao",
+    "M_rb_1a1a1a",
+    "M_rb_333333"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.24,
+    -0.0,
+    -0.06
+   ],
+   "bounds_max": [
+    0.24,
+    0.3294,
+    0.0732
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: boom_box_static<->FX1_boom_box (82 pairs) - delete to save tris",
+      "hidden back-to-back faces: boom_box_static<->FX0_boom_box (82 pairs) - delete to save tris",
+      "hidden back-to-back faces: boom_box_static (24 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "boom_box.glb"
+  },
+  "hamster_wheel": {
+   "bytes": 55828,
+   "triangles": 1912,
+   "triangles_by_node": {
+    "hamster_wheel_static": 324,
+    "FX0_hamster_wheel": 1588
+   },
+   "nodes": [
+    "FX0_hamster_wheel",
+    "FX0",
+    "hamster_wheel_static",
+    "hamster_wheel"
+   ],
+   "materials": [
+    "M_me_d7d9dc_025",
+    "M_chrome_d",
+    "M_pl_3aa0d8_038_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.13,
+    -0.0,
+    -0.146
+   ],
+   "bounds_max": [
+    0.13,
+    0.316,
+    0.146
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: FX0_hamster_wheel (34 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "hamster_wheel.glb"
+  },
+  "gnome": {
+   "bytes": 69640,
+   "triangles": 1832,
+   "triangles_by_node": {
+    "gnome_static": 1832
+   },
+   "nodes": [
+    "gnome_static",
+    "gnome"
+   ],
+   "materials": [
+    "M_pl_2a1d14_038_035_00_ao",
+    "M_pl_2f5fb0_038_035_00_ao",
+    "M_pl_4a2a14_038_035_00_ao",
+    "M_gold_03_ao",
+    "M_pl_f2c29a_038_035_00_ao",
+    "M_gnome_beard_ao",
+    "M_pl_f29b8a_038_035_00_ao",
+    "M_pl_111111_038_035_00_ao",
+    "M_pl_d4282f_05_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.0805,
+    -0.0,
+    -0.0805
+   ],
+   "bounds_max": [
+    0.0805,
+    0.4036,
+    0.0958
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gnome.glb"
+  },
+  "exercise_ball": {
+   "bytes": 40076,
+   "triangles": 1932,
+   "triangles_by_node": {
+    "exercise_ball_static": 1932
+   },
+   "nodes": [
+    "exercise_ball_static",
+    "exercise_ball"
+   ],
+   "materials": [
+    "M_pl_7b4fd6_025_06_00_ao",
+    "M_pl_5b36a8_038_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    0.3,
+    0.605,
+    0.3
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "exercise_ball_static: unused material slot(s) ['M_pl_6f45c4_03_06_00_ao'] (extra draw calls in some exporters)"
+     ],
+     "ground_z": 0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "exercise_ball.glb"
+  },
+  "participation_trophy": {
+   "bytes": 84440,
+   "triangles": 1464,
+   "triangles_by_node": {
+    "participation_trophy_static": 1464
+   },
+   "nodes": [
+    "participation_trophy_static",
+    "participation_trophy"
+   ],
+   "materials": [
+    "M_st_1d1d1f_ao",
+    "M_gold_03_ao",
+    "M_me_e8c04a_03_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.068,
+    -0.0,
+    -0.042
+   ],
+   "bounds_max": [
+    0.068,
+    0.2242,
+    0.042
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: participation_trophy_static (36 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "participation_trophy.glb"
+  },
+  "golden_mouse": {
+   "bytes": 80344,
+   "triangles": 1420,
+   "triangles_by_node": {
+    "golden_mouse_static": 1420
+   },
+   "nodes": [
+    "golden_mouse_static",
+    "golden_mouse"
+   ],
+   "materials": [
+    "M_mb_f1efe9_ao",
+    "M_gold_03_ao",
+    "M_gold_012_ao",
+    "M_me_b88a20_03_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.07,
+    -0.0,
+    -0.06
+   ],
+   "bounds_max": [
+    0.07,
+    0.0916,
+    0.0829
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: golden_mouse_static (16 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "golden_mouse.glb"
+  },
+  "coin_shrine": {
+   "bytes": 48700,
+   "triangles": 1088,
+   "triangles_by_node": {
+    "coin_shrine_static": 608,
+    "FX1_coin_shrine": 480
+   },
+   "nodes": [
+    "coin_shrine_static",
+    "FX1_coin_shrine",
+    "FX1",
+    "coin_shrine"
+   ],
+   "materials": [
+    "M_wd_2c1a0f_ao",
+    "M_pl_b3261e_05_035_00_ao",
+    "M_pl_222222_038_035_00_ao",
+    "M_brass_d_ao",
+    "M_pa_f6efe0_ao",
+    "M_mt_222222_085_ao",
+    "M_coin_FXMAT0"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.12,
+    -0.0,
+    -0.06
+   ],
+   "bounds_max": [
+    0.12,
+    0.162,
+    0.06
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: coin_shrine_static (41 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "coin_shrine.glb"
+  },
+  "employee_plaque": {
+   "bytes": 31124,
+   "triangles": 340,
+   "triangles_by_node": {
+    "employee_plaque_static": 340
+   },
+   "nodes": [
+    "employee_plaque_static",
+    "employee_plaque"
+   ],
+   "materials": [
+    "M_wd_5a3920_ao",
+    "M_pa_dfe8f4_ao",
+    "M_pa_3a2a1a_ao",
+    "M_pa_f1c27d_ao",
+    "M_pa_2a62c9_ao",
+    "M_gold_03_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.075,
+    -0.0006,
+    -0.0574
+   ],
+   "bounds_max": [
+    0.075,
+    0.1892,
+    0.0195
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: employee_plaque_static (184 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0006,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "employee_plaque.glb"
+  },
+  "blue_ribbon": {
+   "bytes": 44916,
+   "triangles": 792,
+   "triangles_by_node": {
+    "blue_ribbon_static": 792
+   },
+   "nodes": [
+    "blue_ribbon_static",
+    "blue_ribbon"
+   ],
+   "materials": [
+    "M_fb_1f4fa8_ao",
+    "M_fb_2a62c9_ao",
+    "M_gold_03_ao"
+   ],
+   "images": 2,
+   "bounds_min": [
+    -0.05,
+    -0.0,
+    -0.085
+   ],
+   "bounds_max": [
+    0.05,
+    0.015,
+    0.05
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: blue_ribbon_static (46 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "blue_ribbon.glb"
+  },
+  "skull_candle": {
+   "bytes": 66516,
+   "triangles": 1956,
+   "triangles_by_node": {
+    "skull_candle_static": 1956
+   },
+   "nodes": [
+    "skull_candle_static",
+    "skull_candle"
+   ],
+   "materials": [
+    "M_ce_efe8d8_ao",
+    "M_mt_1a1412_085_ao",
+    "M_ce_f7f2e6_ao",
+    "M_ce_f4efe6_ao",
+    "M_gl_ffb14a_30_FXMAT0_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.06,
+    0.0075,
+    -0.066
+   ],
+   "bounds_max": [
+    0.06,
+    0.218,
+    0.0685
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=0.0075 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.0075,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "skull_candle.glb"
+  },
+  "desk_globe": {
+   "bytes": 55220,
+   "triangles": 1344,
+   "triangles_by_node": {
+    "desk_globe_static": 996,
+    "FX0_desk_globe": 348
+   },
+   "nodes": [
+    "desk_globe_static",
+    "FX0_desk_globe",
+    "FX0",
+    "desk_globe"
+   ],
+   "materials": [
+    "M_wd_3a2416_ao",
+    "M_brass_d_ao",
+    "M_pl_2d7fc4_03_035_00",
+    "M_mt_6aa84f_07",
+    "M_mt_f2f4f6_06",
+    "M_brass_d"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.1027,
+    -0.0,
+    -0.075
+   ],
+   "bounds_max": [
+    0.1027,
+    0.2379,
+    0.075
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: desk_globe_static (10 pairs) - delete to save tris",
+      "1 parts fully enclosed, not touching (eyes/internals?): ['desk_globe_static']"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "desk_globe.glb"
+  },
+  "marble_bust": {
+   "bytes": 151312,
+   "triangles": 3298,
+   "triangles_by_node": {
+    "marble_bust_static": 3298
+   },
+   "nodes": [
+    "marble_bust_static",
+    "marble_bust"
+   ],
+   "materials": [
+    "M_mb_f1efe9_ao",
+    "M_st_e4e1d8_ao",
+    "M_gold_03_ao"
+   ],
+   "images": 5,
+   "bounds_min": [
+    -0.18,
+    -0.0,
+    -0.18
+   ],
+   "bounds_max": [
+    0.18,
+    1.1765,
+    0.18
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: marble_bust_static (51 pairs) - delete to save tris",
+      "2 parts fully enclosed, not touching (eyes/internals?): ['marble_bust_static', 'marble_bust_static']"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "marble_bust.glb"
+  }
+ }
+}
