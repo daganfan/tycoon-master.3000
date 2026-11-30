@@ -37,11 +37,11 @@ export function dayParams(hour: number): DayParams {
     night,
     sunIntensity: 0.4 + 6 * day,
     // The baked room env carries most of the soft bounce light; the lamp stays a dim practical.
-    envIntensity: 0.35 + 0.75 * day,
-    hemiIntensity: 0.06 + 0.12 * day,
-    lampIntensity: 0.6 + 1.0 * night,
+    envIntensity: 0.5 + 0.6 * day,
+    hemiIntensity: 0.1 + 0.08 * day,
+    lampIntensity: 0.6 + 1.8 * night,
     mood: smoothstep(0.35, 0.9, night),
-    exposure: 1.1 + 0.05 * night,
+    exposure: 1.1 + 0.25 * night,
   };
 }
 
