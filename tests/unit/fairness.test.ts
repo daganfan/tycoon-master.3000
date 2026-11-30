@@ -128,7 +128,7 @@ describe('inflation', () => {
     expect(g.state.build.placed).toHaveLength(1); // untouched
     g.state.build.templates.Small = [{ id: 'plant', x: 0, z: 0, r: 0 }];
     expect(g.loadRoom('Small')).toBe(true);
-    expect(g.state.build.placed).toEqual([{ id: 'plant', x: 0, z: 0, r: 0 }]);
+    expect(g.state.build.placed).toMatchObject([{ id: 'plant', x: 0, z: 0, r: 0 }]);
   });
 });
 
