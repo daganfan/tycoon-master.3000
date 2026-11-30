@@ -1,7 +1,7 @@
 <script lang="ts" module>
   export type IconName =
     | 'coin' | 'grind' | 'mogul' | 'chaos' | 'exchange' | 'tree' | 'pc' | 'tidy' | 'users' | 'trophy'
-    | 'check' | 'mouse' | 'goal' | 'back' | 'save' | 'copy' | 'download' | 'trash' | 'coffee' | 'info' | 'warn' | 'bag' | 'play';
+    | 'check' | 'mouse' | 'goal' | 'back' | 'save' | 'copy' | 'download' | 'trash' | 'coffee' | 'info' | 'warn' | 'bag' | 'play' | 'jump' | 'flop' | 'camera' | 'grab';
 </script>
 
 <script lang="ts">
@@ -9,7 +9,15 @@
 </script>
 
 <svg class="ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  {#if name === 'coin'}
+  {#if name === 'jump'}
+    <path d="M12 19V5M6 11l6-6 6 6" />
+  {:else if name === 'flop'}
+    <circle cx="6" cy="8" r="2" /><path d="M8 9l5 3 5-2M13 12l-2 6M13 12l4 5" />
+  {:else if name === 'camera'}
+    <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.2" />
+  {:else if name === 'grab'}
+    <path d="M8 12V6.5a1.5 1.5 0 013 0V11M11 10V5a1.5 1.5 0 013 0v6M14 10.5V7a1.5 1.5 0 013 0v7c0 4-2 6-5 6s-5-2-6-5l-1.5-3a1.5 1.5 0 012.5-1.5L8 13" />
+  {:else if name === 'coin'}
     <circle cx="12" cy="12" r="9.5" fill="#f5b84a" stroke="#a8721a" /><circle cx="12" cy="12" r="6.2" stroke="#a8721a" stroke-width="1.5" /><path d="M12 8v8M9.8 10.2c0-1 1-1.5 2.2-1.5s2.2.5 2.2 1.4-1 1.3-2.2 1.6-2.2.7-2.2 1.7 1 1.5 2.2 1.5 2.2-.5 2.2-1.4" stroke="#7a4d0b" stroke-width="1.4" />
   {:else if name === 'grind'}
     <circle cx="12" cy="12" r="9" fill="#2b8f6a" stroke="#5be08a" /><path d="M8 12.5l3 3 5-6" stroke="#eafff1" />

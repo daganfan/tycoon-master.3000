@@ -39,4 +39,6 @@ export const ui = $state<{
   releasePointer?: () => void;
   /** On-screen joystick (touch): forward / right axes in -1..1. */
   joy?: (f: number, r: number) => void;
+  /** On-screen action buttons (touch): press a key code (Space, KeyF, KeyV, KeyG). */
+  act?: (code: string) => void;
 }>({ loading: 'Booting up…', loadProgress: -1, menu: wantMenu(), hint: '', focused: false, tree: false, modal: null, aimHint: '', locked: false, lockable: false });

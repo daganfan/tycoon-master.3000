@@ -180,6 +180,13 @@ export class Controls {
     if (this.locked) document.exitPointerLock();
   }
 
+  /** On-screen action button: same path as a key press; the key is held ~150 ms so polled keys (Space = jump) register. */
+  tap(code: string): void {
+    this.keys.add(code);
+    this.a.key(code);
+    setTimeout(() => this.keys.delete(code), 150);
+  }
+
   /** Forget held keys and drags (window lost focus, tab hidden, UI took over). */
   reset(): void {
     this.keys.clear();

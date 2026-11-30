@@ -290,7 +290,7 @@
 {#if !ui.loading && !ui.menu}
   {#if !ui.focused && !ui.tree}
     <div class="crosshair" class:on={!!ui.aimHint} data-testid="crosshair"></div>
-    {#if ui.aimHint}<div class="aim-hint glass" data-testid="aim-hint">{ui.aimHint}</div>{/if}
+    {#if ui.aimHint}<div class="aim-hint glass" data-testid="aim-hint">{coarse ? ui.aimHint.replace(/R — stand up · /, '').replace(/\b[GE] — /, '') : ui.aimHint}</div>{/if}
     {#if ui.lockable && !ui.locked && !ui.modal && !mpOpen && !guide}
       <div class="click-to-play glass" data-testid="click-to-play">
         <strong><Icon name="mouse" size={20} /> Click to play</strong>
@@ -332,6 +332,15 @@
       onpointerup={joyEnd}
       onpointercancel={joyEnd}
     ><i style:translate="{joyKnob.x}px {joyKnob.y}px"></i></div>
+  {/if}
+
+  {#if coarse && !ui.focused && !ui.tree && !ui.modal && !mpOpen}
+    <div class="acts" data-testid="touch-actions">
+      <button data-testid="act-jump" aria-label="Jump" onpointerdown={() => ui.act?.('Space')}><Icon name="jump" size={22} /></button>
+      <button data-testid="act-flop" aria-label="Flop" onpointerdown={() => ui.act?.('KeyF')}><Icon name="flop" size={22} /></button>
+      <button data-testid="act-camera" aria-label="Switch camera" onpointerdown={() => ui.act?.('KeyV')}><Icon name="camera" size={22} /></button>
+      <button data-testid="act-grab" aria-label="Grab or drop" onpointerdown={() => ui.act?.('KeyG')}><Icon name="grab" size={22} /></button>
+    </div>
   {/if}
 
   <Multiplayer bind:open={mpOpen} />
@@ -581,6 +590,31 @@
     touch-action: none;
     z-index: 10;
   }
+  .acts {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
+    display: grid;
+    grid-template-columns: repeat(2, 48px);
+    gap: 8px;
+    z-index: 10;
+  }
+  .acts button {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: rgba(13, 12, 17, 0.55);
+    border: 1px solid var(--line);
+    color: var(--text);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .acts button:active { background: rgba(255, 255, 255, 0.22); }
   .joy i {
     position: absolute;
     inset: 36px;
@@ -763,7 +797,7 @@
     .tl { top: 10px; left: 10px; }
     .wallet b { font-size: 20px; }
     .tok small { display: none; }
-    .goal { top: auto; bottom: 140px; right: 10px; left: 10px; width: auto; padding: 8px 12px; gap: 4px; }
+    .goal { top: auto; bottom: 176px; right: 10px; left: 10px; width: auto; padding: 8px 12px; gap: 4px; }
     .goal p { display: none; }
     .keybar, .hint { display: none; }
     .lbl, .buttons :global(kbd) { display: none; }
