@@ -141,7 +141,7 @@ export class GarageSim {
   /* ---------------- flow ---------------- */
 
   tick(dt: number): void {
-    if (!this.unlocked()) return;
+    if (!this.unlocked() || !(dt > 0)) return;
     if (!this.live) this.addToTank(this.rate() * dt);
     if (this.has('robot')) {
       this.s.robotT += dt;

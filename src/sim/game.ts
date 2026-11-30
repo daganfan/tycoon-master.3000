@@ -458,7 +458,7 @@ export class Game {
   /** Load a saved template: current pieces are refunded (half), the template is paid in full. Nothing changes if you can't afford it. */
   loadRoom(name: string): boolean {
     const b = this.state.build;
-    const t = b.templates[name];
+    const t = Object.hasOwn(b.templates, name) ? b.templates[name] : undefined;
     if (!t) return false;
     const before = { placed: b.placed.map((p) => ({ ...p })), cash: this.state.cash };
     for (let i = b.placed.length - 1; i >= 0; i--) this.removePiece(i);
