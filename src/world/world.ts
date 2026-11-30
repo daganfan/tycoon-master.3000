@@ -30,6 +30,8 @@ import { ScreenScheduler } from './screens';
 import { setPerfProvider } from './perfOverlay';
 import { loadRoomAssets } from './roomAssets';
 import { preloadBedroomAssets } from './assets/bedroom';
+import { preloadCharacters } from './assets/characters';
+import { preloadCafeAssets } from './assets/cafe';
 
 interface ScreenEntry {
   os: TycoonOS;
@@ -227,9 +229,11 @@ export class World {
    * with `?procedural`, and replaced by the procedural one if the files fail to load.
    */
   static async create(canvas: HTMLCanvasElement, game: Game, host: OsHost, onProgress: (p: number) => void = () => {}): Promise<World> {
+    void preloadCharacters();
     const R = await initRapier();
     const assets = new URLSearchParams(location.search).has('procedural') ? null : await loadRoomAssets(onProgress);
     await preloadBedroomAssets();
+    await preloadCafeAssets();
     onProgress(1);
     const gfx = new Graphics(canvas, game.state.settings.quality ?? 'auto');
     const renderer = gfx.renderer;
@@ -237,6 +241,7 @@ export class World {
     const scene = new THREE.Scene();
     const room = buildRoom(scene, phys, assets);
     const cash = new Cash(phys, scene);
+    await preloadCharacters();
     const avatar = new Avatar(phys, scene, new THREE.Vector3(SPAWN.x, SPAWN.y, SPAWN.z));
     const w = new World(canvas, game, host, phys, room, cash, avatar, renderer);
     w.fx = new CosmeticFx({ game, phys, cash, roots: (t) => w.targetObjects(t), bodies: (t) => w.targetBodies(t) });

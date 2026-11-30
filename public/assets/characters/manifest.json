@@ -1,0 +1,101 @@
+{
+ "generator": "tools/blender/build_characters.py (Blender bpy 5.3)",
+ "coordinate_system": "glTF Y-up, metres, origin at the feet, front faces +Z.",
+ "loader": "GLTFLoader + MeshoptDecoder; SkinnedMesh + AnimationMixer (clips by name). Clone with SkeletonUtils.clone.",
+ "ao_note": "Baked AO in occlusionTexture on TEXCOORD_1.",
+ "total_bytes": 738364,
+ "assets": {
+  "avatar": {
+   "file": "avatar.glb",
+   "bytes": 514332,
+   "triangles": 7662,
+   "bones": 23,
+   "materials": [
+    "M_hoodie",
+    "M_cord",
+    "M_skin",
+    "M_eye",
+    "M_iris",
+    "M_brow",
+    "M_lips",
+    "M_hair",
+    "M_jeans",
+    "M_shoe",
+    "M_sole"
+   ],
+   "images": 8,
+   "animations": {
+    "Idle": 2.4,
+    "Walk": 1,
+    "Run": 0.667,
+    "Jump": 0.8,
+    "Flop": 1.2,
+    "Sit": 2,
+    "Type": 1.2,
+    "Wave": 1,
+    "Dance": 1
+   },
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "qa": {
+    "passed": true,
+    "errors": [],
+    "warnings": [],
+    "ground_z": 0.0,
+    "uv1_ao_overlap_pct_max": 0.0
+   },
+   "origin": "feet centre (floor y = 0), faces +Z, 1.47 m tall; game Avatar offsets it by -0.65 (physics capsule centre)",
+   "cosmetic_material": "M_hoodie (texture is neutral grey knit: material.color is the hoodie colour); every other material is fixed (noSkin)",
+   "attach_bones": [
+    "Head",
+    "Chest",
+    "Hand.L",
+    "Hand.R"
+   ],
+   "clip_notes": {
+    "Walk": "nominal 1.4 m/s",
+    "Run": "nominal 3.6 m/s",
+    "Jump": "one-shot, hold the last frame in the air",
+    "Type": "upper body at a keyboard, legs idle",
+    "Sit": "pelvis drops 0.34 m (seat at ~0.45 m)",
+    "Flop": "ragdoll flail, loop"
+   }
+  },
+  "cat": {
+   "file": "cat.glb",
+   "bytes": 224032,
+   "triangles": 1858,
+   "bones": 23,
+   "materials": [
+    "M_fur",
+    "M_cat_eye",
+    "M_cat_nose"
+   ],
+   "images": 2,
+   "animations": {
+    "Idle": 2,
+    "Walk": 0.8,
+    "Sit": 2,
+    "Sleep": 3,
+    "Eat": 1
+   },
+   "extensions": [
+    "EXT_meshopt_compression",
+    "EXT_texture_webp"
+   ],
+   "qa": {
+    "passed": true,
+    "errors": [],
+    "warnings": [],
+    "ground_z": 0.0,
+    "uv1_ao_overlap_pct_max": 0.0
+   },
+   "origin": "feet centre (floor y = 0), faces +Z",
+   "clip_notes": {
+    "Walk": "nominal 0.8 m/s"
+   }
+  }
+ }
+}

@@ -5,6 +5,7 @@ import { fabric, posterTex } from './textures';
 import { createRecipeProp, hasRecipe } from './decor/factory';
 import { hashId, placeInWorld } from './placement';
 import { bedroomAsset, bedroomStatic, takeNodes } from './assets/bedroom';
+import { toyModel } from './assets/cafe';
 import { findMaterial, mergeStatic } from './roomAssets';
 
 /** A GLB prop with one material recoloured for this instance (the material is cloned, the rest stays shared). */
@@ -467,6 +468,11 @@ export function spawnToy(
     const r = rbox(0.06, 0.03, 0.2, 0.01, mat('#1d1d1f', 0.5));
     g.add(r);
     collider = R.ColliderDesc.cuboid(0.03, 0.015, 0.1);
+  }
+  const toy = toyModel(kind);
+  if (toy) {
+    g.clear();
+    g.add(toy);
   }
   scene.add(shadowed(g));
   const body = phys.createBody({ pos: from, ccd: true, angularDamping: 0.3 });

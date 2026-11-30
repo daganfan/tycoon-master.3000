@@ -4,10 +4,11 @@ import type { CatAnchor } from '@/sim/extras/cat';
 import type { PhysObj } from './physics';
 import { DESK } from './furniture';
 import { FURNITURE_HOME, ROOM } from './room';
+import { CatView, characterAssets, type CatClip } from './assets/characters';
 
 /**
- * Placeholder room cat: a few low-poly boxes that walk, sit, sleep and jump on
- * the desk. It is purely visual (NO physics body), so it can never push a prop;
+ * Room cat: the rigged Blender cat (walk / sit / sleep / eat clips), or a few low-poly boxes when the
+ * GLB is unavailable. It walks, sits, sleeps and jumps on the desk. It is purely visual (NO physics body), so it can never push a prop;
  * the sim only lets it use the desk spot while nothing rests near it.
  */
 
@@ -37,19 +38,19 @@ export class RoomCat {
   private readonly tail: THREE.Mesh;
   private readonly legs: THREE.Mesh[] = [];
   private t = 0;
+  private readonly view: CatView | null = null;
 
   constructor(scene: THREE.Scene, private readonly game: Game) {
+    const glb = characterAssets().cat;
+    if (glb) this.view = new CatView(glb);
     const fur = new THREE.MeshStandardMaterial({ color: '#d9822b', roughness: 0.9 });
     const light = new THREE.MeshStandardMaterial({ color: '#f3e3c8', roughness: 0.9 });
     this.body.add(box(0.16, 0.14, 0.34, fur, 0, 0.17, 0), box(0.14, 0.13, 0.13, fur, 0, 0.25, 0.2), box(0.05, 0.05, 0.02, light, 0, 0.23, 0.27));
     for (const sx of [-0.05, 0.05]) this.body.add(box(0.035, 0.05, 0.03, fur, sx, 0.33, 0.2));
     this.tail = box(0.035, 0.035, 0.26, fur, 0, 0.24, -0.27);
-    this.body.add(this.tail);
-    for (const [x, z] of [[-0.05, 0.12], [0.05, 0.12], [-0.05, -0.12], [0.05, -0.12]] as const) {
-      const leg = box(0.04, 0.1, 0.04, light, x, 0.05, z);
-      this.legs.push(leg);
-      this.body.add(leg);
-    }
+    for (const [x, z] of [[-0.05, 0.12], [0.05, 0.12], [-0.05, -0.12], [0.05, -0.12]] as const) this.legs.push(box(0.04, 0.1, 0.04, light, x, 0.05, z));
+    if (this.view) this.body.clear().add(this.view.root);
+    else this.body.add(this.tail, ...this.legs);
     this.group.add(this.body);
     this.group.visible = false;
     const [x, y, z] = SPOTS.rug;
@@ -89,6 +90,11 @@ export class RoomCat {
     p.y += (ty + (moving && dist < 0.8 && ty > 0 ? 0.15 : 0) - p.y) * Math.min(1, dt * 6);
     const sleeping = !moving && cat.mode === 'sleep';
     const sitting = !moving && (cat.mode === 'sit' || cat.mode === 'eat' || cat.mode === 'desk');
+    if (this.view) {
+      const clip: CatClip = moving ? 'Walk' : sleeping ? 'Sleep' : cat.mode === 'eat' ? 'Eat' : sitting ? 'Sit' : 'Idle';
+      this.view.update(dt, clip, moving ? SPEED * (cat.mode === 'walk' ? 1 : 1.6) : 0, cat.hungry() ? 2.2 : 1);
+      return;
+    }
     this.body.scale.set(1, sleeping ? 0.6 : sitting ? 0.88 : 1, sleeping ? 1 : sitting ? 0.85 : 1);
     this.tail.rotation.y = Math.sin(this.t * (cat.hungry() ? 6 : 2.5)) * 0.5;
     this.legs.forEach((l, i) => (l.position.z = (i < 2 ? 0.12 : -0.12) + (moving ? Math.sin(this.t * 10 + (i % 2) * Math.PI) * 0.04 : 0)));
