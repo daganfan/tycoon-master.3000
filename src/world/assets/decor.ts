@@ -18,7 +18,7 @@ import type { Behavior } from '../decor/types';
  */
 
 const GROUPS = ['a', 'b'];
-type Entry = string | string[];
+type Entry = { file: string | string[]; group: string };
 const base = (): string => `${import.meta.env.BASE_URL}assets/decor/`;
 let manifest: Promise<Map<string, Entry>> | null = null;
 const files = new Map<string, Promise<THREE.Group | null>>();
@@ -33,8 +33,8 @@ export function preloadDecorAssets(): Promise<Map<string, Entry>> {
         try {
           const r = await fetch(`${base()}manifest_${g}.json`);
           if (!r.ok) return;
-          const j = (await r.json()) as { assets?: Record<string, { file?: Entry }> };
-          for (const [id, e] of Object.entries(j.assets ?? {})) if (e.file) map.set(id, e.file);
+          const j = (await r.json()) as { assets?: Record<string, { file?: string | string[] }> };
+          for (const [id, e] of Object.entries(j.assets ?? {})) if (e.file) map.set(id, { file: e.file, group: g });
         } catch {
           /* no manifest: procedural decor */
         }
@@ -67,11 +67,13 @@ export function applyDecorAsset(id: string, group: THREE.Object3D, fx: Behavior[
     .then((m) => {
       const e = m.get(id);
       if (!e) return null;
-      const list = Array.isArray(e) ? e : [e];
-      return load(list[variant % list.length]!);
-    })
-    .then((scene) => {
-      if (scene) swapDecorVisual(group, scene, fx);
+      const list = Array.isArray(e.file) ? e.file : [e.file];
+      return load(list[variant % list.length]!).then((scene) => {
+        if (!scene) return;
+        // Group b was authored with its own convention (fx<i> parts in the recipe frame).
+        if (e.group === 'b') applyGroupB(scene, group, fx);
+        else swapDecorVisual(group, scene, fx);
+      });
     })
     .catch((err) => console.warn(`[decor] ${id}: GLB swap failed`, err));
 }
@@ -159,5 +161,42 @@ function carrySkin(removed: Mat[], added: Mat[]): void {
       m.emissiveIntensity = skinned.emissiveIntensity;
     }
     m.needsUpdate = true;
+  }
+}
+
+/** Decor group b: drop procedural static meshes, add the GLB, re-parent `fx<i>` parts onto their animated nodes. */
+function applyGroupB(src: THREE.Object3D, group: THREE.Object3D, fx: Behavior[]): void {
+  const inst = src.clone(true);
+  const nodes = new Map<THREE.Object3D, number>();
+  const mats = new Set<THREE.Material>();
+  fx.forEach((f, i) => {
+    if ('node' in f && f.node && !nodes.has(f.node)) nodes.set(f.node, i);
+    if ('mat' in f && f.mat) mats.add(f.mat);
+  });
+  const replaced = new Set<THREE.Object3D>();
+  for (const [node, i] of nodes) if (inst.getObjectByName(`fx${i}`)) replaced.add(node);
+  const drop: THREE.Mesh[] = [];
+  group.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || mats.has(m.material as THREE.Material)) return;
+    let p: THREE.Object3D | null = m;
+    while (p && p !== group && !nodes.has(p)) p = p.parent;
+    if (!p || p === group || replaced.has(p)) drop.push(m);
+  });
+  for (const m of drop) m.removeFromParent();
+  inst.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    m.castShadow = m.receiveShadow = true;
+    // Own materials per prop: cosmetics recolour materials in place.
+    const mat = (m.material as THREE.MeshStandardMaterial).clone();
+    if ((mat as THREE.MeshPhysicalMaterial).transmission > 0 || mat.emissiveIntensity * mat.emissive.getHex() > 0) mat.userData.noSkin = true;
+    m.material = mat;
+  });
+  group.add(inst);
+  group.updateMatrixWorld(true);
+  for (const [node, i] of nodes) {
+    const rep = inst.getObjectByName(`fx${i}`);
+    if (rep) for (const c of [...rep.children]) node.attach(c);
   }
 }

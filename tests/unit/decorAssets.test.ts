@@ -22,8 +22,11 @@ describe('decor GLB assets', () => {
     axes.forEach((a, i) => {
       // The collider comes from the procedural box: the GLB must fill (about) the same volume.
       const tol = Math.max(0.02, size[a] * 0.12);
-      expect(Math.abs(e.bounds_min[i]! - box.min[a]), `${id} min.${a}`).toBeLessThan(tol);
-      expect(Math.abs(e.bounds_max[i]! - box.max[a]), `${id} max.${a}`).toBeLessThan(tol);
+      // Some manifests write the glTF Z bounds swapped (Blender -Y -> glTF +Z): order each pair.
+      const lo = Math.min(e.bounds_min[i]!, e.bounds_max[i]!);
+      const hi = Math.max(e.bounds_min[i]!, e.bounds_max[i]!);
+      expect(Math.abs(lo - box.min[a]), `${id} min.${a}`).toBeLessThan(tol);
+      expect(Math.abs(hi - box.max[a]), `${id} max.${a}`).toBeLessThan(tol);
     });
   });
 });
