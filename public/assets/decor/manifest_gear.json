@@ -3,7 +3,7 @@
  "coordinate_system": "glTF Y-up, metres, game axes: origin at the base centre, front faces +Z (same frame as the recipe).",
  "conventions": "Loaded by src/world/assets/decor.ts (keys gear_<prop>): root children = static visual; node FX<i> = parts moved by recipe behaviour fx[i] (children in that pivot's local space); material names containing FXMAT<i> become fx[i].mat.",
  "loader": "GLTFLoader with MeshoptDecoder (EXT_meshopt_compression), WebP textures, baked AO on TEXCOORD_1.",
- "total_bytes": 724636,
+ "total_bytes": 1194164,
  "assets": {
   "gear_headset": {
    "bytes": 82952,
@@ -405,6 +405,358 @@
     }
    ],
    "file": "gear_mic.glb"
+  },
+  "gear_mat": {
+   "bytes": 23776,
+   "triangles": 756,
+   "triangles_by_node": {
+    "gear_mat_static": 756
+   },
+   "nodes": [
+    "gear_mat_static",
+    "gear_mat"
+   ],
+   "materials": [
+    "M_rb_2a2b2e_ao",
+    "M_rb_36373b_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.35,
+    -0.0,
+    -0.225
+   ],
+   "bounds_max": [
+    0.35,
+    0.0213,
+    0.225
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: gear_mat_static (16 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_mat.glb"
+  },
+  "gear_wristrest": {
+   "bytes": 15144,
+   "triangles": 332,
+   "triangles_by_node": {
+    "gear_wristrest_static": 332
+   },
+   "nodes": [
+    "gear_wristrest_static",
+    "gear_wristrest"
+   ],
+   "materials": [
+    "M_pl_3a7bd5_015_035_00_ao",
+    "M_rb_1b1b1e_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.2,
+    -0.0,
+    -0.025
+   ],
+   "bounds_max": [
+    0.2,
+    0.036,
+    0.025
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_wristrest.glb"
+  },
+  "gear_coinvac": {
+   "bytes": 42384,
+   "triangles": 746,
+   "triangles_by_node": {
+    "gear_coinvac_static": 746
+   },
+   "nodes": [
+    "gear_coinvac_static",
+    "gear_coinvac"
+   ],
+   "materials": [
+    "M_pl_d9312b_038_035_00_ao",
+    "M_gs_ffffff_ao",
+    "M_gold_018_ao",
+    "M_rb_222222_ao",
+    "M_me_888888_03_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.113,
+    -0.0009,
+    -0.037
+   ],
+   "bounds_max": [
+    0.2,
+    0.113,
+    0.037
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0009,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_coinvac.glb"
+  },
+  "gear_sorter": {
+   "bytes": 73044,
+   "triangles": 2152,
+   "triangles_by_node": {
+    "gear_sorter_static": 2152
+   },
+   "nodes": [
+    "gear_sorter_static",
+    "gear_sorter"
+   ],
+   "materials": [
+    "M_pl_2c3e50_04_035_00_ao",
+    "M_gold_018_ao",
+    "M_me_d9d9dc_02_ao",
+    "M_me_b8733a_03_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.12,
+    -0.0,
+    -0.06
+   ],
+   "bounds_max": [
+    0.12,
+    0.0325,
+    0.06
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: gear_sorter_static (620 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_sorter.glb"
+  },
+  "gear_rail": {
+   "bytes": 87056,
+   "triangles": 1894,
+   "triangles_by_node": {
+    "gear_rail_static": 1894
+   },
+   "nodes": [
+    "gear_rail_static",
+    "gear_rail"
+   ],
+   "materials": [
+    "M_chrome_d_ao",
+    "M_me_888888_03_ao",
+    "M_fb_e63946_ao",
+    "M_fb_f1faee_ao",
+    "M_fb_457b9d_ao",
+    "M_fb_1d3557_ao",
+    "M_fb_ffb703_ao"
+   ],
+   "images": 2,
+   "bounds_min": [
+    -0.462,
+    0.02,
+    -0.2
+   ],
+   "bounds_max": [
+    0.462,
+    1.387,
+    0.2
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "asset lowest point z=0.02 (not resting on ground plane z=0)"
+     ],
+     "ground_z": 0.02,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_rail.glb"
+  },
+  "gear_powerstrip": {
+   "bytes": 66416,
+   "triangles": 1940,
+   "triangles_by_node": {
+    "gear_powerstrip_static": 1940
+   },
+   "nodes": [
+    "gear_powerstrip_static",
+    "gear_powerstrip"
+   ],
+   "materials": [
+    "M_pl_f2f2ef_038_035_00_ao",
+    "M_pl_1b1b1b_038_035_00_ao",
+    "M_gl_ff3030_2_ao",
+    "M_pl_c4302b_038_035_00_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.1612,
+    -0.0,
+    -0.03
+   ],
+   "bounds_max": [
+    0.256,
+    0.0725,
+    0.1421
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: gear_powerstrip_static (4 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_powerstrip.glb"
+  },
+  "gear_glasses": {
+   "bytes": 41832,
+   "triangles": 934,
+   "triangles_by_node": {
+    "gear_glasses_static": 934
+   },
+   "nodes": [
+    "gear_glasses_static",
+    "gear_glasses"
+   ],
+   "materials": [
+    "M_pl_1b1b1e_02_035_00_ao",
+    "M_gs_9fd0ff_ao"
+   ],
+   "images": 1,
+   "bounds_min": [
+    -0.06,
+    -0.002,
+    -0.12
+   ],
+   "bounds_max": [
+    0.06,
+    0.054,
+    0.0035
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.002,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_glasses.glb"
+  },
+  "gear_cables": {
+   "bytes": 66248,
+   "triangles": 1364,
+   "triangles_by_node": {
+    "gear_cables_static": 1364
+   },
+   "nodes": [
+    "gear_cables_static",
+    "gear_cables"
+   ],
+   "materials": [
+    "M_wd_a07d55_ao",
+    "M_rb_e63946_ao",
+    "M_rb_2a9d8f_ao",
+    "M_rb_1d3557_ao",
+    "M_rb_f4a261_ao",
+    "M_pl_111111_038_035_00_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.06,
+    -0.0,
+    -0.066
+   ],
+   "bounds_max": [
+    0.152,
+    0.074,
+    0.066
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_cables.glb"
+  },
+  "gear_sidedesk": {
+   "bytes": 53628,
+   "triangles": 1084,
+   "triangles_by_node": {
+    "gear_sidedesk_static": 1084
+   },
+   "nodes": [
+    "gear_sidedesk_static",
+    "gear_sidedesk"
+   ],
+   "materials": [
+    "M_wd_d8bf96_ao",
+    "M_me_f2f2ef_04_ao",
+    "M_rb_222222_ao",
+    "M_chrome_d_ao"
+   ],
+   "images": 3,
+   "bounds_min": [
+    -0.5,
+    -0.0,
+    -0.25
+   ],
+   "bounds_max": [
+    0.5,
+    0.73,
+    0.25
+   ],
+   "qa": [
+    {
+     "passed": true,
+     "errors": [],
+     "warnings": [
+      "hidden back-to-back faces: gear_sidedesk_static (71 pairs) - delete to save tris"
+     ],
+     "ground_z": -0.0,
+     "uv1_ao_overlap_pct_max": 0.0
+    }
+   ],
+   "file": "gear_sidedesk.glb"
   }
  }
 }
