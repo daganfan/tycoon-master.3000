@@ -364,7 +364,7 @@ function drawPlinko(ui: Ui, a: Rect, c: Rect, game: Game): void {
   });
   plinko.balls = plinko.balls.filter((b) => ui.time < b.t0 + b.dur + 0.4);
   for (const b of plinko.balls) {
-    const f = Math.min(b.rows, ((ui.time - b.t0) / b.dur) * b.rows);
+    const f = b.dur > 0 ? Math.min(b.rows, ((ui.time - b.t0) / b.dur) * b.rows) : b.rows; // reduced motion: dur 0
     const i = Math.min(b.rows - 1, Math.floor(f));
     let off = 0;
     for (let j = 0; j < i; j++) off += b.path[j]! - 0.5;
@@ -652,7 +652,7 @@ function betPanel(ui: Ui, r: Rect, game: Game, id: GameId, locked: boolean): voi
   const shown = S.typing ? `${S.text}${Math.floor(ui.time * 2) % 2 ? '' : '|'}` : String(S.bet);
   ui.text(shown, field!.x + field!.w / 2, field!.y + field!.h / 2, { size: 14, bold: true, color: S.typing ? '#111' : ui.theme.text, align: 'center', maxWidth: field!.w - 8 });
   if (ui.clicked(field!) && !locked) focusField(!S.typing);
-  const lastOk = S.lastBet >= MIN_BET;
+  const lastOk = id === 'roulette' ? Object.keys(roul.last).length > 0 : S.lastBet >= MIN_BET;
   if (ui.button(rep!, lastOk ? `Repeat ${fmt(S.lastBet)}` : 'Repeat', { size: 12, disabled: locked || !lastOk })) {
     if (id === 'roulette') roul.bets = { ...roul.last };
     else set(S.lastBet);
