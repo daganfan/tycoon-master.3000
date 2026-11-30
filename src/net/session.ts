@@ -297,7 +297,7 @@ class HostSession extends Session {
     if (!o) return;
     if (ok && !tradeAllowed(o.give, o.want, o.force && confirmUnfair)) return; // keep the offer open until the host confirms
     netInfo.offers = netInfo.offers.filter((x: TradeOffer) => x.id !== id);
-    const done = ok && this.ledger.owns(id, o.give) && applyTrade(this.game.state, o.want, o.give);
+    const done = ok && this.ledger.owns(id, o.give) && applyTrade(this.game.state, o.want, o.give, o.force && confirmUnfair);
     if (done) this.ledger.settle(id, o.give, o.want);
     netInfo.deal = done ? `Traded ${cosmeticById(o.want)?.name} for ${cosmeticById(o.give)?.name}` : ok ? 'That trade is no longer possible' : 'Offer declined';
     this.send({ t: 'deal', ok: done, give: o.give, want: o.want }, id);
@@ -536,6 +536,8 @@ class GuestSession extends Session {
   private moveBucket = new TokenBucket(25, 30, performance.now());
   private roster: RosterEntry[] = [];
   private offerN = Date.now();
+  /** The `force` flag of our latest offer (the guest-side apply re-checks fairness itself). */
+  private sentForce = false;
 
   hooks: NetHooks = {
     prePhysics: (dt) => {
@@ -680,7 +682,7 @@ class GuestSession extends Session {
   /** Replace the mirrored game state; spawn whatever the host bought meanwhile. */
   /** The host answered our offer: on success swap the cosmetics in our own save (the visit never touches it otherwise). */
   private async dealDone(m: Extract<HostMsg, { t: 'deal' }>): Promise<void> {
-    const ok = m.ok && (await applyGuestTrade(m.give, m.want));
+    const ok = m.ok && (await applyGuestTrade(m.give, m.want, this.sentForce));
     netInfo.deal = ok ? `Traded! You got ${cosmeticById(m.want)?.name ?? m.want}` : 'The host declined or the trade failed';
     this.game.bus.emit('notify', { text: netInfo.deal, tone: ok ? 'good' : 'warn' });
     touch();
@@ -695,6 +697,7 @@ class GuestSession extends Session {
 
   offer(give: string, want: string, force = false): void {
     netInfo.deal = 'Offer sent, waiting for the host…';
+    this.sentForce = force;
     this.send({ t: 'offer', give, want, n: ++this.offerN, force });
     touch();
   }

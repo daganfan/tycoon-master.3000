@@ -167,8 +167,8 @@ describe('likes and trades', () => {
     expect(canTrade(a, 'skin_walnut', 'skin_toxic')).toBe(false); // already owned
     expect(canTrade(a, 'skin_gold_rush', 'skin_walnut')).toBe(false); // not theirs
     expect(canTrade(a, 'skin_walnut', 'nonsense')).toBe(false);
-    expect(applyTrade(a, 'skin_walnut', 'skin_gold_rush')).toBe(true);
-    expect(applyTrade(b, 'skin_gold_rush', 'skin_walnut')).toBe(true);
+    expect(applyTrade(a, 'skin_walnut', 'skin_gold_rush', true)).toBe(true);
+    expect(applyTrade(b, 'skin_gold_rush', 'skin_walnut', true)).toBe(true);
     expect(a.cosmetics.owned.sort()).toEqual(['skin_gold_rush', 'skin_toxic']);
     expect(b.cosmetics.owned).toEqual(['skin_walnut']);
     expect(a.social.trades).toBe(1);
@@ -178,7 +178,7 @@ describe('likes and trades', () => {
     const a = owner('skin_walnut');
     a.cosmetics.equipped = { desk: { skin: 'skin_walnut', mods: [] } };
     expect(tradable(a)).toEqual([]);
-    expect(applyTrade(a, 'skin_walnut', 'skin_gold_rush')).toBe(false);
+    expect(applyTrade(a, 'skin_walnut', 'skin_gold_rush', true)).toBe(false);
   });
 });
 

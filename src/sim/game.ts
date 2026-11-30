@@ -546,7 +546,7 @@ export class Game {
   }
 
   isTycoon(appId: string): boolean {
-    return !!this.state.tycoons[appId];
+    return Object.hasOwn(this.state.tycoons, appId) && !!this.state.tycoons[appId];
   }
 
   isRunning(id: string): boolean {

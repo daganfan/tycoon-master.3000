@@ -22,9 +22,9 @@ export function canTrade(state: GameState, give: string, get: string): boolean {
   return give !== get && !!cosmeticById(get) && tradable(state).includes(give) && !state.cosmetics.owned.includes(get);
 }
 
-/** Swap one cosmetic for another in one save. Returns false (and changes nothing) if not allowed. */
-export function applyTrade(state: GameState, give: string, get: string): boolean {
-  if (!canTrade(state, give, get)) return false;
+/** Swap one cosmetic for another in one save. Returns false (and changes nothing) if not allowed. Lopsided "blocked" trades need `confirmed` (both sides said so). */
+export function applyTrade(state: GameState, give: string, get: string, confirmed = false): boolean {
+  if (!canTrade(state, give, get) || !tradeAllowed(give, get, confirmed)) return false;
   state.cosmetics.owned = state.cosmetics.owned.filter((id) => id !== give).concat(get);
   state.social.trades++;
   return true;
@@ -83,12 +83,11 @@ export class TradeLedger {
   /** Record the visitor's claim (known cosmetics only, at most 300). */
   join(guest: string, claimed: string[]): void {
     this.owned.set(guest, new Set(claimed.filter((id) => !!cosmeticById(id)).slice(0, 300)));
-    this.lastNonce.set(guest, 0);
+    // The nonce deliberately survives re-joins and leaves: resetting it would let old offers replay.
   }
 
   leave(guest: string): void {
     this.owned.delete(guest);
-    this.lastNonce.delete(guest);
   }
 
   owns(guest: string, id: string): boolean {

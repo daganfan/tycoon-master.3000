@@ -1,4 +1,4 @@
-import { IdbStore, readSave, writeSave } from '@/sim/save';
+import { IdbStore, type SaveStore, readSave, writeSave } from '@/sim/save';
 import { applyTrade, tradable } from '@/sim/social';
 
 /**
@@ -21,10 +21,15 @@ export async function ownTradables(): Promise<string[]> {
 }
 
 /** Swap `give` for `want` in the visitor's own save. False if it is no longer legal (nothing is changed then). */
-export async function applyGuestTrade(give: string, want: string): Promise<boolean> {
-  const s = store();
-  const state = s && (await readSave(s).catch(() => undefined));
-  if (!s || !state || !applyTrade(state, give, want)) return false;
-  await writeSave(s, state);
-  return true;
+export function applyGuestTrade(give: string, want: string, confirmed = false, s: SaveStore | null = store()): Promise<boolean> {
+  // Serialized: read-modify-write of the save must not interleave with another trade.
+  const run = chain.then(async () => {
+    const state = s && (await readSave(s).catch(() => undefined));
+    if (!s || !state || !applyTrade(state, give, want, confirmed)) return false;
+    await writeSave(s, state);
+    return true;
+  });
+  chain = run.then(() => undefined, () => undefined);
+  return run;
 }
+let chain: Promise<void> = Promise.resolve();
