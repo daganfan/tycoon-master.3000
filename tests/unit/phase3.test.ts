@@ -229,3 +229,28 @@ describe('friend messages on the wire', () => {
     expect(parseFromHost('{"t":"deal","ok":true}')).toBeNull();
   });
 });
+
+describe('playtest2 regressions', () => {
+  it('cafe and garage ignore NaN / negative time steps instead of poisoning the till', () => {
+    const g = rich();
+    g.buyItem('lan_lease');
+    g.buyItem('cafe_pc');
+    g.cafe.tick(NaN);
+    g.cafe.tick(-3);
+    g.garage.tick(NaN);
+    expect(g.state.cafe.till).toBe(0);
+    g.cafe.tick(10);
+    expect(Number.isFinite(g.state.cafe.till) && g.state.cafe.till > 0).toBe(true);
+    expect(g.state.garage.robotT).toBe(0);
+  });
+
+  it('template names cannot hit Object.prototype keys', () => {
+    const b = createBuildState();
+    expect(saveTemplate(b, '__proto__')).toBe(false);
+    expect(loadTemplate(b, 'constructor')).toBe(-1);
+    expect(deleteTemplate(b, 'toString')).toBe(false);
+    for (let i = 0; i < MAX_TEMPLATES; i++) expect(saveTemplate(b, `t${i}`)).toBe(true);
+    expect(saveTemplate(b, 'constructor')).toBe(false);
+    expect(rich().loadRoom('constructor')).toBe(false);
+  });
+});

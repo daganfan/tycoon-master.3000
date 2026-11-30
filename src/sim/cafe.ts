@@ -62,7 +62,7 @@ export class CafeSim {
   }
 
   tick(dt: number): void {
-    if (!this.unlocked() || dt <= 0) return;
+    if (!this.unlocked() || !(dt > 0)) return;
     const cap = this.rate() * TILL_CAP_S;
     const gain = Math.max(0, Math.min(this.rate() * dt, cap - this.s.till));
     this.s.till += gain;

@@ -77,14 +77,14 @@ const cleanName = (n: string): string => n.replace(/[^\p{L}\p{N} _-]/gu, '').tri
 /** Save the current layout under a name (overwrites the same name; at most MAX_TEMPLATES). */
 export function saveTemplate(b: BuildState, name: string): boolean {
   const n = cleanName(name);
-  if (!n || (!b.templates[n] && Object.keys(b.templates).length >= MAX_TEMPLATES)) return false;
+  if (!n || n === '__proto__' || (!Object.hasOwn(b.templates, n) && Object.keys(b.templates).length >= MAX_TEMPLATES)) return false;
   b.templates[n] = b.placed.map((p) => ({ ...p }));
   return true;
 }
 
 /** Replace the room with a template. Pieces that no longer fit are skipped. Returns how many were placed. */
 export function loadTemplate(b: BuildState, name: string): number {
-  const t = b.templates[name];
+  const t = Object.hasOwn(b.templates, name) ? b.templates[name] : undefined;
   if (!t) return -1;
   b.placed = [];
   for (const p of t) place(b, p);
@@ -92,7 +92,7 @@ export function loadTemplate(b: BuildState, name: string): number {
 }
 
 export function deleteTemplate(b: BuildState, name: string): boolean {
-  if (!b.templates[name]) return false;
+  if (!Object.hasOwn(b.templates, name)) return false;
   delete b.templates[name];
   return true;
 }
